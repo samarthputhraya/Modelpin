@@ -44,6 +44,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
+  When the model you are moving from is inside its shutdown notice window (the vendor lists it
+  as deprecated, or its shutdown is within the notice period) and the registry has a date, the
+  console, the PR comment and `modelpin report` add "Its vendor shuts it down on <date>, so a
+  pin lasts only until then." Once that date has passed they say the model can't be pinned
+  and to review the diff before relying on the new model. An unknown model, a model the vendor
+  still lists as active, or a deprecated model with no date gets the advice as before.
+- **README's examples check a candidate with no announced shutdown.** They used `gpt-4.1`,
+  which OpenAI's deprecations page lists for shutdown on 14 January 2027; they now use
+  `gpt-6-luna`, the replacement that page names for it.
 - **`modelpin init`'s Next list fits what it just configured.** With no model in the code it
   now says to set `models:` before `modelpin baseline`, which would otherwise record the
   placeholder. For a model that no longer answers it says to point `models:` at the model

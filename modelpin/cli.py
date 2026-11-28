@@ -81,6 +81,7 @@ from modelpin.report import visible_controls
 from modelpin.report import (
     ChannelCensus,
     ReportMeta,
+    Shutdown,
     _md_code,
     render_cli,
     render_pr_comment,
@@ -1640,6 +1641,30 @@ def _retired_successor(model_id: str) -> Optional[str]:
     return entry.replacement_id or ""
 
 
+def _from_shutdown(model_id: str) -> Optional[Shutdown]:
+    """The registry's shutdown for the model a run would tell the user to pin (MP-345).
+
+    Only a model inside its notice window or past it: a far-off "earliest possible" date on a
+    row the vendor still marks active is not a reason to doubt a pin. None when the model is
+    unknown, active, or the registry can't be read.
+    """
+    from modelpin.models import ModelStatus
+    from modelpin.watcher import effective_status, get_model
+
+    try:
+        entry = get_model(model_id)
+    except RegistryError:
+        return None
+    if entry is None:
+        return None
+    status = effective_status(entry, watcher_mod._today())
+    if status is ModelStatus.retired:
+        return Shutdown(entry.retired_at, passed=True)
+    if status is ModelStatus.deprecated and entry.retired_at is not None:
+        return Shutdown(entry.retired_at, passed=False)
+    return None
+
+
 def _watch_remark(model: str, judge_model: str) -> str:
     """What `modelpin watch` will answer about the models `init` just wrote, when it is not 0.
 
@@ -2575,6 +2600,7 @@ def check(
         )
 
     judge_gaps = _judge_gaps(judge_tally, results)
+    from_shutdown = _from_shutdown(from_model)
     _summary = render_cli(
         results,
         from_model,
@@ -2586,6 +2612,7 @@ def check(
         skipped,
         examples=examples,
         judge_gaps=judge_gaps,
+        from_shutdown=from_shutdown,
     )
 
     # Decide the CI exit code BEFORE any side effect, so a report-write failure
@@ -2648,6 +2675,7 @@ def check(
         examples=examples,
         reasoning_note=reasoning.note if reasoning is not None else None,
         judge_gaps=judge_gaps,
+        from_shutdown=from_shutdown,
     )
     _exit_code = 1 if has_regression else EXIT_UNMEASURED if (unmeasured or rejected) else 0
     _publish_notes = _publish_report(
@@ -2949,6 +2977,7 @@ def report(
             census,
             examples=report_examples,
             judge_gaps=judge_gaps,
+            from_shutdown=_from_shutdown(from_),
         )
     )
 
