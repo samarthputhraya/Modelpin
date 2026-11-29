@@ -21,6 +21,13 @@
 #
 # Needs ONE repo secret: OPENAI_API_KEY (Settings -> Secrets and variables -> Actions).
 # Run it from the Actions tab ("Run workflow") or: gh workflow run modelpin.yml.
+#
+# RE-RECORDING the baseline (when the scenarios change, or the model gets a shutdown date).
+# `mp baseline` can't record under the fictional key, so record under the real id in a scratch
+# store, then rename the key. From the repo root, with OPENAI_API_KEY set:
+#   mp baseline --config .github/modelpin.yaml --model gpt-6-luna --store-dir /tmp/mp-dogfood
+#   python -c "import json, pathlib; s = pathlib.Path('/tmp/mp-dogfood/baseline-gpt-6-luna.json'); d = json.loads(s.read_text()); d['model_id'] = 'modelpin-dogfood'; pathlib.Path('.modelpin/baseline-modelpin-dogfood.json').write_text(json.dumps(d, indent=2))"
+# Then set `to:` below to the model you recorded.
 
 name: Modelpin
 
