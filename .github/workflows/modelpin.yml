@@ -1,13 +1,15 @@
 # Modelpin dogfooding itself — an on-demand self-consistency smoke that exercises the GitHub
-# Action end-to-end (install -> mp check -> status check). It replays gpt-4o-mini against its own
+# Action end-to-end (install -> mp check -> status check). It replays gpt-6-luna against its own
 # committed baseline; a green run means the engine isn't crying wolf on normal model
 # nondeterminism (the false-positive north-star).
 #
-# `from:` is `modelpin-dogfood`, NOT `gpt-4o-mini`, and that is load-bearing. The baseline file
+# `from:` is `modelpin-dogfood`, NOT `gpt-6-luna`, and that is load-bearing. The baseline file
 # is tracked so this workflow can run, which means it ships in every clone -- and `mp check`
 # pairs a baseline to a scenario by id alone. Keyed under a real model id it collided with
 # strangers' own scenarios and manufactured a REGRESSION at confidence 0.99, exit 1. The traces
-# in that file are still real gpt-4o-mini recordings; only the STORE KEY is fictional, so no
+# in that file are real gpt-6-luna recordings (2026-11-29; they replaced the gpt-4o-mini
+# recording of 2026-06-24, because OpenAI shuts gpt-4o-mini down on 2027-01-14, MP-346); only
+# the STORE KEY is fictional, so no
 # `mp init`-scaffolded config can name it. See MP-69 / ADR-0021. Uses the LOCAL action (`uses: ./`) + installs
 # the LOCAL package (`modelpin-spec: ".[providers]"`), so it validates the action.yml + engine
 # as they are in the repo — no published tag required.
@@ -38,7 +40,7 @@ jobs:
         uses: ./                          # the action in this repo (root action.yml)
         with:
           from: modelpin-dogfood          # committed baseline: .modelpin/baseline-modelpin-dogfood.json
-          to: gpt-4o-mini                 # its traces ARE gpt-4o-mini -> expect "unchanged"
+          to: gpt-6-luna                  # its traces ARE gpt-6-luna -> expect "unchanged"
           provider: openai
           config: .github/modelpin.yaml
           runs: "5"
