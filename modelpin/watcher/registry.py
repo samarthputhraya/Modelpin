@@ -41,7 +41,12 @@ REGISTRY_NOTE: str = (
     "if it announces none), stays deprecated, and quotes the passed date in notes (2026-11-05: "
     "gemini-2.5-pro, gemini-2.5-flash, gemini-2.5-flash-lite); where one surface's current "
     "lifecycle table and an older release note disagree, the current table is carried and the "
-    "note quoted. Anthropic dates are the Claude API's own: the page states that partner "
+    "note quoted. Where OpenAI's deprecations page dates only the snapshots behind an alias, the "
+    "alias stays on its snapshot's entry only while OpenAI's Models API returns the same "
+    "shutdown_date for the alias itself (GET /v1/models/{id}; the page names that field for "
+    "monitoring shutdowns programmatically), and notes quote that value and the day it was read; "
+    "an alias for which the API returns another date, or none, becomes its own entry carrying the "
+    "API's answer. Anthropic dates are the Claude API's own: the page states that partner "
     "platforms (Amazon Bedrock, Google Cloud/Vertex AI) set their own schedules, so they can "
     "differ on the Vertex path Modelpin supports. Every field on an entry is one `modelpin watch` "
     "or `modelpin check` reads; no comparative field (price, context window, benchmark) is added, "
@@ -903,7 +908,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "'Fine-tuned versions of these models follow the same shutdown schedule as their "
         "underlying base models.' Until 2026-11-05 this entry was active, read from the "
         "gpt-4o model page, which names it the default snapshot for the gpt-4o alias on "
-        "2026-09-18.",
+        "2026-09-18. Read 2026-11-29: the deprecations page's row lists only dated snapshot "
+        "ids, not gpt-4o, and the page names the Models API's shutdown_date field for "
+        "monitoring shutdowns programmatically; GET /v1/models/gpt-4o returned "
+        "shutdown_date 2027-01-14 for gpt-4o itself, and GET /v1/models listed the same.",
     },
     {
         "id": "gpt-4o-2024-11-20",
@@ -941,7 +949,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "versions of these models follow the same shutdown schedule as their underlying "
         "base models.' Until 2026-11-05 this entry was active, read from the gpt-4o-mini "
         "model page, which names it the default snapshot for the gpt-4o-mini alias on "
-        "2026-09-18.",
+        "2026-09-18. Read 2026-11-29: the deprecations page's row lists only the dated "
+        "snapshot id, not gpt-4o-mini, and the page names the Models API's shutdown_date "
+        "field for monitoring shutdowns programmatically; GET /v1/models/gpt-4o-mini "
+        "returned shutdown_date 2027-01-14 for gpt-4o-mini itself, and GET /v1/models "
+        "listed the same.",
     },
     {
         "id": "gpt-4.1-2025-04-14",
@@ -960,7 +972,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "'GPT-4.1 (gpt-4.1-2025-04-14)', recommended replacement gpt-6-luna. 'Fine-tuned "
         "versions of these models follow the same shutdown schedule as their underlying "
         "base models.' Until 2026-11-05 this entry was active, read from the gpt-4.1 model "
-        "page, which names it the default snapshot for the gpt-4.1 alias on 2026-09-18.",
+        "page, which names it the default snapshot for the gpt-4.1 alias on 2026-09-18. "
+        "Read 2026-11-29: the deprecations page's row lists only the dated snapshot id, not "
+        "gpt-4.1, and the page names the Models API's shutdown_date field for monitoring "
+        "shutdowns programmatically; GET /v1/models/gpt-4.1 returned shutdown_date "
+        "2027-01-14 for gpt-4.1 itself, and GET /v1/models listed the same.",
     },
     {
         "id": "gpt-4.1-mini-2025-04-14",
@@ -980,7 +996,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "'Fine-tuned versions of these models follow the same shutdown schedule as their "
         "underlying base models.' Until 2026-11-05 this entry was active, read from the "
         "gpt-4.1-mini model page, which names it the default snapshot for the gpt-4.1-mini "
-        "alias on 2026-09-18.",
+        "alias on 2026-09-18. Read 2026-11-29: the deprecations page's row lists only the "
+        "dated snapshot id, not gpt-4.1-mini, and the page names the Models API's "
+        "shutdown_date field for monitoring shutdowns programmatically; GET "
+        "/v1/models/gpt-4.1-mini returned shutdown_date 2027-01-14 for gpt-4.1-mini itself, "
+        "and GET /v1/models listed the same.",
     },
     {
         "id": "gpt-5.1-2025-11-13",
