@@ -52,7 +52,7 @@ def test_readme_quotes_the_pre_spend_lines_check_prints(tmp_path: Path, monkeypa
     monkeypatch.chdir(tmp_path)
     shutil.copytree(SUITE, tmp_path / "scenarios", ignore=shutil.ignore_patterns("*.md"))
     (tmp_path / "modelpin.yaml").write_text(
-        "models: [gpt-4o-mini]\nproviders: [openai]\njudge_model: gpt-4.1-mini\nruns: 5\n",
+        "models: [gpt-4o-mini]\nproviders: [openai]\njudge_model: gpt-5.6-terra\nruns: 5\n",
         encoding="utf-8",
     )
     # A 5-run baseline for every scenario, written directly: no fixture file is needed for
@@ -72,7 +72,7 @@ def test_readme_quotes_the_pre_spend_lines_check_prints(tmp_path: Path, monkeypa
     )
 
     result = runner.invoke(
-        app, ["check", "--from", "gpt-4o-mini", "--to", "gpt-4.1", "--provider", "openai"]
+        app, ["check", "--from", "gpt-4o-mini", "--to", "gpt-6-luna", "--provider", "openai"]
     )
     printed = _flat(result.output)
     assert result.exit_code == 4, result.output  # stopped at the key, before any call

@@ -10,7 +10,8 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass, field
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Optional
+from datetime import date
+from typing import Any, NamedTuple, Optional
 
 from rich.markup import escape as _markup_escape
 
@@ -201,6 +202,49 @@ def _provenance(provider: str | None) -> str:
 # This is the same promise ADR-0022 makes about the project's own numbers -- "a rate quoted
 # without its coverage number is not a result" -- applied to the number we hand the USER.
 # --------------------------------------------------------------------------------------
+
+
+class Shutdown(NamedTuple):
+    """The from-model's shutdown, as the registry dates it, read by the caller (MP-345).
+
+    `[M] 2026-11-29` reproduced offline: a regression from `gpt-4o-mini` (registry alias of
+    `gpt-4o-mini-2024-07-18`, shut down 2027-01-14) printed "Pin to gpt-4o-mini until
+    resolved" on the console and the PR comment, and nothing in either named the date. Run on
+    10 January, that advice expires in four days; run after the 14th, it can't be followed.
+    """
+
+    on: Optional[date]
+    passed: bool
+
+
+def _pin_line_md(from_model: str, to_model: str, shutdown: Optional[Shutdown]) -> str:
+    if shutdown is None:
+        return f"→ Pin to {_md_code(from_model)} until resolved, or review the full diff above."
+    when = f" on {shutdown.on.isoformat()}" if shutdown.on else ""
+    if shutdown.passed:
+        return (
+            f"→ {_md_code(from_model)} was shut down{when}, so it can't be pinned: review the "
+            f"full diff above before relying on {_md_code(to_model)}."
+        )
+    return (
+        f"→ Pin to {_md_code(from_model)} until resolved, or review the full diff above. Its "
+        f"vendor shuts it down{when}, so a pin lasts only until then."
+    )
+
+
+def _pin_line_cli(from_model: str, to_model: str, shutdown: Optional[Shutdown]) -> str:
+    if shutdown is None:
+        return f"[yellow]-> Pin to[/] [bold]{escape(from_model)}[/] until resolved."
+    when = f" on {shutdown.on.isoformat()}" if shutdown.on else ""
+    if shutdown.passed:
+        return (
+            f"[yellow]->[/] [bold]{escape(from_model)}[/] was shut down{when}, so it can't be "
+            f"pinned: review the diff above before relying on [bold]{escape(to_model)}[/]."
+        )
+    return (
+        f"[yellow]-> Pin to[/] [bold]{escape(from_model)}[/] until resolved. Its vendor shuts "
+        f"it down{when}, so a pin lasts only until then."
+    )
 
 
 @dataclass(frozen=True)
@@ -614,6 +658,7 @@ def render_pr_comment(
     examples: Optional[Mapping[str, tuple[Example, Example]]] = None,
     reasoning_note: Optional[str] = None,
     judge_gaps: Optional[Mapping[str, tuple[int, int]]] = None,
+    from_shutdown: Optional[Shutdown] = None,
 ) -> str:
     """The Markdown PR comment (spec section 7). The header reflects the actual outcome —
     only a real regression leads with 🚨, so an all-unchanged result reads calm/green and
@@ -826,7 +871,7 @@ def render_pr_comment(
         )
     elif regs or minors:
         lines.append(
-            f"→ Pin to {_md_code(from_model)} until resolved, or review the full diff above."
+            _pin_line_md(from_model, to_model, from_shutdown)
             + (
                 ""
                 if regs
@@ -897,6 +942,7 @@ def render_cli(
     skipped: Sequence[str] = (),
     examples: Optional[Mapping[str, tuple[Example, Example]]] = None,
     judge_gaps: Optional[Mapping[str, tuple[int, int]]] = None,
+    from_shutdown: Optional[Shutdown] = None,
 ) -> str:
     """The CLI summary — ASCII text + rich color markup (safe on any console)."""
     _b = _bucket(results)
@@ -989,7 +1035,7 @@ def render_cli(
             lines.append(f"{ok_mark} [dim]{len(unchanged)} scenario(s) unchanged[/]")
     if regs or minors:
         lines.append("")
-        lines.append(f"[yellow]-> Pin to[/] [bold]{escape(from_model)}[/] until resolved.")
+        lines.append(_pin_line_cli(from_model, to_model, from_shutdown))
         if not regs:
             # A minors-only run exits 0. Without this line "Pin to ... until resolved" reads the
             # same as a build-breaking regression (first-run review, 2026-09-15).

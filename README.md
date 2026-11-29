@@ -13,9 +13,9 @@ actually changed — despite the randomness in every answer — and fails your C
 the change is real.**
 
 ```text
-$ modelpin check --to gpt-4.1
+$ modelpin check --to gpt-6-luna
 ...
-Modelpin: gpt-4o-mini -> gpt-4.1  (8 scenario(s) x5 runs)
+Modelpin: gpt-4o-mini -> gpt-6-luna  (8 scenario(s) x5 runs)
 
 REGRESSION refund_flow: tool-call behavior changed: ['lookup_order', 'issue_refund'] ->
 ['lookup_order', 'lookup_order', 'issue_refund'] (reproduced on a second set of candidate
@@ -27,7 +27,8 @@ MINOR invoice_total: output format drift: violates the scenario's text assertion
    candidate: "Total: 42.00"
 OK 6 scenario(s) unchanged
 
--> Pin to gpt-4o-mini until resolved.
+-> Pin to gpt-4o-mini until resolved. Its vendor shuts it down on 2027-01-14, so a pin
+lasts only until then.
 ```
 
 - **Built to not cry wolf.** Every scenario runs several times on both models; a difference only
@@ -195,7 +196,7 @@ outputs.
 **4. Check a candidate model.**
 
 ```bash
-modelpin check --to gpt-4.1
+modelpin check --to gpt-6-luna
 ```
 
 Before it spends anything, `check` prints how many calls the run will make. Then it replays your
@@ -289,7 +290,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: samarthputhraya/modelpin@v1
         with:
-          to: gpt-4.1             # the candidate model to vet
+          to: gpt-6-luna          # the candidate model to vet
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   # from repository secrets
 ```
@@ -357,7 +358,7 @@ also set `REQUESTS_CA_BUNDLE` to the same file).
 Everything runs on your key, and `check` prints the size of the run before it spends:
 
 ```text
-provider=openai from=gpt-4o-mini to=gpt-4.1 runs=5 match=strict | 8 scenario(s) from scenarios -> 40 replays, >=40 paid calls + up to 360 judge calls
+provider=openai from=gpt-4o-mini to=gpt-6-luna runs=5 match=strict | 8 scenario(s) from scenarios -> 40 replays, >=40 paid calls + up to 360 judge calls
 a scenario flagged as a regression is replayed again before it can fail the build: +5 replays, up to 45 judge calls per flagged scenario (--no-confirm to skip)
 ```
 
