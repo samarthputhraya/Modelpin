@@ -673,7 +673,7 @@
       }
     ]
   },
-  "_note": "Store key only. The traces below were recorded from the REAL model gpt-6-luna on 2026-11-29 (see each trace's own model field), replacing the gpt-4o-mini recording of 2026-06-24, which OpenAI shuts down on 2027-01-14 (MP-346). The key is deliberately NOT a real model id: this file is tracked so the repo can dogfood itself, so it ships in every clone, and any key that a stranger's `modelpin.yaml` could name would be paired against THEIR scenarios by `mp check`. See MP-69 / ADR-0021. The `fingerprints` map was written by `mp baseline` in the same run, from examples/suite as it stood then.",
+  "_note": "Store key only. The traces below were recorded from the REAL model gpt-6-luna on 2026-11-29 (see each trace's own model_id field), replacing the 2026-06-24 recording of gpt-4o-mini, a model OpenAI shuts down on 2027-01-14 (MP-346). The key is deliberately NOT a real model id: this file is tracked so the repo can dogfood itself, so it ships in every clone, and any key that a stranger's `modelpin.yaml` could name would be paired against THEIR scenarios by `mp check`. See MP-69 / ADR-0021. The `fingerprints` map was written by `mp baseline` in the same run, from examples/suite as it stood then.",
   "fingerprints": {
     "cancel_subscription": "sha256:abd28f148b61",
     "classify_sentiment": "sha256:2b022ccbde09",

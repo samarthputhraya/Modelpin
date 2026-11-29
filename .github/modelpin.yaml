@@ -6,15 +6,18 @@
 # the 8 scenarios already in examples/suite, scaffolded nothing, and still exited 0 saying
 # "Already initialised" - then `mp baseline` replayed Modelpin's own held-out public suite on
 # THEIR paid key. 40 replays, no warning, no scenario of their own involved. (Cost in the
-# gpt-4o-mini recording of 2026-06-24: 60 completion calls. The agent scenarios' tool loop
-# makes that model-dependent, bounded 40-115.) See the CHANGELOG entry. Keep it out of the
-# repo root; the workflow passes it explicitly with `config:`.
+# gpt-4o-mini recording of 2026-06-24, the baseline file as of d8705fd: 60 completion calls.
+# The agent scenarios' tool loop makes that model-dependent, bounded 40-115.) See the
+# CHANGELOG entry. Keep it out of the repo root; the workflow passes it explicitly with
+# `config:`.
 #
 # This is a self-consistency smoke: baseline gpt-6-luna, then re-check gpt-6-luna against
 # that committed baseline. A green check confirms the GitHub Action works end to end. One
-# green run is one same-model observation, not a false-positive rate (that is
-# docs/fp-measurement.md). The scenarios ask for temperature 0, but gpt-6-luna is a reasoning
-# model and Modelpin sends it no `temperature`, so its answers vary from run to run.
+# green run is one same-model observation, not a false-positive rate. docs/fp-measurement.md
+# measures rates on other models (gpt-4.1-mini, gpt-4o-mini, gpt-oss-20b), none of them
+# reasoning models; it has no figure for gpt-6-luna or this judge. The scenarios ask for
+# temperature 0, but gpt-6-luna is a reasoning model and Modelpin sends it no `temperature`,
+# so on 5 of the 8 scenarios its 5 recorded answers were not identical (2026-11-29).
 # To turn it into a real migration check, point `to:` at a new model id in the workflow.
 #
 # Paths here (scenarios_dir) resolve against the WORKING DIRECTORY, not against this file,
@@ -31,4 +34,6 @@ providers:
   - openai                 # uses OPENAI_API_KEY (a repo secret in CI)
 runs: 5
 judge_model: gpt-5.6-terra # semantic judge (same key); checks meaning-equivalence, not just text.
-                           # Not the model being checked, so its reading is independent.
+                           # A different model from the one checked, so it is not grading its
+                           # own answers. Both are OpenAI models, and as a reasoning model the
+                           # judge gets no temperature 0 either.

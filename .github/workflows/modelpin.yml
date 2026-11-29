@@ -1,7 +1,7 @@
 # Modelpin dogfooding itself — an on-demand self-consistency smoke that exercises the GitHub
 # Action end-to-end (install -> mp check -> status check). It replays gpt-6-luna against its own
-# committed baseline; a green run means the engine isn't crying wolf on normal model
-# nondeterminism (the false-positive north-star).
+# committed baseline; a green run is one observation that the engine did not flag gpt-6-luna's
+# run-to-run variation (the false-positive north-star).
 #
 # `from:` is `modelpin-dogfood`, NOT `gpt-6-luna`, and that is load-bearing. The baseline file
 # is tracked so this workflow can run, which means it ships in every clone -- and `mp check`
@@ -24,10 +24,19 @@
 #
 # RE-RECORDING the baseline (when the scenarios change, or the model gets a shutdown date).
 # `mp baseline` can't record under the fictional key, so record under the real id in a scratch
-# store, then rename the key. From the repo root, with OPENAI_API_KEY set:
+# store, then rename the key and keep the file's `_note` (the ADR-0021 disclosure, which
+# `mp baseline` does not write). From the repo root, with OPENAI_API_KEY set:
 #   mp baseline --config .github/modelpin.yaml --model gpt-6-luna --store-dir /tmp/mp-dogfood
-#   python -c "import json, pathlib; s = pathlib.Path('/tmp/mp-dogfood/baseline-gpt-6-luna.json'); d = json.loads(s.read_text()); d['model_id'] = 'modelpin-dogfood'; pathlib.Path('.modelpin/baseline-modelpin-dogfood.json').write_text(json.dumps(d, indent=2))"
-# Then set `to:` below to the model you recorded.
+#   python - <<'EOF'
+#   import json, pathlib
+#   new = json.loads(pathlib.Path("/tmp/mp-dogfood/baseline-gpt-6-luna.json").read_text())
+#   dst = pathlib.Path(".modelpin/baseline-modelpin-dogfood.json")
+#   new["model_id"] = "modelpin-dogfood"
+#   new["_note"] = json.loads(dst.read_text())["_note"]
+#   dst.write_text(json.dumps(new, indent=2))
+#   EOF
+# Then update `_note`'s model and date by hand. If the model changed, also set `to:` below and
+# every gpt-6-luna in these comments and in .github/modelpin.yaml to the new id.
 
 name: Modelpin
 
