@@ -22,7 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`claude-3-7-sonnet-20250219`), Claude 3.5 Haiku (`claude-3-5-haiku-20241022`) and Claude 3
   Haiku (`claude-3-haiku-20240307`), all retired, and Gemini 4 Neon, Carbon and Argon
   (`gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`), all active. Each used to be
-  reported as unknown.
+  reported as unknown. So did `gpt-image-2-2026-04-21`, the dated snapshot that OpenAI's
+  deprecations page lists beside `gpt-image-2`. It is now an alias of `gpt-image-2`, with the
+  same 10 Feb 2027 shutdown.
 - **The registry was re-read on 27 Nov 2026.** For 60 entries, the retirement date, the notice
   date where the page states one, and the replacement are unchanged on the OpenAI, Anthropic
   and Vertex AI pages. `gemini-3.7-flash` now names the Vertex AI page its retirement date

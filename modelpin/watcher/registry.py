@@ -50,13 +50,13 @@ REGISTRY_NOTE: str = (
     "platforms (Amazon Bedrock, Google Cloud/Vertex AI) set their own schedules, so they can "
     "differ on the Vertex path Modelpin supports. Every field on an entry is one `modelpin watch` "
     "or `modelpin check` reads; no comparative field (price, context window, benchmark) is added, "
-    "because the registry catalogues lifecycle, never quality (ADR-0009). The OpenAI page's six "
-    "ft-* rows (five in the fine-tuned-versions table, one in the snapshot table) are not "
-    "transcribed: they are not callable ids. The pre-2026-09-17 placeholders gpt-5.2 and gpt-5.5 "
-    "were self-declared UNVERIFIED and appeared on none of the six vendor pages fetched on "
-    "2026-09-17; they were removed, and the dated snapshots behind those aliases were added on "
-    "2026-09-18 from their model pages. modelpin/watcher/registry.py mirrors the models array; "
-    "regenerate it with `python scripts/registry_check.py --sync`."
+    "because the registry catalogues lifecycle, never quality (ADR-0009). The OpenAI page's ft-* "
+    "rows are not transcribed: they are not callable ids (read 2026-11-29, the page has one, "
+    "ft-o4-mini-2025-04-16, in its Past deprecations table). The pre-2026-09-17 placeholders "
+    "gpt-5.2 and gpt-5.5 were self-declared UNVERIFIED and appeared on none of the six vendor "
+    "pages fetched on 2026-09-17; they were removed, and the dated snapshots behind those aliases "
+    "were added on 2026-09-18 from their model pages. modelpin/watcher/registry.py mirrors the "
+    "models array; regenerate it with `python scripts/registry_check.py --sync`."
 )
 SEED_MODELS: list[dict[str, Any]] = [
     {
@@ -461,6 +461,7 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-11-10",
         "retired_at": "2027-02-10",
         "replacement_id": "gpt-image-2.6-sunburst",
+        "aliases": ["gpt-image-2-2026-04-21"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
         "fetched_at": "2026-11-27",
         "notes": "OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one "
@@ -468,7 +469,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "gpt-image-2-2026-04-21', Deprecated, recommended replacement "
         "'gpt-image-2.6-sunburst or gpt-image-2.6-flare' (the first is carried), notice "
         "date Nov 10, 2026. Until 2026-11-22 this entry was active. An image model. Re-read "
-        "2026-11-27 from the raw page: dates and replacement unchanged.",
+        "2026-11-27 from the raw page: dates and replacement unchanged. The row's dated "
+        "snapshot gpt-image-2-2026-04-21 is carried as an alias since 2026-11-29: the "
+        "gpt-image-2 model page (https://developers.openai.com/api/docs/models/gpt-image-2, "
+        "read 2026-11-29) lists it as the snapshot behind the gpt-image-2 alias, and "
+        "OpenAI's List models endpoint (GET /v1/models, 2026-11-29) gave it shutdown_date "
+        "2027-02-10.",
         "modality": "image",
     },
     {
