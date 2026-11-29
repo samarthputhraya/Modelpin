@@ -5,16 +5,19 @@
 # on your own app" inherited it as their config: `mp init` honoured its scenarios_dir, found
 # the 8 scenarios already in examples/suite, scaffolded nothing, and still exited 0 saying
 # "Already initialised" - then `mp baseline` replayed Modelpin's own held-out public suite on
-# THEIR paid key. 40 replays, no warning, no scenario of their own involved. (Cost in our one
-# committed recording: 60 completion calls. The agent scenarios' tool loop makes that
-# model-dependent, bounded 40-115.) See the CHANGELOG entry. Keep it out of the repo root;
-# the workflow passes it explicitly with `config:`.
+# THEIR paid key. 40 replays, no warning, no scenario of their own involved. (Cost in the
+# gpt-4o-mini recording of 2026-06-24, the baseline file as of d8705fd: 60 completion calls.
+# The agent scenarios' tool loop makes that model-dependent, bounded 40-115.) See the
+# CHANGELOG entry. Keep it out of the repo root; the workflow passes it explicitly with
+# `config:`.
 #
-# This is a self-consistency smoke: baseline gpt-4o-mini, then re-check gpt-4o-mini against
-# that committed baseline. A green check confirms the GitHub Action works end to end. It bounds
-# the false-positive rate at NOTHING: every scenario here pins temperature 0, so the engine
-# measures no effect on any channel and no trial can fire at ALPHA (MP-75/ADR-0022). The
-# "<=31% at n=8" figure this comment used to quote assumed 8 scored trials; there are 0.
+# This is a self-consistency smoke: baseline gpt-6-luna, then re-check gpt-6-luna against
+# that committed baseline. A green check confirms the GitHub Action works end to end. One
+# green run is one same-model observation, not a false-positive rate. docs/fp-measurement.md
+# measures rates on other models (gpt-4.1-mini, gpt-4o-mini, gpt-oss-20b), none of them
+# reasoning models; it has no figure for gpt-6-luna or this judge. The scenarios ask for
+# temperature 0, but gpt-6-luna is a reasoning model and Modelpin sends it no `temperature`,
+# so on 5 of the 8 scenarios its 5 recorded answers were not identical (2026-11-29).
 # To turn it into a real migration check, point `to:` at a new model id in the workflow.
 #
 # Paths here (scenarios_dir) resolve against the WORKING DIRECTORY, not against this file,
@@ -23,11 +26,14 @@ models:
   # NOT a real model id, deliberately. The baseline file is tracked (so this self-check can
   # run) and therefore ships in every clone; `mp check` pairs baseline to scenario by id
   # alone, so under a real model id it collided with strangers' scenarios and fabricated a
-  # REGRESSION at 0.99, exit 1. The traces inside are genuine gpt-4o-mini recordings.
+  # REGRESSION at 0.99, exit 1. The traces inside are genuine gpt-6-luna recordings.
   # MP-69 / ADR-0021.
   - modelpin-dogfood       # -> .modelpin/baseline-modelpin-dogfood.json
 scenarios_dir: examples/suite
 providers:
   - openai                 # uses OPENAI_API_KEY (a repo secret in CI)
 runs: 5
-judge_model: gpt-4o-mini   # semantic judge (same key); checks meaning-equivalence, not just text
+judge_model: gpt-5.6-terra # semantic judge (same key); checks meaning-equivalence, not just text.
+                           # A different model from the one checked, so it is not grading its
+                           # own answers. Both are OpenAI models, and as a reasoning model the
+                           # judge gets no temperature 0 either.

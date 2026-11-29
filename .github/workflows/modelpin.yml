@@ -1,13 +1,15 @@
 # Modelpin dogfooding itself — an on-demand self-consistency smoke that exercises the GitHub
-# Action end-to-end (install -> mp check -> status check). It replays gpt-4o-mini against its own
-# committed baseline; a green run means the engine isn't crying wolf on normal model
-# nondeterminism (the false-positive north-star).
+# Action end-to-end (install -> mp check -> status check). It replays gpt-6-luna against its own
+# committed baseline; a green run is one observation that the engine did not flag gpt-6-luna's
+# run-to-run variation (the false-positive north-star).
 #
-# `from:` is `modelpin-dogfood`, NOT `gpt-4o-mini`, and that is load-bearing. The baseline file
+# `from:` is `modelpin-dogfood`, NOT `gpt-6-luna`, and that is load-bearing. The baseline file
 # is tracked so this workflow can run, which means it ships in every clone -- and `mp check`
 # pairs a baseline to a scenario by id alone. Keyed under a real model id it collided with
 # strangers' own scenarios and manufactured a REGRESSION at confidence 0.99, exit 1. The traces
-# in that file are still real gpt-4o-mini recordings; only the STORE KEY is fictional, so no
+# in that file are real gpt-6-luna recordings (2026-11-29; they replaced the gpt-4o-mini
+# recording of 2026-06-24, because OpenAI shuts gpt-4o-mini down on 2027-01-14, MP-346); only
+# the STORE KEY is fictional, so no
 # `mp init`-scaffolded config can name it. See MP-69 / ADR-0021. Uses the LOCAL action (`uses: ./`) + installs
 # the LOCAL package (`modelpin-spec: ".[providers]"`), so it validates the action.yml + engine
 # as they are in the repo — no published tag required.
@@ -19,6 +21,22 @@
 #
 # Needs ONE repo secret: OPENAI_API_KEY (Settings -> Secrets and variables -> Actions).
 # Run it from the Actions tab ("Run workflow") or: gh workflow run modelpin.yml.
+#
+# RE-RECORDING the baseline (when the scenarios change, or the model gets a shutdown date).
+# `mp baseline` can't record under the fictional key, so record under the real id in a scratch
+# store, then rename the key and keep the file's `_note` (the ADR-0021 disclosure, which
+# `mp baseline` does not write). From the repo root, with OPENAI_API_KEY set:
+#   mp baseline --config .github/modelpin.yaml --model gpt-6-luna --store-dir /tmp/mp-dogfood
+#   python - <<'EOF'
+#   import json, pathlib
+#   new = json.loads(pathlib.Path("/tmp/mp-dogfood/baseline-gpt-6-luna.json").read_text())
+#   dst = pathlib.Path(".modelpin/baseline-modelpin-dogfood.json")
+#   new["model_id"] = "modelpin-dogfood"
+#   new["_note"] = json.loads(dst.read_text())["_note"]
+#   dst.write_text(json.dumps(new, indent=2))
+#   EOF
+# Then update `_note`'s model and date by hand. If the model changed, also set `to:` below and
+# every gpt-6-luna in these comments and in .github/modelpin.yaml to the new id.
 
 name: Modelpin
 
@@ -38,7 +56,7 @@ jobs:
         uses: ./                          # the action in this repo (root action.yml)
         with:
           from: modelpin-dogfood          # committed baseline: .modelpin/baseline-modelpin-dogfood.json
-          to: gpt-4o-mini                 # its traces ARE gpt-4o-mini -> expect "unchanged"
+          to: gpt-6-luna                  # its traces ARE gpt-6-luna -> expect "unchanged"
           provider: openai
           config: .github/modelpin.yaml
           runs: "5"
