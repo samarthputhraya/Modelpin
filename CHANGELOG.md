@@ -41,6 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Authorization: Basic` headers are now recognised where Modelpin redacts: provider error
   messages, the example runs reports quote, and `modelpin draft` input. The baseline warning
   recognises them too.
+- **`modelpin watch` says where the 14 January 2027 date for the undated `gpt-4o`, `gpt-4o-mini`,
+  `gpt-4.1` and `gpt-4.1-mini` comes from.** OpenAI's deprecations page gives that date only for
+  their dated snapshots, and the registry had applied it to the undated ids too. The note on each
+  now quotes the `shutdown_date` OpenAI's Models API returned for the undated id itself on
+  29 November 2026: 14 January 2027 for all four. The dates are unchanged.
 
 ### Fixed
 
