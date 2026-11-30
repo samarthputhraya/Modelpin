@@ -1996,6 +1996,13 @@ def draft(
             f"[yellow]note:[/] tools not found in the file were left out: "
             f"{_rich_escape(', '.join(result.dropped_tools))}."
         )
+    if result.name_only_tools:
+        console.print(
+            f"[yellow]note:[/] the model named these tools without a definition, so the "
+            f"drafts list them by name only: {_rich_escape(', '.join(result.name_only_tools))}. "
+            "That runs, but the model cannot send arguments to them; for that, replace the "
+            f"name in `input.tools` with the tool's full definition from {_rich_escape(source)}."
+        )
     if not result.written:
         _fail("the model returned no usable scenarios. Nothing was written; try again.")
     console.print(f"[green]Drafted {len(result.written)} scenario(s)[/] (not used yet):")
