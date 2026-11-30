@@ -22,7 +22,12 @@ import time
 from typing import Any
 
 from modelpin.models import IncompleteReason, Scenario, ToolCall, Trace
-from modelpin.providers._common import elide, looks_like_refusal, scrub_secrets
+from modelpin.providers._common import (
+    elide,
+    looks_like_refusal,
+    message_text_parts,
+    scrub_secrets,
+)
 from modelpin.providers.base import ProviderAdapter, ProviderError
 
 MAX_TOOL_TURNS = 6
@@ -207,20 +212,30 @@ def _to_contents(messages: list[dict[str, Any]]) -> tuple[str | None, list[dict[
     """Convert OpenAI-style messages to (system_instruction, Gemini contents).
 
     System messages fold into the system instruction; user/assistant become
-    user/model turns. (Gemini uses 'model', not 'assistant'.)
+    user/model turns. (Gemini uses 'model', not 'assistant'.) Content is read through
+    `message_text_parts`, the Anthropic adapter's reader too, so an OpenAI-style list of text
+    parts sends each part as its own Gemini Part, never the list's repr (MP-356).
     """
     system_parts: list[str] = []
     contents: list[dict[str, Any]] = []
     for message in messages:
         role = message.get("role")
-        text = message.get("content") or ""
+        texts = message_text_parts(message.get("content"))
         if role == "system":
-            if text:
-                system_parts.append(str(text))
-        elif role == "assistant":
-            contents.append({"role": "model", "parts": [{"text": str(text)}]})
-        else:  # user (and anything else) -> user turn
-            contents.append({"role": "user", "parts": [{"text": str(text)}]})
+            if texts:
+                system_parts.append("".join(texts))
+            continue
+        # A turn with no text is skipped, as the Anthropic adapter does: Vertex rejects
+        # `{"text": ""}` with 400 "Unable to submit request because it has an empty text
+        # parameter", and a blank turn carries no behaviour to replay.
+        if not texts:
+            continue
+        contents.append(
+            {
+                "role": "model" if role == "assistant" else "user",
+                "parts": [{"text": text} for text in texts],
+            }
+        )
     return ("\n".join(system_parts) or None), contents
 
 

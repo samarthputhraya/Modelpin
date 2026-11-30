@@ -29,7 +29,12 @@ import time
 from typing import Any
 
 from modelpin.models import IncompleteReason, Scenario, ToolCall, Trace
-from modelpin.providers._common import elide, looks_like_refusal, scrub_secrets
+from modelpin.providers._common import (
+    elide,
+    looks_like_refusal,
+    message_text_parts,
+    scrub_secrets,
+)
 from modelpin.providers.base import ProviderAdapter, ProviderError
 
 #: Same cap and canned default as the OpenAI adapter, so a trajectory means the same thing
@@ -273,20 +278,6 @@ def build_anthropic_client(max_retries: int = REPLAY_MAX_RETRIES) -> tuple[Any, 
     return anthropic.Anthropic(api_key=api_key, max_retries=max_retries), _API_BACKEND
 
 
-def _text_of(content: Any) -> str:
-    """A scenario message's content as plain text (OpenAI-style string or text-part list)."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = [
-            str(p.get("text", "")) if isinstance(p, dict) else str(p)
-            for p in content
-            if not isinstance(p, dict) or p.get("type", "text") == "text"
-        ]
-        return "".join(parts)
-    return "" if content is None else str(content)
-
-
 def _to_messages(messages: list[dict[str, Any]]) -> tuple[str | None, list[dict[str, Any]]]:
     """Convert OpenAI-style messages to (system, Anthropic messages).
 
@@ -298,14 +289,23 @@ def _to_messages(messages: list[dict[str, Any]]) -> tuple[str | None, list[dict[
     out: list[dict[str, Any]] = []
     for message in messages:
         role = message.get("role")
-        text = _text_of(message.get("content"))
+        content = message.get("content")
+        texts = message_text_parts(content)  # shared with Gemini (MP-356)
         if role == "system":
-            if text:
-                system_parts.append(text)
+            if texts:
+                system_parts.append("".join(texts))
             continue
-        if not text:
+        # The API rejects an empty or whitespace-only text block (`text` minLength 1; 400
+        # "text content blocks must contain non-whitespace text").
+        texts = [text for text in texts if text.strip()]
+        if not texts:
             continue
-        out.append({"role": "assistant" if role == "assistant" else "user", "content": text})
+        body: Any = (
+            content
+            if isinstance(content, str)
+            else [{"type": "text", "text": text} for text in texts]
+        )
+        out.append({"role": "assistant" if role == "assistant" else "user", "content": body})
     return ("\n".join(system_parts) or None), out
 
 

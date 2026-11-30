@@ -5,6 +5,7 @@ key-safe secret scrubbing. Kept provider-agnostic so OpenAI and Google behave th
 from __future__ import annotations
 
 import re
+from typing import Any
 
 #: Conservative, first-person refusal/decline markers. Refusal is a per-run 0/1 signal
 #: that goes through the distributional test, so an occasional miss washes out — only a
@@ -193,3 +194,48 @@ def elide(text: str, limit: int = ERROR_DETAIL_LIMIT) -> str:
     keep = max(1, (limit - 40) // 2)
     dropped = len(text) - 2 * keep
     return f"{text[:keep].rstrip()} [... {dropped} chars elided ...] {text[-keep:].lstrip()}"
+
+
+def message_text(content: Any) -> str:
+    """A scenario message's ``content`` as plain text: a string, or an OpenAI-style list of parts.
+
+    MP-356. `[M] 2026-11-30` the Google adapter wrote ``str(content)``, so a scenario whose
+    content was ``[{"type": "text", "text": "..."}]`` (valid Chat Completions input, which the
+    OpenAI adapter sends as-is) reached Gemini as the Python repr of that list, while the
+    Anthropic adapter, which had its own copy of this function, sent the text. One scenario,
+    two prompts. Both converting adapters now read text here, so they cannot drift again.
+
+    Text parts are joined with nothing between them, as the Anthropic copy did; a part that is
+    not text (an image, audio) is dropped, because Modelpin replays text and tool calls.
+    """
+    return "".join(message_text_parts(content))
+
+
+def message_text_parts(content: Any) -> list[str]:
+    """A scenario message's ``content`` as its ordered, non-empty text parts.
+
+    A string is one part. An OpenAI-style list keeps each text part as its own entry, in order,
+    so a converting adapter can send them as separate Gemini ``Part``s / Anthropic text blocks,
+    the same structure the OpenAI adapter sends as-is. Nothing is joined, so no separator is
+    invented: none of the three APIs documents how parts of one message are combined.
+    Non-text parts (image, audio, refusal) are dropped, because Modelpin replays text and tool
+    calls; empty text is dropped because both APIs reject an empty text part.
+    """
+    if isinstance(content, str):
+        return [content] if content else []
+    if content is None:
+        return []
+    if not isinstance(content, list):
+        return [str(content)] if str(content) else []
+    out: list[str] = []
+    for part in content:
+        if isinstance(part, dict):
+            if part.get("type", "text") != "text":
+                continue
+            raw = part.get("text")
+        else:
+            raw = part
+        text = "" if raw is None else str(raw)
+        if text:
+            out.append(text)
+    return out
