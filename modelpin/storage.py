@@ -271,20 +271,25 @@ def fabricated_scenarios(baseline: dict[str, list[Trace]]) -> dict[str, int]:
     return out
 
 
-def degenerate_scenarios(baseline: dict[str, list[Trace]]) -> dict[str, int]:
-    """Scenario -> run count, for sides where EVERY run is unusable for comparison.
+def degenerate_scenarios(baseline: dict[str, list[Trace]]) -> dict[str, tuple[int, int]]:
+    """Scenario -> (empty runs, runs), for every side `check` will refuse to compare.
 
-    Degeneracy is `diff/structural.py`'s own definition -- no tool call, no refusal, no
-    text -- imported rather than restated so the two can never drift. Only an ALL-degenerate
-    scenario qualifies: a side with one good run still carries signal, and warning about it
-    would be the crying-wolf shape the north-star metric exists to prevent.
+    Both the definition and the threshold are the diff engine's own, imported rather than
+    restated so the two can never drift: degeneracy is `diff/structural.py`'s (no tool call,
+    no refusal, no text), and the side is unusable at `diff._side_is_unusable`'s line (half or
+    more of its runs, ADR-0018). MP-361: `[M] 2026-11-30` this flagged only an ALL-degenerate
+    side, so a baseline with 3 of 5 empty runs recorded silently and the next `check` abstained
+    on it ("re-record with `modelpin baseline`"). Warning exactly where `check` will abstain is
+    a prediction of a refusal, not a cry of wolf: below that line nothing is said.
     """
-    from modelpin.diff.structural import is_degenerate  # local: avoids an import cycle
+    # Local, as this function's import always was: `storage` loads without the diff engine.
+    from modelpin.diff import _side_is_unusable
+    from modelpin.diff.structural import degenerate_count
 
-    out: dict[str, int] = {}
+    out: dict[str, tuple[int, int]] = {}
     for sid, traces in baseline.items():
-        if traces and all(is_degenerate(t) for t in traces):
-            out[sid] = len(traces)
+        if traces and _side_is_unusable(traces):
+            out[sid] = (degenerate_count(traces), len(traces))
     return out
 
 
