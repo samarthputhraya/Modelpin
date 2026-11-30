@@ -555,6 +555,7 @@ def _write_migration_report(
     skipped: Sequence[str] = (),
     examples: Optional[Mapping[str, tuple[Example, Example]]] = None,
     reasoning: Optional[ReasoningDisclosure] = None,
+    dropped: Sequence[str] = (),
 ) -> str:
     """Write `migration-report.md` beside `last-report.md`; return the note to print.
 
@@ -590,6 +591,7 @@ def _write_migration_report(
         skipped=skipped,
         examples=examples,
         judge_gaps=_judge_gaps(getattr(judge, "tally", None), results),
+        dropped=dropped,
     )
     path = Path(store_dir) / MIGRATION_REPORT_FILENAME
     try:
@@ -2708,6 +2710,9 @@ def check(
             skipped=skipped,
             examples=examples,
             reasoning=reasoning,
+            # MP-404: named, and the clearance withheld, as the PR comment does on a run where
+            # nothing changed (on other runs it does not name them yet).
+            dropped=dropped,
         )
     )
     console.print(_summary)
