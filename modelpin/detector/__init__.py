@@ -411,31 +411,66 @@ def _iter_files(root: Path, exts: set[str]) -> Iterable[Path]:
         real = os.path.normcase(os.path.realpath(p))
         return real == root_real or real.startswith(root_real + os.sep)
 
-    for dirpath, dirnames, filenames in os.walk(root):
-        here = Path(dirpath)
-        dirnames[:] = [
-            d
-            for d in dirnames
-            if d not in SKIP_DIRS
-            and d not in SKIP_DIRS_ANY_DEPTH
-            and not _is_virtualenv(here / d)
-            and _inside(here / d)
-        ]
-        for name in filenames:
-            p = here / name
-            # A regular file can only escape if its directory did, and directories are pruned
-            # above -- so only a LINK needs its real path checked, which keeps the cost off
-            # the ordinary case.
-            if (p.is_symlink() or _is_junction(p)) and not _inside(p):
+    # MP-397. Each real directory is walked once. `os.walk` descends into a junction (see
+    # above), and one that points back at an ancestor INSIDE the repo passes the boundary, so
+    # `[M] 2026-11-30` two junctions to the root kept `scan` walking past 20 s and one listed
+    # each hit once per level until the path hit the length limit (26 copies in the test).
+    #
+    # Two rules keep the visited set from hiding a file (claims review, 2026-11-30):
+    # - the key is the real path as the disk spells it, never `normcase`d: in a case-sensitive
+    #   folder (`fsutil file setCaseSensitiveInfo`) `Foo` and `foo` are two real folders;
+    # - a folder LINK is walked only after every real folder, so the real folder is read
+    #   through its own path first. A link that sorted first used to claim it, and when the
+    #   path through the link was too long to read, nothing was read at all.
+    seen: set[str] = set()
+    links: list[Path] = []
+
+    def _walk(top: Path) -> Iterable[Path]:
+        for dirpath, dirnames, filenames in os.walk(top):
+            here = Path(dirpath)
+            here_real = os.path.realpath(here)
+            if here_real in seen:
+                dirnames[:] = []
                 continue
-            if _is_secret_env(name) or _GENERATED_FILE.search(name):
-                continue
-            # MP-195. `.env` was matched by exact name, so `.env.example` -- the file a repo
-            # commits precisely BECAUSE it is the readable record of which model it uses --
-            # was invisible. `Path(".env.example").suffix` is `.example`, so the extension
-            # test cannot see it either.
-            if p.suffix.lower() in exts or name.lower() in ENV_TEMPLATE_NAMES:
-                yield p
+            seen.add(here_real)
+            kept: list[str] = []
+            for d in dirnames:
+                sub = here / d
+                if (
+                    d in SKIP_DIRS
+                    or d in SKIP_DIRS_ANY_DEPTH
+                    or _is_virtualenv(sub)
+                    or not _inside(sub)
+                ):
+                    continue
+                # `os.walk` never descends into a SYMLINK (followlinks=False), and that stays
+                # so: queuing one would scan folders this walk never read, such as a
+                # `node_modules` reached through a link (claims review, MP-399's twin). Only a
+                # junction, which it did descend into, is queued for after the real folders.
+                if _is_junction(sub):
+                    links.append(sub)
+                elif not sub.is_symlink():
+                    kept.append(d)
+            dirnames[:] = kept
+            for name in filenames:
+                p = here / name
+                # A regular file can only escape if its directory did, and directories are
+                # pruned above -- so only a LINK needs its real path checked, which keeps the
+                # cost off the ordinary case.
+                if (p.is_symlink() or _is_junction(p)) and not _inside(p):
+                    continue
+                if _is_secret_env(name) or _GENERATED_FILE.search(name):
+                    continue
+                # MP-195. `.env` was matched by exact name, so `.env.example` -- the file a
+                # repo commits precisely BECAUSE it is the readable record of which model it
+                # uses -- was invisible. `Path(".env.example").suffix` is `.example`, so the
+                # extension test cannot see it either.
+                if p.suffix.lower() in exts or name.lower() in ENV_TEMPLATE_NAMES:
+                    yield p
+
+    yield from _walk(root)
+    while links:
+        yield from _walk(links.pop(0))
 
 
 def _comment_cut(line: str, token: str) -> int:

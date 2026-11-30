@@ -329,6 +329,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values as console markup, so a value holding `[/]` stopped the command with a traceback.
   They print as text now. In `migration-report.md`, the run table escapes a `|` in a model id,
   which used to cut its cell short.
+- **`modelpin scan` and `watch --scan` finish on a folder link that loops back into the
+  repository.** On Windows the walk follows a junction, and one that points at a folder
+  above it inside the repository was walked again at every level: one such link listed each
+  model id once per level until the path reached the Windows length limit (26 times in our
+  test; the count depends on how deep the folder is), and two were still being walked after
+  20 seconds. Each real folder is now walked once, through its own path before any link to
+  it, so a link to a shared folder inside the repository also lists its ids once, under the
+  folder's own path.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
