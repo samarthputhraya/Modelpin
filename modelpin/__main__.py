@@ -35,7 +35,10 @@ def _is_cwd(entry: str) -> bool:
 if sys.path and _is_cwd(sys.path[0]):
     del sys.path[0]
 
-from modelpin.cli import app  # noqa: E402  (must follow the sys.path change above)
+from modelpin.cli import app, main  # noqa: E402,F401  (must follow the sys.path change above)
 
 if __name__ == "__main__":
-    app()
+    # MP-374: `main`, the console scripts' entry point, not `app`: it points TLS at the OS
+    # trust store first (`cli._use_os_trust_store`), which a TLS-inspecting proxy needs.
+    # `app` stays importable from here, so this module and the scripts are still one CLI.
+    main()
