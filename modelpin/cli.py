@@ -573,6 +573,7 @@ def _write_migration_report(
     examples: Optional[Mapping[str, tuple[Example, Example]]] = None,
     reasoning: Optional[ReasoningDisclosure] = None,
     dropped: Sequence[str] = (),
+    match_overrides: Optional[Mapping[str, str]] = None,
 ) -> str:
     """Write `migration-report.md` beside `last-report.md`; return the note to print.
 
@@ -598,6 +599,7 @@ def _write_migration_report(
         baseline_counts=tuple(sorted(set(baseline_counts))),
         reasoning_note=reasoning.note if reasoning is not None else None,
         reasoning_off_for_tools=reasoning.reasoning_off_for_tools if reasoning is not None else (),
+        match_overrides=tuple(sorted((match_overrides or {}).items())),
     )
     text = render_migration_report(
         results,
@@ -3051,6 +3053,8 @@ def check(
             # MP-404: named, and the clearance withheld, as the PR comment does on a run where
             # nothing changed (on other runs it does not name them yet).
             dropped=dropped,
+            # MP-405: the same overrides the PR comment names, read off `compared`.
+            match_overrides={s.id: s.match for s in compared if s.match and s.match != mode},
         )
     )
     console.print(_summary)
