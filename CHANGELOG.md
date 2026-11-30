@@ -274,6 +274,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   files, says what is not read (`manifest.json`, `roles.json`, `labels.json`, and anything in a
   hidden folder such as `.drafts/` or a folder named `results`), and, when a skipped file is a
   draft, says to move it from `.drafts/` into the scenarios folder.
+- **A key in `modelpin.yaml` that YAML does not read as text is reported, not a crash.** YAML
+  reads `on`, `off`, `yes` and `no` as true or false, `null` as null and bare numbers as
+  numbers, so a pasted `on:` line, or `1:` or `null:`, stopped every command with a
+  traceback. It is now a configuration error (exit 4) that says
+  what YAML read the key as (for example "on, yes or true (read as true)") and to quote it
+  (`"on":`) or remove it.
+- **A config saved as `modelpin.yml` is no longer ignored.** Modelpin reads `modelpin.yaml`.
+  With only a `modelpin.yml` present, commands ran on the defaults without a word: a demo
+  config renamed to `.yml` (which says `providers: [fake]`) planned a run on `openai` with paid
+  calls, and `modelpin init` wrote a second config beside it. These commands now stop (exit 4)
+  and tell you to rename the file; the ones that take `--config` also accept
+  `--config modelpin.yml`.
+- **`modelpin init` reports what is in its way instead of crashing.** With a file named
+  `modelpin-demo` already in the directory, `init --demo` stopped with a traceback and exit 1,
+  and so did `init <path>` when the path was a file. Both now say what is in the way and exit 4.
+- **Provider names are read the same in any capitalisation.** `--provider Fake` (or `FAKE`)
+  ignored `--fixtures`, planned paid calls and then failed saying no fixtures were supplied,
+  and `providers: [FAKE]` in `modelpin.yaml` was the offline demo to `baseline` but an unknown
+  host to `watch`, because only part of the code ignored case. Both now behave as `fake` does.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
