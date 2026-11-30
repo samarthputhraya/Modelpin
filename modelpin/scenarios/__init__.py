@@ -183,7 +183,7 @@ def unrecognised_assertion_keys(scenarios_dir: str | Path) -> dict[str, list[str
         if not _is_scenario_file(f, d):
             continue
         try:
-            data = json.loads(f.read_text(encoding="utf-8"))
+            data = json.loads(f.read_text(encoding="utf-8-sig"))
             assertions = data.get("assertions")
             if not isinstance(assertions, dict):
                 continue
@@ -226,7 +226,7 @@ def load_scenarios(scenarios_dir: str | Path = "scenarios") -> list[Scenario]:
         if not _is_scenario_file(f, d):
             continue
         try:
-            data = json.loads(f.read_text(encoding="utf-8"))
+            data = json.loads(f.read_text(encoding="utf-8-sig"))
             scenario = Scenario(**data)
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise ScenarioError(f"{f} is not valid JSON: {exc}") from exc

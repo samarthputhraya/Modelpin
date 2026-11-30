@@ -94,7 +94,7 @@ def read_manifest(suite_dir: str | Path) -> tuple[str, str]:
     """
     path = Path(suite_dir) / "manifest.json"
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(data, dict):
             return (DEFAULT_SUITE_ID, DEFAULT_SUITE_VERSION)
         # Bound the lengths: these strings go verbatim into the published report, so an

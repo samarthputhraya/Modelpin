@@ -270,7 +270,7 @@ class Trace(BaseModel):
         """A newer Modelpin's baseline must never read as CORRUPT to an older one.
 
         `storage.load_baseline` turns any ValidationError into
-        ``BaselineError("... is corrupt ... Delete it and re-run")`` — i.e. a version skew
+        ``BaselineError("... is corrupt ... delete it and re-run")`` — i.e. a version skew
         would cost the user their recorded baseline. An unrecognised reason degrades to
         ``provider_other`` instead of raising.
         """

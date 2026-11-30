@@ -63,7 +63,8 @@ class FakeProvider(ProviderAdapter):
         # manufactured `MINOR ... confidence 1.00` over BYTE-IDENTICAL traces; recorded and
         # checked both on Windows it hid a real assertion break behind "looks safe to
         # adopt". A verdict must never depend on the reader's codepage. `-sig` also strips
-        # the BOM PowerShell's `>` redirection writes by default.
+        # the byte-order mark that Windows PowerShell 5.1's `Set-Content -Encoding utf8` and
+        # `Out-File -Encoding utf8` write. (Its `>` writes UTF-16, which this does not read.)
         records = json.loads(Path(path).read_text(encoding="utf-8-sig"))
         canned: dict[tuple[str, str], Trace] = {}
         for record in records:

@@ -162,6 +162,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - It also says the judge warning catches a dated snapshot of either side, and not the
     same model behind a host prefix.
   - README's `watch` row says what `providers: [fake]` does to the exit code.
+- **JSON files saved with a byte-order mark now load.** Windows PowerShell 5.1's
+  `Set-Content -Encoding utf8` and `Out-File -Encoding utf8` add one, and so do some editors.
+  A scenario file or a `--registry` file with one failed to load (exit 4), and a baseline with
+  one was called corrupt, with the advice to delete it and record it again, which is impossible
+  once the old model has shut down. A suite's `manifest.json` with one was ignored without a
+  word, so `modelpin report` labelled the Report `local-suite`, version `unversioned`; the
+  suite hash was right. Scenario files, baselines, a `--registry` file and a suite's
+  `manifest.json` are now read the same with or without the mark, as the fixtures file
+  already was.
+- **A baseline or config that is not UTF-8 at all is reported, not a crash.** A baseline
+  re-saved as UTF-16, which Windows PowerShell 5.1's `>` writes, stopped `modelpin check` with
+  a traceback. It now exits 3 and says how to re-save the file as UTF-8, and not to delete
+  it. A `modelpin.yaml` in UTF-16 crashed every command the same way and now exits 4 with a
+  message, and so does a `--registry` file in UTF-16, which crashed `modelpin watch`.
+- **A corrupt baseline's advice starts with restoring it.** The message said to delete the
+  file and record it again. It now says to restore it from version control if you committed it
+  first, since a model that has shut down cannot be recorded again.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
