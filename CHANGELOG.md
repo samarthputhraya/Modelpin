@@ -214,6 +214,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   successor gemini-3.6-flash itself retires 2027-01-28 (60 days); its vendor names
   gemini-4-hydrogen after it." It says the same for a successor that is already shut down, or
   deprecated with no date. The suggested command, and `watch --json`, are unchanged.
+- **`modelpin baseline` warns whenever enough recorded runs are empty that `modelpin check`
+  will not compare the scenario.** It warned only when every recorded run of a scenario was
+  empty, but `check` will not compare a scenario when half or more of its baseline runs are
+  empty. So a baseline with 3 of 5 empty runs was saved without a word, and the next `check`
+  said it could not compare that scenario and to record it again. The warning now uses
+  `check`'s own rule and says how many runs were empty, for example
+  "invoice_parse (3 of 5 run(s))".
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

@@ -2248,18 +2248,32 @@ def baseline(
         )
 
     # MP-189. Recording used to be unconditionally green, which made two failure modes silent.
-    # `[M] 2026-09-06` A side whose every run is degenerate exits 0 here, and the later `check`
-    # tells the user to "re-record with `modelpin baseline`" -- which succeeds again under the
-    # same conditions, forever. Naming it at RECORDING time is the only place the loop breaks.
+    # `[M] 2026-09-06` A side whose runs are mostly degenerate (half or more, `check`'s own line
+    # since MP-361) exits 0 here, and the later `check` tells the user to "re-record with
+    # `modelpin baseline`" -- which succeeds again under the same conditions, forever. Naming it
+    # at RECORDING time is the only place the loop breaks.
     degenerate = degenerate_scenarios(traces)
     if degenerate:
-        named = ", ".join(f"{sid} ({n_runs} run(s))" for sid, n_runs in sorted(degenerate.items()))
+        named = ", ".join(
+            f"{sid} ({empty} of {n_runs} run(s))"
+            for sid, (empty, n_runs) in sorted(degenerate.items())
+        )
+        # A partly-empty side can come out clean on a re-run by chance and still carry the
+        # fault, so the advice differs from the all-empty case (claims review, MP-361).
+        rerun = (
+            "Re-running `modelpin baseline` will NOT fix this on its own, because the same "
+            "conditions produce the same result"
+            if all(empty == n_runs for empty, n_runs in degenerate.values())
+            else "Re-running `modelpin baseline` is unlikely to fix this on its own: whatever "
+            "emptied those runs is probably still there, and a re-run that happens to record "
+            "fewer empty runs still carries it"
+        )
         console.print(
-            f"[yellow]warning:[/] every recorded run is empty for: {named}. "
-            "Nothing was captured for those scenarios -- no tool call, no refusal, no text -- "
-            "so `modelpin check` cannot compare them and will say so. Re-running `modelpin "
-            "baseline` will NOT fix this on its own: check the provider, the model id and the "
-            "scenario's own messages first, because the same conditions produce the same result."
+            f"[yellow]warning:[/] half or more of the recorded runs are empty for: "
+            f"{_rich_escape(named)}. "
+            "Nothing was captured in those runs -- no tool call, no refusal, no text -- "
+            f"so `modelpin check` cannot compare them and will say so. {rerun}. Check the "
+            "provider, the model id and the scenario's own messages first."
         )
 
     # `[M] 2026-09-06` A key-shaped token in a prompt or a model output is persisted verbatim.

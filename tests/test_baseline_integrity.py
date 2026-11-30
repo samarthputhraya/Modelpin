@@ -98,13 +98,34 @@ def test_recording_an_all_degenerate_baseline_does_not_pass_silently(tmp_path):
     from modelpin.storage import degenerate_scenarios
 
     degenerate = {"s1": [_trace("", run_idx=i) for i in range(5)]}
-    assert degenerate_scenarios(degenerate) == {"s1": 5}
+    assert degenerate_scenarios(degenerate) == {"s1": (5, 5)}
 
     healthy = {"s1": [_trace("A real answer.", run_idx=i) for i in range(5)]}
     assert degenerate_scenarios(healthy) == {}
 
-    mixed = {"s1": [_trace("", run_idx=0), _trace("real", run_idx=1)]}
-    assert degenerate_scenarios(mixed) == {}, "only an ALL-degenerate side is unusable"
+
+def test_baseline_warns_exactly_where_check_will_abstain():
+    """MP-361. `[M] 2026-11-30` the recording warning fired only on an ALL-empty side, while
+    `check` abstains at half or more (`diff._side_is_unusable`, ADR-0018): a 3-of-5-empty
+    baseline recorded silently and the next `check` said to re-record. The two now share one
+    rule, so the warning predicts the refusal and says nothing below it."""
+    from modelpin.diff import _side_is_unusable
+    from modelpin.storage import degenerate_scenarios
+
+    for n in range(1, 9):
+        for empty in range(n + 1):
+            side = [_trace("", run_idx=i) for i in range(empty)] + [
+                _trace("real", run_idx=i) for i in range(empty, n)
+            ]
+            flagged = degenerate_scenarios({"s": side})
+            assert ("s" in flagged) == _side_is_unusable(side), (empty, n)
+            if flagged:
+                assert flagged["s"] == (empty, n)
+    # The two boundary cases, by name.
+    three_of_five = [_trace("", run_idx=i) for i in range(3)] + [_trace("ok", run_idx=4)] * 2
+    assert degenerate_scenarios({"s": three_of_five}) == {"s": (3, 5)}
+    two_of_five = [_trace("", run_idx=i) for i in range(2)] + [_trace("ok", run_idx=4)] * 3
+    assert degenerate_scenarios({"s": two_of_five}) == {}
 
 
 # --------------------------------------------------------------------------- MP-08/09
@@ -154,3 +175,69 @@ def test_a_normal_baseline_round_trips_unchanged(tmp_path):
     back = load_baseline("m-old", store_dir=tmp_path)
     assert [t.final_output for t in back["s1"]] == ["Answer one.", "Answer two."]
     assert back["s2"][0].refused is True
+
+
+def _record_with_empty_runs(tmp_path, monkeypatch, empty: int) -> str:
+    """`modelpin baseline` on the demo, with `invoice_parse` empty on its first `empty` runs."""
+    from typer.testing import CliRunner
+
+    from modelpin.cli import app
+    from modelpin.providers.fake import FakeProvider
+
+    real = FakeProvider.run
+
+    def run(self, scenario, model_id, run_idx=0):
+        t = real(self, scenario, model_id, run_idx)
+        if scenario.id == "invoice_parse" and run_idx < empty:
+            t = t.model_copy(update={"final_output": "", "tool_calls": [], "refused": False})
+        return t
+
+    monkeypatch.setattr(FakeProvider, "run", run)
+    runner = CliRunner()
+    monkeypatch.chdir(tmp_path)
+    assert runner.invoke(app, ["init", "--demo"]).exit_code == 0
+    monkeypatch.chdir(tmp_path / "modelpin-demo")
+    r = runner.invoke(app, ["baseline", "--fixtures", "traces.json"])
+    assert r.exit_code == 0, r.output
+    return " ".join(r.output.split())
+
+
+def test_baseline_prints_the_warning_for_a_partly_empty_scenario(tmp_path, monkeypatch):
+    """MP-361 end to end: 3 of 5 empty is where `check` abstains, so `baseline` says so."""
+    out = _record_with_empty_runs(tmp_path, monkeypatch, 3)
+    assert "half or more of the recorded runs are empty for: invoice_parse (3 of 5 run(s))" in out
+    assert "is unlikely to fix this on its own" in out
+
+
+def test_baseline_says_nothing_below_the_line_check_uses(tmp_path, monkeypatch):
+    out = _record_with_empty_runs(tmp_path, monkeypatch, 2)
+    assert "recorded runs are empty" not in out
+
+
+def test_an_all_empty_scenario_keeps_the_firm_advice(tmp_path, monkeypatch):
+    out = _record_with_empty_runs(tmp_path, monkeypatch, 5)
+    assert "invoice_parse (5 of 5 run(s))" in out
+    assert "will NOT fix this on its own, because the same conditions produce the same" in out
+
+
+def test_a_scenario_id_with_brackets_is_named_as_text(tmp_path, monkeypatch):
+    """MP-398: the id is printed as text, so `faq[/]` cannot raise a console markup error."""
+    from typer.testing import CliRunner
+
+    from modelpin.cli import app
+
+    runner = CliRunner()
+    monkeypatch.chdir(tmp_path)
+    assert runner.invoke(app, ["init", "--demo"]).exit_code == 0
+    demo = tmp_path / "modelpin-demo"
+    monkeypatch.chdir(demo)
+    for f in (demo / "scenarios").glob("*.json"):
+        f.unlink()
+    sid = "faq[/]"
+    scenario = {"id": sid, "name": "n", "input": {"messages": [{"role": "user", "content": "x"}]}}
+    (demo / "scenarios" / "a.json").write_text(json.dumps(scenario), encoding="utf-8")
+    traces = [{"scenario_id": sid, "model_id": "demo-model-v1", "final_output": ""}]
+    (demo / "t.json").write_text(json.dumps(traces), encoding="utf-8")
+    r = runner.invoke(app, ["baseline", "--fixtures", "t.json"])
+    assert "MarkupError" not in r.output and r.exit_code == 0, r.output
+    assert f"empty for: {sid} (" in " ".join(r.output.split())
