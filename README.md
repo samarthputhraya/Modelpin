@@ -248,8 +248,8 @@ The full explanation, in plain language, with the exact rule at the end:
 | `0` | no regression |
 | `1` | at least one regression — pin your current model until you have looked |
 | `3` | the run could not fully answer (a scenario was unmeasurable or rejected by the provider, or nothing could be compared). **Not** a clean result |
-| `4` | Modelpin could not run at all: missing key, invalid flag value, unreadable config, no scenarios. Nothing was measured |
-| `2` | usage error: an unknown option or a missing `--to` |
+| `4` | Modelpin could not run at all: a missing key, a flag value it refuses (`--match nonsense`), an unreadable config, no scenarios. Nothing was measured |
+| `2` | usage error: an unknown option, a missing `--to`, or a value of the wrong type (`--runs abc`) |
 
 Every flagged scenario shows one example run from each model, so you can see what changed.
 Each check also writes `.modelpin/runs/check-<from>-to-<to>-<time>.json`: the exit code, every
@@ -381,10 +381,10 @@ current model, once.
 |---|---|
 | `modelpin init [dir]` | Write `modelpin.yaml` and a starter scenario, configured from the models your code calls. `--demo` writes the offline sandbox; `--agent-example` adds a tool-calling agent scenario. Never overwrites. |
 | `modelpin scan [path]` | List the model ids a repository (or a single file) uses, and where. |
-| `modelpin watch` | Which of the models in `modelpin.yaml` (its `models:` and `judge_model`; with `--scan`, the ids in your source; your recorded baselines are listed but never alarmed on) are retiring, when, the successor the vendor names, and the exact `check` command; every date carries its source page and fetch date. Exit `0` all clear, `1` a model is inside its notice window (a vendor deprecation, or a shutdown date within 90 days) or already retired, `3` a model is unknown to the registry (not a clearance; ids served by OpenAI-compatible hosts are unknown by design, since the registry reads the three labs' own pages), `4` nothing declared, or the config or registry could not be read. `--json` for scripts; `--registry <path>` to use a different `data/models.json` in place of the shipped one. Never touches the network. |
+| `modelpin watch` | Which of the models in `modelpin.yaml` (its `models:` and `judge_model`; with `--scan`, the ids in your source; your recorded baselines are listed but never alarmed on) are retiring, when, the successor the vendor names, and the exact `check` command; every date carries its source page and fetch date. Exit `0` all clear, `1` a model is inside its notice window (a vendor deprecation, or a shutdown date within 90 days) or already retired, `3` a model is unknown to the registry (not a clearance; ids served by OpenAI-compatible hosts are unknown by design, since the registry reads the three labs' own pages), `4` nothing declared, or the config or registry could not be read. Under `providers: [fake]` (the offline demo) neither `models:` nor `judge_model` sets the exit code, so the demo exits `0` even with nothing declared; ids found by `--scan` still do. `--json` for scripts; `--registry <path>` to use a different `data/models.json` in place of the shipped one. Never touches the network. |
 | `modelpin draft <file>` | Draft scenarios from one file of your app into `scenarios/.drafts/` for review (one model call). `--count`, `--model`, `--provider`. |
 | `modelpin baseline` | Run every scenario N times on your current model and save the results. |
-| `modelpin check --to <model>` | Replay on a candidate, compare with the baseline, print verdicts, write the report, exit `0`/`1`/`3`/`4`. |
+| `modelpin check --to <model>` | Replay on a candidate, compare with the baseline, print verdicts, write the report, exit `0`/`1`/`3`/`4` (`2` for a usage error). |
 | `modelpin report --to <new> --from <old> --suite-dir <dir>` | Replay a scenario suite on two models and write a reproducible, publishable Markdown report plus a JSON sidecar under `reports/`. Exits 0 whatever it finds; exits 4 if it cannot start or no scenario completes. |
 | `modelpin version` | Print the version. |
 
@@ -455,8 +455,10 @@ borderline change rather than raise a false alarm. Know the trade-offs:
   semantic threshold was calibrated with an OpenAI judge; re-scoring the published measurements
   with a Gemini judge changed no alarm decision on 732 paired trials, but other judges are
   unmeasured. The judges `init` now writes for OpenAI and OpenRouter (`gpt-5.6-terra`, or
-  `gpt-5.6-luna`) and Claude's fallback (`claude-sonnet-5-5`) are among them, and they run
-  without `temperature: 0`.
+  `gpt-5.6-luna`) and for Claude (`claude-haiku-4-5`, or `claude-sonnet-5-5`) are among them.
+  They run without `temperature: 0`, except `claude-haiku-4-5` when the `anthropic` SDK sends an
+  API version older than 2026-10-21 (1.0.0 sends 2023-06-01; 2.5.0 and 2.12.0 send 2026-10-21,
+  which takes no sampling settings from any Claude model).
 - **It measures change, not quality.** It never says one model is better.
 
 **What happened when it was run at scale, live:** 972 same-model scenario-checks across six

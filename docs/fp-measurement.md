@@ -10,8 +10,12 @@ This file records how we measure it and the results.
 
 - **Held-out set.** The eight scenarios in [`examples/suite/`](../examples/suite/) span every
   diff signal (tool trajectories, semantic equivalence, refusal, format). They were **not**
-  used to tune the diff thresholds — those remain the conservative, uncalibrated defaults
-  (`ALPHA=0.05`, `MIN_TOOL_TVD=0.5`, `MIN_REFUSAL_DELTA=0.34`, `MIN_SEMANTIC_DELTA=0.5`).
+  used to tune the diff thresholds. `ALPHA=0.05`, `MIN_TOOL_TVD=0.5` and
+  `MIN_REFUSAL_DELTA=0.34` remain conservative, uncalibrated defaults. `MIN_SEMANTIC_DELTA=0.5`
+  was later swept on a separate labelled set (6 equivalent and 6 changed pairs, one OpenAI
+  judge), which could not pin it: false alarms and recall were the same at every value from
+  0.1 to 0.9, and only one equivalent pair could have fired (see *Semantic-judge calibration &
+  promotion*).
 - **False-positive rate (the metric).** Replay a *known-equivalent* pair — the **same model
   vs itself**, two independent N-run samples — across the suite. A verdict of `regression` or
   `changed_minor` is, by construction, a false alarm from model nondeterminism. This arm
@@ -510,8 +514,8 @@ role; roles are declared in [`examples/roles.json`](../examples/roles.json) and 
   **refusal** rather than a default: the run exits with `error: 2 roles declared for this
   directory (fit, score) ... Re-run naming the one you mean, e.g. --role score`. Pass
   `--role score`. *(This entry previously read "cannot select the subset ... Until MP-89 lands";
-  it landed at `0c2e999`, and `:517-520` is now unrelated code — the directory load is at
-  `scripts/fp_measurement.py:685`.)*
+  it landed at `0c2e999`, and `:517-520` is now unrelated code — the role selection is
+  `select_by_role` in `scripts/fp_measurement.py`.)*
 
 ## Detection (control)
 

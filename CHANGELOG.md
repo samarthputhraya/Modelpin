@@ -22,9 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with no verdict as "same meaning", so a judge outage cannot fail every build. That covers an
   empty or filtered reply, a refusal, unreadable text, or a reply whose verdicts contradict
   each other and end on "same". That rule is unchanged, and so are the verdicts and exit codes.
-  The PR comment no longer prints "looks safe to adopt" over such a run. It, the console, the
-  migration report and the published Report now name the scenarios and count the judge's
-  unclear replies, and say the new model is not cleared on meaning there.
+  The PR comment no longer prints "looks safe to adopt" over such a run. The migration report
+  now names the scenarios and counts the judge's unclear replies on every run, and says the
+  new model is not cleared on meaning there. The PR comment, the console and the published
+  Report do the same on a run where no scenario regressed, changed or went unmeasured.
 - **Example runs quoted in reports redact key-shaped strings.** The console, the PR comment,
   the migration report and the published Report quote one run per side for each flagged
   scenario. Those quotes now redact the same key shapes as provider error messages, and the
@@ -147,6 +148,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   warning about uneven run counts, the list of scenarios compared under their own `match`
   mode, the coverage and run-count notes in the report, and the migration report's counts,
   which said every recorded run was compared.
+- **The exit codes are described as they are.**
+  - `action.yml` now lists `4` (Modelpin could not run) and `2` (a usage error) for
+    `verdict-exit-code`.
+  - It also says `fail-on-regression` fails the job on any exit but `0`: `1`, `3`, `4` and
+    `2`. With `false`, the check step never fails the job, whatever it exits. Exit 2 now gets
+    its own error annotation instead of "unexpected code".
+  - README, the how-it-works guide and `check --help` say that a value of the wrong type
+    (`--runs abc`) exits 2, not 4. `check --help` no longer prints the project's internal
+    history.
+  - The scenario guide now says no Claude model gets `temperature` or `top_p` on the API
+    version current Anthropic SDKs send.
+  - It also says the judge warning catches a dated snapshot of either side, and not the
+    same model behind a host prefix.
+  - README's `watch` row says what `providers: [fake]` does to the exit code.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

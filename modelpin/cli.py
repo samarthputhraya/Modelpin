@@ -2172,7 +2172,7 @@ def check(
     mode: str = typer.Option(
         "strict",
         "--match",
-        help="Tool-call match mode: strict|unordered|subset|superset. A scenario file's "
+        help="Tool-call match mode: strict, unordered, subset or superset. A scenario file's "
         'own "match" key overrides this for that scenario.',
     ),
     config_path: str = typer.Option("modelpin.yaml", "--config"),
@@ -2193,32 +2193,42 @@ def check(
 ) -> None:
     """Replay scenarios on a new model and report behavioral regressions.
 
-    Exit codes: 0 = no regression. 1 = at least one real regression (the CI gate).
-    3 = the run could not answer -- a scenario that WAS compared could not be measured, OR
-    the provider rejected a scenario, OR nothing could be compared at all (no usable
-    baseline; every scenario skipped or rejected). 3 is deliberately not 1: "we could not
-    tell" is a different claim from "it broke". 4 = Modelpin never produced a verdict at all:
-    a missing key, an unusable flag, an unreadable config, no scenarios. 2 is Click's own
-    usage code and we do not emit it.
+    \b
+    Exit codes:
+      0  no regression.
+      1  at least one real regression (the CI gate): pin your current model
+         until you have looked.
+      3  the run could not answer: a compared scenario could not be measured,
+         the provider rejected one, or nothing could be compared (no usable
+         baseline, or every scenario skipped or rejected). It is not a clean
+         result: read the notes printed above it.
+      4  Modelpin never produced a verdict: a missing key, a flag value it
+         refuses (--match nonsense), an unreadable config, no scenarios. Fix
+         the error printed above and re-run.
+      2  a usage error from the command-line parser: an unknown option, a
+         missing --to, or a value of the wrong type (--runs abc).
 
-    `[M] 2026-09-06` The previous two sentences here read *"A configuration error is neither:
-    no scenarios found exits 1, and a bad flag exits 2, which is Click's usage code."* **Both
-    halves were false.** `_fail` exited 1 across all 28 of its call sites, so a missing
-    `OPENAI_API_KEY` and `--match nonsense` both returned the CI-gate code -- which
-    `action.yml` publishes as "Modelpin detected a behavioral regression". ADR-0035 gives
-    setup failure its own code so that this docstring can be true.
+    3 is deliberately not 1: "we could not tell" is a different claim from "it
+    broke".
 
-    A scenario that cannot be compared is the deliberate exception: it is named in the
-    report, on the console and in the archive, and it removes the affirmative clearance, but
-    it does not by itself fail the build. Three conditions reach it -- no baseline was
-    recorded; the scenario was EDITED since its baseline was (comparing it would measure the
-    edit, not the model); or the baseline records no scenario fingerprint, so nothing can
-    confirm it describes this scenario. The last is what every store written before
-    fingerprints looks like: re-run `modelpin baseline` once. See ADR-0033 and ADR-0039. `[M]` Precisely: it does not change the exit code,
-    so a run keeps whatever its COMPARED scenarios earned -- 0 if they were clean, 1 if one
-    of them regressed. Only when NOTHING is left to compare does the run abstain with 3.
-    Reasoning, options and revisit trigger: ADR-0033.
+    A scenario that cannot be compared is named in the report, on the console
+    and in the run record, and the run is not cleared, but it does not by
+    itself fail the build. Three things cause it: no baseline was recorded;
+    the scenario was edited since its baseline was (comparing it would measure
+    the edit, not the model); or the baseline predates scenario fingerprints,
+    so nothing can confirm it was recorded for this scenario (re-run
+    `modelpin baseline` once). The run keeps the exit code its compared
+    scenarios earned, 0 or 1. Only when nothing is left to compare does it
+    exit 3.
     """
+    # MP-410: `--help` is public, so the history and the private ADR pointers live here.
+    # `[M] 2026-09-06` The help once read *"no scenarios found exits 1, and a bad flag exits 2,
+    # which is Click's usage code."* Both halves were false: `_fail` exited 1 across all 28 of
+    # its call sites, so a missing `OPENAI_API_KEY` and `--match nonsense` both returned the
+    # CI-gate code, which `action.yml` published as "Modelpin detected a behavioral regression".
+    # ADR-0035 gives setup failure its own code (4). Click still exits 2 for a value it cannot
+    # convert (`--runs abc`, `[M] 2026-11-30`), which the help said Modelpin never emits.
+    # The uncomparable-scenario rule: ADR-0033 and ADR-0039.
     # `[M]` first-run review, 2026-08-31: the exit codes were documented in the README and in
     # `action.yml` and NOWHERE in `--help` -- which is where someone staring at a nonzero exit
     # in a CI log actually looks. Kept short above on purpose: the rationale belongs here, the
@@ -2890,7 +2900,7 @@ def report(
     mode: str = typer.Option(
         "strict",
         "--match",
-        help="Tool-call match mode: strict|unordered|subset|superset. A scenario file's "
+        help="Tool-call match mode: strict, unordered, subset or superset. A scenario file's "
         'own "match" key overrides this for that scenario.',
     ),
     suite_dir: str = typer.Option(
