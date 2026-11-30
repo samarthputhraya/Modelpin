@@ -221,6 +221,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   said it could not compare that scenario and to record it again. The warning now uses
   `check`'s own rule and says how many runs were empty, for example
   "invoice_parse (3 of 5 run(s))".
+- **Gemini now receives the text of a message written as a list of parts.** A scenario
+  message's `content` may be a list such as `[{"type": "text", "text": "Answer in French."}]`,
+  the OpenAI Chat Completions form. The Google adapter sent the Python form of that list
+  (`[{'type': 'text', 'text': 'Answer in French.'}]`) as the prompt text, while the OpenAI
+  adapter sent the list and the Anthropic adapter sent the text, so a cross-vendor check
+  compared different prompts. The Google and Anthropic adapters now read message text the same
+  way, and send each text part of such a list as its own part, as the OpenAI adapter does,
+  rather than gluing the parts together. A turn with no text in it (only an image, say, or an
+  empty string) is left out, as the Anthropic adapter already did; Vertex AI has been reported
+  to reject an empty text part. A null `text` value is read as no text. Plain-string messages
+  are sent exactly as before. If a Gemini baseline was recorded from scenarios with such
+  lists, record it again with `modelpin baseline`, because those runs saw the old prompt.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
