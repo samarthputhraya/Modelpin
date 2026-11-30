@@ -268,6 +268,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   still marked Incomplete. At 2 runs, where no check can reach significance, the Report is
   unchanged. `modelpin check`, its PR comment and its migration report, and the summary
   `modelpin report` prints to the terminal, are unchanged.
+- **"No scenarios found" says why when every .json file was skipped.** The message looked only
+  at the top of the scenarios folder, so a folder holding nothing but `modelpin draft` output in
+  `.drafts/` was told it "contains no .json files". It now names up to three of the skipped
+  files, says what is not read (`manifest.json`, `roles.json`, `labels.json`, and anything in a
+  hidden folder such as `.drafts/` or a folder named `results`), and, when a skipped file is a
+  draft, says to move it from `.drafts/` into the scenarios folder.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

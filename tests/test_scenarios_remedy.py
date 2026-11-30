@@ -137,3 +137,44 @@ def test_a_path_init_will_not_create_is_never_answered_with_init(
     assert "that directory does not exist" in out, result.output
     assert "`modelpin init` will NOT create this path" in out, result.output
     assert "Run `modelpin init`" not in out, result.output
+
+
+def test_a_directory_whose_only_json_is_in_drafts_says_so(tmp_path: Path) -> None:
+    """MP-371. `[A] 2026-11-30` first-run review: `_dir_state` globbed one level, so a folder
+    holding only `modelpin draft` output (`.drafts/*.json`) was told it "contains no .json
+    files", which is false and hides the remedy: move a draft out of `.drafts/`."""
+    (tmp_path / ".drafts").mkdir()
+    (tmp_path / ".drafts" / "refund.json").write_text("{}", encoding="utf-8")
+    state = _dir_state(tmp_path)
+    assert "contains no .json files" not in state
+    assert ".drafts/refund.json" in state
+    assert "move it from .drafts/ into this folder" in state
+
+
+def test_json_only_in_a_results_folder_is_named_as_skipped(tmp_path: Path) -> None:
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "r.json").write_text("{}", encoding="utf-8")
+    state = _dir_state(tmp_path)
+    assert "results/r.json" in state and "a folder named results" in state
+    assert "To use a draft" not in state, "no draft here, so no draft remedy"
+
+
+def test_a_nested_json_that_is_not_a_scenario_is_still_named_generally(tmp_path: Path) -> None:
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "notes.json").write_text("{}", encoding="utf-8")
+    assert _dir_state(tmp_path) == "no .json file there loaded as a scenario"
+
+
+def test_a_reserved_name_is_not_described_as_a_skipped_folder(tmp_path: Path) -> None:
+    """Claims review: `.drafts/x.json` plus a top-level `manifest.json`, or `sub/manifest.json`,
+    were described as files "in folders that are not read"; the file NAME is what is skipped."""
+    (tmp_path / ".drafts").mkdir()
+    (tmp_path / ".drafts" / "x.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
+    state = _dir_state(tmp_path)
+    assert "folders that are not read" not in state
+    assert "does not read manifest.json, roles.json or labels.json" in state
+    other = tmp_path / "other"
+    (other / "sub").mkdir(parents=True)
+    (other / "sub" / "manifest.json").write_text("{}", encoding="utf-8")
+    assert "all skipped (sub/manifest.json)" in _dir_state(other)
