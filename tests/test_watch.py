@@ -618,3 +618,119 @@ def test_a_chain_that_loops_back_says_so(tmp_path: Path) -> None:
     )  # fmt: skip
     out = _flat(_watch(repo))
     assert "its vendor names first, the model you are moving from, after it." in out
+
+
+def test_watch_scan_never_reads_a_custom_store_dir_as_source(tmp_path: Path, monkeypatch) -> None:
+    """MP-388. `[M] 2026-11-30` the walker prunes `.modelpin` by name only, so a baseline in a
+    `--store-dir` elsewhere was scanned as source: `watch --store-dir mpstore` exited 0 (a
+    baseline never decides the exit), `--scan` exited 1 over the same file. Real ids and the
+    shipped registry, because the scan only recognises vendor id shapes."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "modelpin.yaml").write_text("models:\n  - gpt-6-luna\n", encoding="utf-8")
+    store = tmp_path / "mpstore"
+    store.mkdir()
+    (store / "baseline-gpt-4o-mini.json").write_text(
+        json.dumps({"model_id": "gpt-4o-mini", "scenarios": {}}), encoding="utf-8"
+    )
+    plain = runner.invoke(app, ["watch", "--store-dir", "mpstore"])
+    scanned = runner.invoke(app, ["watch", "--store-dir", "mpstore", "--scan"])
+    assert plain.exit_code == 0, plain.output
+    assert scanned.exit_code == 0, scanned.output
+
+
+@pytest.mark.parametrize(
+    "setup",
+    ["regression_threshold", "no_models", "bad_registry"],
+)
+def test_watch_json_stdout_is_always_json_or_empty(tmp_path: Path, monkeypatch, setup) -> None:
+    """MP-386. `[M] 2026-11-30` a config note, `models: []` or an unreadable `--registry` put
+    `note:`/`error:` lines on stdout under `--json`, so a script parsing it failed."""
+    monkeypatch.chdir(tmp_path)
+    args = ["watch", "--json"]
+    if setup == "regression_threshold":
+        (tmp_path / "modelpin.yaml").write_text(
+            "models: [gpt-6-luna]\nregression_threshold: 0.5\n", encoding="utf-8"
+        )
+    elif setup == "no_models":
+        (tmp_path / "modelpin.yaml").write_text("models: []\n", encoding="utf-8")
+    else:
+        (tmp_path / "modelpin.yaml").write_text("models: [gpt-6-luna]\n", encoding="utf-8")
+        (tmp_path / "reg.json").write_text("{}", encoding="utf-8")
+        args += ["--registry", "reg.json"]
+    r = CliRunner().invoke(app, args)
+    out = r.stdout
+    if out.strip():
+        json.loads(out)  # stdout, when there is any, is the JSON document and nothing else
+    assert "note:" not in out and "error:" not in out
+    assert ("note:" in r.stderr) or ("error:" in r.stderr)
+
+
+def test_the_console_goes_back_to_stdout_after_watch_json(tmp_path: Path, monkeypatch) -> None:
+    from modelpin import cli
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "modelpin.yaml").write_text("models: []\n", encoding="utf-8")
+    saved = cli.console.file
+    CliRunner().invoke(app, ["watch", "--json"])
+    assert cli.console.file is saved
+
+
+def test_a_store_dir_that_is_the_repo_still_lets_scan_see_the_source(tmp_path: Path, monkeypatch):
+    """A `--store-dir .` must not hide the code: only the store's own files are skipped then."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "modelpin.yaml").write_text("models:\n  - gpt-6-luna\n", encoding="utf-8")
+    (tmp_path / "app.py").write_text('client.create(model="gpt-4o-mini")\n', encoding="utf-8")
+    (tmp_path / "baseline-gpt-4.1-nano.json").write_text(
+        json.dumps({"model_id": "gpt-4.1-nano", "scenarios": {}}), encoding="utf-8"
+    )
+    r = runner.invoke(app, ["watch", "--store-dir", ".", "--scan", "--json"])
+    doc = json.loads(r.stdout)
+    rows = {m["id"]: m for m in doc["models"]}
+    assert "scan" in rows["gpt-4o-mini"]["sources"]  # the code is still read
+    assert "scan" not in rows["gpt-4.1-nano"]["sources"]  # the store's own file is not
+    assert r.exit_code == 1, r.output  # gpt-4o-mini is deprecated
+
+
+def test_a_store_dir_holding_source_still_lets_scan_see_it(tmp_path: Path, monkeypatch) -> None:
+    """Only the store's own files are skipped, wherever the store is: a `--store-dir src` must
+    not hide `src/app.py`. `baseline-*.json` is skipped at the store's top level, where `watch`
+    reads baselines, and nowhere else."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "modelpin.yaml").write_text("models:\n  - gpt-6-luna\n", encoding="utf-8")
+    (tmp_path / "src" / "fixtures").mkdir(parents=True)
+    (tmp_path / "src" / "app.py").write_text(
+        'client.create(model="gpt-4o-mini")\n', encoding="utf-8"
+    )
+    (tmp_path / "src" / "baseline-gpt-4.1-nano.json").write_text(
+        json.dumps({"model_id": "gpt-4.1-nano", "scenarios": {}}), encoding="utf-8"
+    )
+    (tmp_path / "src" / "fixtures" / "baseline-old.json").write_text(
+        json.dumps({"model_id": "gpt-4o"}), encoding="utf-8"
+    )
+    r = runner.invoke(app, ["watch", "--store-dir", "src", "--scan", "--json"])
+    rows = {m["id"]: m for m in json.loads(r.stdout)["models"]}
+    assert "scan" in rows["gpt-4o-mini"]["sources"]  # the code in the store dir is still read
+    assert "scan" in rows["gpt-4o"]["sources"]  # not a baseline `watch` reads
+    assert "scan" not in rows["gpt-4.1-nano"]["sources"]  # the store's own baseline is not
+    assert r.exit_code == 1, r.output
+
+
+def test_with_the_store_at_the_root_only_archived_check_reports_are_skipped_under_runs(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """`--store-dir .` makes the repo's own `runs/` the store's archive folder. Only the files
+    `check` writes there (`check-*`) are the store's; other code under `runs/` is source."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "modelpin.yaml").write_text("models:\n  - gpt-6-luna\n", encoding="utf-8")
+    (tmp_path / "runs").mkdir()
+    (tmp_path / "runs" / "job.py").write_text(
+        'client.create(model="gpt-4o-mini")\n', encoding="utf-8"
+    )
+    (tmp_path / "runs" / "check-a-to-b-20261130T000000Z.md").write_text(
+        'model="gpt-4.1-nano"\n', encoding="utf-8"
+    )
+    r = runner.invoke(app, ["watch", "--store-dir", ".", "--scan", "--json"])
+    rows = {m["id"]: m for m in json.loads(r.stdout)["models"]}
+    assert "scan" in rows["gpt-4o-mini"]["sources"]
+    assert "gpt-4.1-nano" not in rows or "scan" not in rows["gpt-4.1-nano"]["sources"]
+    assert r.exit_code == 1, r.output

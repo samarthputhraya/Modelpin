@@ -1504,6 +1504,29 @@ def watch(
     notice window or already retired; 3 a declared model is unknown to the registry (unknown
     is not a clearance); 4 nothing is declared, or the registry could not be read.
     """
+    if not as_json:
+        _watch(config_path, store_dir, registry_path, scan_source, as_json)
+        return
+    # MP-386: `--json` promises JSON on stdout and notes on stderr, but the config notes and
+    # every `_fail` print through the shared console, which writes to stdout. `[M] 2026-11-30`
+    # a `regression_threshold:` note, `models: []` or a bad `--registry` put `note:`/`error:`
+    # lines where a script parses JSON. For this command only, the console writes to stderr.
+    saved = console.file
+    console.file = sys.stderr
+    try:
+        _watch(config_path, store_dir, registry_path, scan_source, as_json)
+    finally:
+        console.file = saved
+
+
+def _watch(
+    config_path: str,
+    store_dir: str,
+    registry_path: Optional[str],
+    scan_source: bool,
+    as_json: bool,
+) -> None:
+    """The body of `modelpin watch`; see its docstring."""
     try:
         registry = load_registry(Path(registry_path) if registry_path else None)
     except RegistryError as exc:
@@ -1519,10 +1542,29 @@ def watch(
             hits = scan_repo(".", skipped=skipped)
         except ScanRefusedError as exc:
             _fail(str(exc))
+        # MP-388: the store is not source. The walker prunes `.modelpin` by name only, so a
+        # `--store-dir` elsewhere was scanned and a baseline-only id became an exit-deciding
+        # "scan" dependency: `[M] 2026-11-30` `watch --store-dir mpstore` exit 0, `--scan` exit 1.
+        store_real = os.path.normcase(os.path.realpath(store_dir))
+        runs_real = os.path.join(store_real, REPORT_ARCHIVE_DIRNAME)
+
+        # Only what the store itself holds is skipped, wherever the store is: the baselines
+        # `watch` reads below (`baseline-*.json` at the store's top level) and the reports
+        # `check` archives (`runs/check-*`). So `--store-dir .`, a store above the tree, or a
+        # store inside a source folder never hides the code. `[M] 2026-11-30` claims review:
+        # skipping everything under the store made `--store-dir src` drop `src/app.py`, exit 0
+        # where main exits 1.
+        def _in_store(rel: str) -> bool:
+            real = os.path.normcase(os.path.realpath(rel))
+            parent, name = os.path.split(real)
+            if parent == store_real:
+                return name.startswith("baseline-") and name.endswith(".json")
+            return parent == runs_real and name.startswith("check-")
+
         # Only a wired-up call or an active config value is a dependency; a mention in a
         # comment or a doc is not (MP-236), and this command decides an exit code on it.
         for h in hits:
-            if h.get("context", "code") == "code":
+            if h.get("context", "code") == "code" and not _in_store(h["file"]):
                 declared.append(Declared(h["model"], "scan", "app"))
         if skipped:
             notes.append(
