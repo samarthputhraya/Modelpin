@@ -446,24 +446,32 @@ role; roles are declared in [`examples/roles.json`](../examples/roles.json) and 
   ceiling of its scale. A labelled fit set is needed only if a measured run says 1.0 must move.
   `[M] 2026-08-25 @ 0e81392` **A measured run did say so, and the answer was a cap, not a fit.**
   Priced offline against the committed repertoires — no API key, no scenario fitted — the worst
-  of 48 cells is **66 / 1580 = 4.18% of scored trials** (`arg_optional_fields`, `gpt-4.1-mini`,
+  of 48 cells was **66 / 1580 = 4.18% of scored trials** (`arg_optional_fields`, `gpt-4.1-mini`,
   `--match subset`, N=3), with 26 cells non-zero over 0.08%–4.18%, against **0 / 0** before the
-  signal existed. Raw artifact and the reading of it:
+  signal existed. `[M] 2026-11-30 @ e6370f0` **Re-run under the current engine**, after the
+  2026-09-16 directional scoring of `subset`, the same command gives a worst cell of
+  **50 / 726 = 6.89%** (the same cell, with fewer false positives than before, 50 of 3,000
+  replicates against 66, over fewer scored trials, 726 against 1,580), 33 cells non-zero over
+  0.08%–6.89%, and **4.02%** (68 / 1693, `arg_numeric_rounding`, `gpt-4.1-mini` (16 runs),
+  N=5) at worst under `strict`, the default.
+  Raw artifact and the reading of it:
   [`examples/calibration/results/arg-gate-price.json`](../examples/calibration/results/arg-gate-price.json)
-  and [`README-arg-gate-fp.md`](../examples/calibration/results/README-arg-gate-fp.md).
+  (the 2026-08-25 run is beside it, dated) and
+  [`README-arg-gate-fp.md`](../examples/calibration/results/README-arg-gate-fp.md).
   Regenerate with:
 
   ```
   python scripts/arg_gate_price.py --reps 3000 --seed 20260825
   ```
 
-  `[A]` **The committed artifact predates that command being reproducible.** It records
-  `seed: 20260825`, but the script mixed `hash(mode)` — salted per process (PEP 456) — into the
-  RNG, so the stored cells are not byte-re-derivable; the seed is honoured from `0e81392`'s
-  successor onward, where a sha256 salt replaced it. `[M]` No interval is published over
-  replicates, deliberately: those are draws from an assumed population and a Clopper-Pearson
-  bound over them shrinks with compute (3.82% at 1k, 3.27% at 4k). The binding uncertainty is
-  stated instead — Good-Turing puts 31–44% of the payload mass on values the runs never saw.
+  `[M]` **The current artifact re-derives from that command**: `--modes subset --ns 3`
+  reproduces the committed `subset`, N=3 cells exactly, and each (mode, N) stream is seeded on
+  its own. The 2026-08-25 artifact did not (the script then mixed
+  `hash(mode)`, salted per process by PEP 456, into the RNG). `[M]` No interval is published
+  over replicates, deliberately: those are draws from an assumed population and a
+  Clopper-Pearson bound over them shrinks with compute (on the 2026-08-25 artifact, 3.82% at 1k
+  and 3.27% at 4k). The binding uncertainty is stated instead — Good-Turing puts 31–44% of the
+  payload mass on values the runs never saw.
 
   Because that cost is real and the floor behind it is uncalibrated, the argument signal
   escalates only to `changed_minor` and can never fail a build alone (**ADR-0029**; the shape

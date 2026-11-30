@@ -85,7 +85,8 @@ what they are for. Using them to MOVE `MIN_TOOL_ARG_TVD` would make the threshol
 for the only surface that can measure it. This script imports the constants and never sweeps
 them.
 
-    python scripts/arg_gate_price.py --reps 4000 --out examples/calibration/results/arg-gate-price.json
+    python scripts/arg_gate_price.py --reps 3000 --seed 20260825 \
+        --out examples/calibration/results/arg-gate-price.json
 """
 
 from __future__ import annotations
