@@ -308,6 +308,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skipped; the rest of the repository is still scanned, including when `--store-dir` is the
   repository itself or a source folder. A baseline file kept anywhere else in the repository is
   still read as source.
+- **A scenario file that holds a JSON array, or anything other than one object, says so.** A
+  file holding several scenarios in one list stopped the run with a Python message ("argument
+  after ** must be a mapping, not list"). It now names what the file holds and what a
+  scenario file looks like, and for a list says what to do: put each scenario in its own
+  `.json` file, or remove the `[ ]` around a single one. The exit code is unchanged (4).
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
