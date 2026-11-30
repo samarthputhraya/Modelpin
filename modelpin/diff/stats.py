@@ -12,6 +12,8 @@ one observed. Small N (5 runs/side by default, see ``config.DEFAULT_RUNS``) is e
 exactly; large pools fall back to a fixed-seed random sample so the cost stays bounded and
 reproducible. Each side is put in a canonical order first (MP-07), so on the sampled path too
 the p-value depends only on what each side recorded, never on the order it was recorded in.
+The mean statistic on 0/1 runs, which is every caller of it today, needs no sample at any
+size: its exact p-value is a hypergeometric tail (MP-378).
 
 Note the hard floor this creates. The smallest p attainable at N runs/side is
 ``2/C(2N, N)`` for the two-sided distributional statistic used by the ``strict`` and
@@ -96,6 +98,29 @@ def _canonical(values: Sequence[_K]) -> list[_K]:
     return sorted(values, key=lambda v: (type(v).__name__, repr(v)))
 
 
+def _is_binary(values: Sequence[float]) -> bool:
+    return all(v == 0 or v == 1 for v in values)
+
+
+def _binary_upper_tail(nb: int, nc: int, ones_b: int, ones_c: int) -> float:
+    """The exact permutation p-value of the mean statistic on 0/1 runs, at any pool size (MP-378).
+
+    With 0/1 values a relabelling's statistic depends only on how many of the pooled ones land
+    in the candidate group, and it rises with that count, so the share of relabellings scoring
+    at least the observed one is a hypergeometric upper tail:
+    ``sum_{x >= ones_c} C(K, x) C(n - K, nc - x) / C(n, nc)`` with ``K`` pooled ones. On the
+    exact path that is the very count the enumeration makes, as one integer ratio, so the float
+    is the same; above ``MAX_EXACT_RUNS`` it replaces the fixed-seed sample (ADR-0005's named
+    remedy). `[M] 2026-11-30` the sample's residual error ran both ways: over every 0/1 count
+    at 9 to 15 runs on both sides it put 1 input below ALPHA that the exact test does not (14v14,
+    refusal 2/14 vs 7/14: exact p 0.0516, sampled 0.0456) and 6 above it that the exact test
+    puts below (`ops/fp-notes/2026-11-30-mp378/cross.py`).
+    """
+    n, k = nb + nc, ones_b + ones_c
+    hits = sum(comb(k, x) * comb(n - k, nc - x) for x in range(ones_c, min(k, nc) + 1))
+    return hits / comb(n, nc)
+
+
 def permutation_pvalue_mean(baseline: Sequence[float], candidate: Sequence[float]) -> float:
     """One-sided p-value for ``mean(candidate) > mean(baseline)``.
 
@@ -109,6 +134,8 @@ def permutation_pvalue_mean(baseline: Sequence[float], candidate: Sequence[float
     observed = _mean(candidate) - _mean(baseline)
     if observed <= 0:
         return 1.0
+    if _is_binary(baseline) and _is_binary(candidate):
+        return _binary_upper_tail(nb, nc, int(sum(baseline)), int(sum(candidate)))
     pool = _canonical(baseline) + _canonical(candidate)  # MP-07: order-invariant
     n = nb + nc
     hits = total = 0
