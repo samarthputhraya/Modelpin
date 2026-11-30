@@ -111,6 +111,7 @@ from modelpin.report.suite import (
     slug,
 )
 from modelpin.scenarios import _RESERVED_FILES as _RESERVED_IN_DIR
+from modelpin.scenarios import _is_scenario_file, _scenario_files
 from modelpin.scenarios import (
     ScenarioError,
     load_scenarios,
@@ -713,12 +714,29 @@ def _dir_state(p: Path) -> str:
         return "that directory does not exist"
     if not p.is_dir():
         return "that path is a file, not a directory"
-    jsons = sorted(p.glob("*.json"))
+    # MP-371: every level, as the loader reads (MP-199). One level used to tell a folder that
+    # held only `.drafts/*.json` that it "contains no .json files".
+    jsons = _scenario_files(p)
     if not jsons:
         return "it exists but contains no .json files"
-    if all(f.name in _RESERVED_IN_DIR for f in jsons):
+    if all(f.name in _RESERVED_IN_DIR and f.parent == p for f in jsons):
         names = ", ".join(f.name for f in jsons)
         return f"it contains only reserved files ({names}) and no scenario files"
+    if not any(_is_scenario_file(f, p) for f in jsons):
+        shown = [f.relative_to(p).as_posix() for f in jsons[:3]]
+        more = f", and {len(jsons) - 3} more" if len(jsons) > 3 else ""
+        from modelpin.scenarios.draft import DRAFTS_DIRNAME
+
+        # The skip rules in docs/writing-scenarios.md's own words; the draft remedy only when a
+        # skipped file is a draft (claims review: it printed for a `results/` file too).
+        state = (
+            f"its .json files are all skipped ({', '.join(shown)}{more}): Modelpin does not "
+            "read manifest.json, roles.json or labels.json, or anything inside a hidden "
+            "folder such as .drafts/ or a folder named results"
+        )
+        if any(DRAFTS_DIRNAME in f.relative_to(p).parts[:-1] for f in jsons):
+            state += ". To use a draft, move it from .drafts/ into this folder"
+        return state
     return "no .json file there loaded as a scenario"
 
 
