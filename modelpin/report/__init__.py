@@ -1210,6 +1210,16 @@ def _match_override_cell(meta: ReportMeta) -> str:
     return f", except {named}"
 
 
+def _suite_size(meta: ReportMeta, results: list[DiffResult]) -> int:
+    """How many scenarios the suite has: the one number the headline and Settings share.
+
+    `scenario_ids` is the suite behind the hash, which the CLI always passes. A direct
+    caller that omits it gets compared + skipped, so the headline's "1 of the N" and the
+    Settings row can never disagree (MP-44).
+    """
+    return len(meta.scenario_ids) or len(results) + len(meta.skipped)
+
+
 def _report_header(meta: ReportMeta, results: list[DiffResult]) -> list[str]:
     """Title + subtitle + outcome-driven TL;DR (✅/⚠️/🚨 by ACTUAL verdict, never alarmist)."""
     _b = _bucket(results)
@@ -1227,11 +1237,27 @@ def _report_header(meta: ReportMeta, results: list[DiffResult]) -> list[str]:
 
     if regs:
         glyph, head = "🚨", "Behavioral regressions found."
-    elif unmeasured:
+    elif unmeasured or meta.skipped:
         # Above `minors`, and above the clean headline especially: a published Report whose
         # banner reads "No behavioral change observed" over scenarios that produced no
         # comparison is the ADR-0009 surface MP-49 exposed. See ADR-0018.
+        #
+        # MP-44: a SKIPPED scenario (its replay failed at the provider) is the same case one
+        # step earlier: it produced no comparison at all. `[M] 2026-11-30` with 13 of 14
+        # skipped (`modelpin report --provider fake` with fixtures for `tooluse_guarded_action`
+        # only) this Report led with the clean banner over 1 scenario while its Settings table
+        # said 14. Once a failed judge call is skipped too (MP-352), note that the judge only
+        # runs where the two sides' answers differed, so what remains in the counts also leans
+        # toward identical outputs.
         glyph, head = "❔", "Incomplete: some scenarios could not be measured."
+        if (
+            not (unmeasured or minors)
+            and meta.underpowered
+            and len(meta.underpowered) >= len(results)
+        ):
+            # Nothing that WAS compared could have reported a change either (MP-123): keep
+            # the stronger headline this run printed before skips were counted.
+            head = "Incomplete: this run could not have reported a change."
     elif minors:
         glyph, head = "⚠️", "Minor behavioral changes observed."
     elif meta.underpowered and len(meta.underpowered) >= len(results):
@@ -1255,13 +1281,23 @@ def _report_header(meta: ReportMeta, results: list[DiffResult]) -> list[str]:
     else:
         glyph, head = "✅", "No behavioral change observed."
 
+    if meta.skipped:
+        # MP-44: the measured count out of the suite the Settings table names, in the
+        # headline itself, so it cannot read as the whole suite.
+        total = _suite_size(meta, results)
+        scope = (
+            f"On {len(results)} of the {total} scenario(s) in our open suite "
+            f"({len(meta.skipped)} skipped; listed below)"
+        )
+    else:
+        scope = f"On our open suite of {len(results)} scenario(s)"
     lines = [
         title,
         "> A behavioral measurement on the open Modelpin suite, under the settings below — "
         "not a model-quality ranking. We report behavior *change* relative to the reference, "
         "never an absolute verdict on a model.",
         "",
-        f"{glyph} **{head}** On our open suite of {len(results)} scenario(s) "
+        f"{glyph} **{head}** {scope} "
         f"×{meta.runs} runs, comparing {compare} under the settings below, we observed "
         f"{len(unchanged)} unchanged, {len(minors)} minor change(s), and "
         f"{len(regs)} regression(s)"
@@ -1526,7 +1562,7 @@ def render_report_md(results: list[DiffResult], meta: ReportMeta) -> str:
     regressed), the limitations + disclaimer always ship, and any errored/skipped scenarios
     are disclosed so an omission is never read as "unchanged".
     """
-    n_scenarios = len(meta.scenario_ids) if meta.scenario_ids else len(results)
+    n_scenarios = _suite_size(meta, results)
     sections: list[str] = []
     sections += _report_header(meta, results)
     # Above Settings on purpose: what could NOT be measured qualifies the headline, and a
