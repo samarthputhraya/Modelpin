@@ -2309,7 +2309,9 @@ def baseline(
         _adapter(prov, fixtures), _resolve_reasoning_effort(reasoning_effort, cfg, prov)
     )
     plan = _replay_plan(len(scenarios), src_dir, n, prov, judge_model=None)
-    console.print(f"[dim]provider={prov} model={_rich_escape(from_model)} runs={n} | {plan}[/]")
+    console.print(
+        f"[dim]provider={prov} model={_rich_escape(from_model)} runs={n} | {_rich_escape(plan)}[/]"
+    )
     _preflight_or_fail(adapter, prov)
 
     failed: list[tuple[str, str]] = []
@@ -2357,7 +2359,7 @@ def baseline(
         _fail(str(exc))
     console.print(
         f"[green]Baseline recorded[/] for [bold]{_rich_escape(from_model)}[/]: "
-        f"{len(traces)} scenario(s) x{n} runs -> {path}"
+        f"{len(traces)} scenario(s) x{n} runs -> {_rich_escape(str(path))}"
     )
     if failed:
         console.print(
@@ -2403,12 +2405,15 @@ def baseline(
     if leaky:
         named = ", ".join(f"{sid} ({n_hits} trace(s))" for sid, n_hits in sorted(leaky.items()))
         console.print(
-            f"[yellow]warning:[/] a key-shaped token appears in the recorded traces for: {named}. "
+            # MP-398: `named` holds scenario ids, which are text, not Rich markup.
+            f"[yellow]warning:[/] a key-shaped token appears in the recorded traces for: "
+            f"{_rich_escape(named)}. "
             # MP-240: the baseline no longer stores prompts, so a key found in one lives in the
             # user's scenario file -- which they commit too. Name both places, and say
             # precisely what the baseline does still hold, since that is the file we told
             # them to publish.
-            f"If it is in a prompt, it is in your scenario file; {path} keeps the model's "
+            f"If it is in a prompt, it is in your scenario file; {_rich_escape(str(path))} "
+            "keeps the model's "
             "output and tool-call arguments verbatim and is NOT git-ignored by default. "
             "Review both before committing, and rotate the credential if it is real."
         )
@@ -2629,7 +2634,7 @@ def check(
     if _held := len(scenarios) - billable:
         plan += f"; {_held} skipped (no usable baseline), named after the run"
     console.print(
-        f"[dim]provider={prov} from={_rich_escape(from_model)} to={_rich_escape(to)} runs={n} match={mode} | {plan}[/]"
+        f"[dim]provider={prov} from={_rich_escape(from_model)} to={_rich_escape(to)} runs={n} match={mode} | {_rich_escape(plan)}[/]"
     )
     # MP-227. The line above says `match=<mode>`; with per-scenario overrides live that
     # is only true of the scenarios that declare nothing, so name the rest before the
@@ -2810,7 +2815,11 @@ def check(
         for _sid, _was, _now in _stale:
             console.print(
                 f"[dim]   changed since its baseline: {_rich_escape(_sid)} "
-                f"(recorded against {_was}, now {_now}). Comparing it would measure your "
+                # MP-398: the recorded fingerprint comes from the baseline file, so it is
+                # text: `[M] 2026-11-30` a `[/]` there turned an exit-3 run (nothing
+                # compared) into a traceback.
+                f"(recorded against {_rich_escape(_was)}, now {_rich_escape(_now)}). Comparing "
+                "it would measure your "
                 f"edit, not the model.[/]"
             )
         if _unverified:
@@ -3060,7 +3069,8 @@ def check(
             )
             for _sid, _was, _now in _stale:
                 console.print(
-                    f"[dim]   {_rich_escape(_sid)}: recorded against {_was}, now {_now}[/]"
+                    f"[dim]   {_rich_escape(_sid)}: recorded against "
+                    f"{_rich_escape(_was)}, now {_rich_escape(_now)}[/]"
                 )
             console.print(
                 "[dim]   Comparing them would measure your edit, not the model. Re-run "
@@ -3207,7 +3217,7 @@ def report(
     # figure tracks the stored baseline's depth (ADR-0026). User's own key (ADR-0008).
     plan = _replay_plan(len(scenarios), suite_dir, n, prov, cfg.judge_model, sides=2)
     console.print(
-        f"[dim]provider={prov} from={_rich_escape(from_)} to={_rich_escape(to)} runs={n} match={mode} | {plan}[/]"
+        f"[dim]provider={prov} from={_rich_escape(from_)} to={_rich_escape(to)} runs={n} match={mode} | {_rich_escape(plan)}[/]"
     )
     # MP-227. The line above says `match=<mode>`; with per-scenario overrides live that
     # is only true of the scenarios that declare nothing, so name the rest before the

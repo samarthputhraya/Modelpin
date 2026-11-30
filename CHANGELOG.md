@@ -322,6 +322,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   this change counts as recording none. `--rejudge` refuses a source compared under other
   modes, and `scripts/tool_gate_price.py` reads the same list. No committed corpus declares
   `match`, so no published figure changes.
+- **Square brackets in a scenario id, a recorded fingerprint, the scenarios folder or the store
+  folder no longer crash the console.** `modelpin baseline`'s warnings about empty runs and
+  about a key-shaped token, `modelpin check`'s lines about a scenario changed since its
+  baseline, and the line `baseline`, `check` and `report` print before they start read these
+  values as console markup, so a value holding `[/]` stopped the command with a traceback.
+  They print as text now. In `migration-report.md`, the run table escapes a `|` in a model id,
+  which used to cut its cell short.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

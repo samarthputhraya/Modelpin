@@ -227,6 +227,13 @@ def _verdict_paragraph(
     return bottom, " ".join(parts)
 
 
+def _table_safe(note: str) -> str:
+    """A sentence for a table cell: capitalised, every `|` escaped (MP-398). The note is ours
+    apart from the model ids in it, so any `|` came from an id."""
+    s = note[0].upper() + note[1:]
+    return s.replace("|", "\\|")
+
+
 def render_migration_report(
     results: list[DiffResult],
     facts: MigrationFacts,
@@ -247,6 +254,9 @@ def render_migration_report(
     the same run (a clean one, with a judge) and never named them.
     """
     cur, new = _md_code(facts.from_model), _md_code(facts.to_model)
+    # MP-398: GFM splits a table row on `|` before it reads code spans, so the run table takes
+    # the ids escaped for a cell. `[M] 2026-11-30` a `|` in a model id cut its cell short.
+    tcur, tnew = _md_code(facts.from_model, table=True), _md_code(facts.to_model, table=True)
     not_covered: list[str] = []
     for line in (
         _underpowered_clearance(underpowered, len(results), facts.to_model, arrow="-"),
@@ -372,25 +382,27 @@ def render_migration_report(
         "| | |",
         "|---|---|",
         f"| Date | {facts.date_iso} |",
-        f"| Model in use | {cur} |",
-        f"| Model moving to | {new} |",
+        f"| Model in use | {tcur} |",
+        f"| Model moving to | {tnew} |",
         f"| Provider | {_md_inline(facts.provider or 'from config')} |",
         f"| Scenarios compared | {len(results)} |",
-        f"| Runs per scenario | {facts.runs} of {new}; recorded runs of {cur}: "
+        f"| Runs per scenario | {facts.runs} of {tnew}; recorded runs of {tcur}: "
         f"{', '.join(str(c) for c in facts.baseline_counts) or '-'} |",
-        f"| Recorded runs of {cur} compared | {facts.baseline_runs} |",
-        f"| Runs of {new} made by this check | {facts.candidate_runs}, including re-runs made "
+        f"| Recorded runs of {tcur} compared | {facts.baseline_runs} |",
+        f"| Runs of {tnew} made by this check | {facts.candidate_runs}, including re-runs made "
         "to check a flagged change |",
         "| Judge (compares meaning) | "
         + (
-            f"{_md_code(facts.judge_model)}, {_count(facts.judge_calls or 0, 'call')} |"
+            f"{_md_code(facts.judge_model, table=True)}, "
+            f"{_count(facts.judge_calls or 0, 'call')} |"
             if facts.judge_model is not None
             else "none ran |"
         ),
-        f"| Tokens used by {new} | {facts.tokens_in:,} in, {facts.tokens_out:,} out |",
-        f"| Tool-call comparison | {_md_code(facts.match_mode)} |",
+        f"| Tokens used by {tnew} | {facts.tokens_in:,} in, {facts.tokens_out:,} out |",
+        f"| Tool-call comparison | {_md_code(facts.match_mode, table=True)} |",
         *(
-            [f"| Reasoning effort | {facts.reasoning_note[0].upper()}{facts.reasoning_note[1:]} |"]
+            # The note's model ids are code spans built for prose; in a cell a `|` ends it.
+            [f"| Reasoning effort | {_table_safe(facts.reasoning_note)} |"]
             if facts.reasoning_note
             else []
         ),
