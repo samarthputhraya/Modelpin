@@ -13,6 +13,7 @@ that downloads a newer JSON and passes it in is the intended place for it, never
 
 from __future__ import annotations
 
+import difflib
 import json
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -25,8 +26,9 @@ from pydantic import ValidationError
 from modelpin.models import Model, ModelStatus
 from modelpin.watcher.registry import SEED_MODELS
 
-#: The ``data/models.json`` layout this version reads. A file without a ``schema`` key still
-#: loads; its entries simply carry no dates.
+#: The ``data/models.json`` layout this version reads. A file without a ``schema`` key loads as
+#: this layout. A newer schema is refused (MP-387): its keys are ones this version does not
+#: read, so a new field on an entry needs a new number here.
 REGISTRY_SCHEMA = 2
 
 
@@ -51,8 +53,9 @@ def load_registry(path: Optional[Path] = None) -> list[Model]:
         raise RegistryError(f"the registry at {path} is not valid JSON: {exc}") from exc
     if not isinstance(raw, dict) or not isinstance(raw.get("models"), list):
         raise RegistryError(f"the registry at {path} has no `models` list")
+    _refuse_what_this_version_cannot_read(raw, path)
     try:
-        return [Model(**m) for m in raw["models"]]
+        models = [Model(**m) for m in raw["models"]]
     except ValidationError as exc:
         # The validator's own sentence is the message; pydantic's `[type=value_error, ...]`
         # trailer and its docs link are not in the user's vocabulary.
@@ -62,12 +65,85 @@ def load_registry(path: Optional[Path] = None) -> list[Model]:
         raise RegistryError(f"the registry at {path} failed validation: {reasons}") from exc
     except TypeError as exc:
         raise RegistryError(f"the registry at {path} failed validation: {exc}") from exc
+    _refuse_a_name_claimed_twice(models, path)
+    return models
+
+
+def _refuse_what_this_version_cannot_read(raw: Mapping[str, object], path: Path) -> None:
+    """MP-387: a key or a schema this version does not read is refused, not dropped.
+
+    A registry decides `watch`'s exit code, and a dropped key fails toward the clearance:
+    `[M] 2026-11-30` an entry with `retire_at` (for `retired_at`) loaded as `active` and `watch`
+    exited 0 where the right spelling exits 1, and a `schema: 3` file loaded under schema 2
+    with `--json` reporting 2. `scripts/registry_check.py` already refused both for
+    `data/models.json`; a `--registry` file never met that check."""
+    # A miscapitalised `Schema` would otherwise read as "no schema" and load (claims review).
+    for key in raw:
+        if key != "schema" and str(key).casefold() == "schema":
+            raise RegistryError(
+                f"the registry at {path} has `{key}`; the key is `schema`, in lower case"
+            )
+    schema = raw.get("schema")
+    if schema is not None:
+        if type(schema) is not int:  # not bool, not 2.0, not "2"
+            raise RegistryError(
+                f"the registry at {path} has `schema: {json.dumps(schema)}`; it must be an "
+                f"integer, written without quotes or a decimal point: {REGISTRY_SCHEMA} for "
+                "this version of Modelpin"
+            )
+        if schema > REGISTRY_SCHEMA:
+            raise RegistryError(
+                f"the registry at {path} is schema {schema}, and this version of Modelpin "
+                f"reads schema {REGISTRY_SCHEMA} at most, so it would drop what it cannot "
+                "read. Upgrade Modelpin, or pass a registry written for this version."
+            )
+    known = set(Model.model_fields)
+    entries = raw["models"]
+    if not isinstance(entries, list):  # `load_registry` refused this before calling here
+        return
+    for i, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            continue  # `Model(**entry)` names it below
+        unknown = sorted(str(k) for k in entry if k not in known)
+        if not unknown:
+            continue
+        hints = []
+        for key in unknown:
+            near = difflib.get_close_matches(key, sorted(known), n=1, cutoff=0.7)
+            hints.append(f"`{key}`" + (f" (did you mean `{near[0]}`?)" if near else ""))
+        raise RegistryError(
+            f"the registry at {path} failed validation: entry {entry.get('id', i)!r} has "
+            f"{'a key' if len(unknown) == 1 else 'keys'} this version does not read: "
+            f"{', '.join(hints)}. A key Modelpin does not read is refused rather than "
+            "dropped, because a misspelt date could load as no date and clear the model. Fix "
+            "the spelling, move free text into `notes`, or, if the file was written for a "
+            "newer Modelpin, upgrade."
+        )
+
+
+def _refuse_a_name_claimed_twice(models: Iterable[Model], path: Path) -> None:
+    """MP-387: every id and alias names one entry. `[M] 2026-11-30` an earlier entry's alias
+    hid a later entry with that exact id: the lookup stopped at the alias, so the second
+    entry's dates were never read."""
+    owner: dict[str, tuple[int, str]] = {}
+    for i, m in enumerate(models):
+        for name in dict.fromkeys((m.id, *m.aliases)):
+            first = owner.get(name)
+            if first is not None:
+                raise RegistryError(
+                    f"the registry at {path} names {name!r} twice: in models[{first[0]}] "
+                    f"({first[1]!r}) and in models[{i}] ({m.id!r}). Each id and alias must "
+                    "name one entry, or a lookup reads one and never the other."
+                )
+            owner[name] = (i, m.id)
 
 
 def get_model(model_id: str, registry: Optional[list[Model]] = None) -> Optional[Model]:
-    """The entry for ``model_id``, by its id or by any alias the vendor lists for it."""
+    """The entry for ``model_id``, by its id or by any alias the vendor lists for it. An exact
+    id wins over an alias wherever the two appear (MP-387)."""
     reg = registry if registry is not None else load_registry()
-    return next((m for m in reg if m.id == model_id or model_id in m.aliases), None)
+    exact = next((m for m in reg if m.id == model_id), None)
+    return exact or next((m for m in reg if model_id in m.aliases), None)
 
 
 def deprecations(registry: Optional[list[Model]] = None) -> list[Model]:
