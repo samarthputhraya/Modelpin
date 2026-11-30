@@ -99,6 +99,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   case we found, 14 stored runs against 7, fails 2.1% of the time instead of 1.4%. The
   advisory argument check now also flags arguments that no run has in common at 22 or more
   runs a side.
+- **`modelpin report` no longer loses the whole run when the semantic judge fails on one
+  scenario.** A failed judge call, such as a rate limit that outlasted the provider SDK's
+  automatic retries, stopped the command with a traceback and exit 1, and no Report was
+  written, so every replay already paid for was lost. That scenario is now skipped, as a
+  scenario whose replay fails already was: the console names it, and the Report lists it under
+  "Skipped scenarios" and leaves it out of the verdict counts. If no scenario completes, the
+  command stops with exit 4 and writes no Report, as it already did when every replay failed.
+  `modelpin check` already carried on past a failed judge call.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

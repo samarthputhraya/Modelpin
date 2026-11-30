@@ -2941,8 +2941,8 @@ def report(
             tool_active.add(s.id)
         if judge_tally is not None:
             judge_tally.scope = s.id
-        results.append(
-            _report_result := diff_scenario(
+        try:
+            _report_result = diff_scenario(
                 s.id,
                 from_,
                 to,
@@ -2953,7 +2953,18 @@ def report(
                 _effective_match(s, mode),
                 judge=judge,
             )
-        )
+        except ProviderError as exc:
+            # MP-352: the judge spends a provider call too. One that fails after the SDK's
+            # own retries must cost this scenario, disclosed as skipped like a failed replay,
+            # not the whole Report: every other scenario's paid replays still stand. `check`
+            # has done this since MP-175.
+            console.print(
+                f"[yellow]note:[/] scenario {_rich_escape(repr(s.id))} skipped "
+                f"(the semantic judge failed): {_rich_escape(str(exc))}"
+            )
+            skipped.append(s.id)
+            continue
+        results.append(_report_result)
         if _report_result.verdict != DiffVerdict.unchanged:
             if pair := pick_examples(base_traces, cand_traces):
                 report_examples[s.id] = pair
