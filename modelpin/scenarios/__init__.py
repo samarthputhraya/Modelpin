@@ -196,6 +196,43 @@ def unrecognised_assertion_keys(scenarios_dir: str | Path) -> dict[str, list[str
     return found
 
 
+def unrecognised_scenario_keys(scenarios_dir: str | Path) -> dict[str, list[str]]:
+    """Top-level keys in the scenario FILES that `Scenario` does not have (MP-358).
+
+    `Scenario` keeps pydantic's default of ignoring extra keys, so a misspelt or misplaced
+    key loads without a word and does nothing. `[M] 2026-11-30` a file with `"assertion"`
+    (singular) lost its assertion and the run printed `OK? 2 scenario(s) unchanged` where the
+    correct key gave a MINOR; a top-level `"tools"` sent no tools; `"match_mode"` left the
+    scenario on `strict`. Same remedy as `unrecognised_assertion_keys` one level down: read
+    the raw keys, and advise rather than refuse, so an older file never stops a run.
+
+    Keys starting with `_` are skipped: they are the comment convention (`_comment`, `_note`)
+    and `modelpin draft`'s `_draft` marker, which stays on a draft moved into the suite.
+
+    Returns `{key: [scenario ids]}`. Never raises: an unreadable file is `load_scenarios`'s
+    to report. `utf-8-sig`, so a byte-order mark never hides a key (MP-353).
+    """
+    known = set(Scenario.model_fields)
+    found: dict[str, list[str]] = {}
+    d = Path(scenarios_dir)
+    if not d.exists():
+        return found
+    for f in _scenario_files(d):  # the loader's own file set (MP-199)
+        if not _is_scenario_file(f, d):
+            continue
+        try:
+            data = json.loads(f.read_text(encoding="utf-8-sig"))
+            if not isinstance(data, dict):
+                continue
+            sid = str(data.get("id") or f.stem)
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+            continue
+        for key in data:
+            if not str(key).startswith("_") and key not in known:
+                found.setdefault(str(key), []).append(sid)
+    return found
+
+
 def load_scenarios(scenarios_dir: str | Path = "scenarios") -> list[Scenario]:
     """Load every scenario under ``scenarios_dir``, refusing duplicate ids.
 

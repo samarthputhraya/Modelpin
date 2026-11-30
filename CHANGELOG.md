@@ -190,6 +190,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   run count was too low for any scenario that ran to report a change, the headline says that
   instead. A Report with a regression still leads with the regression. A Report with nothing
   skipped reads as before.
+- **A misspelt or misplaced key at the top of a scenario file is named.** Such a key was
+  ignored without a word, so `"assertion"` instead of `"assertions"` dropped the scenario's
+  assertions and the finding they would have made, a top-level `"tools"` sent no tools, and
+  `"match_mode"` left the scenario on the default comparison. `baseline`, `check` and `report`
+  now print a note naming each key and the scenarios that carry it, with "did you mean
+  `assertions`?" or "this belongs under `input`" where that applies. The file still loads, so
+  an older suite keeps running. Keys that start with `_`, such as `_comment` or the `_draft`
+  that `modelpin draft` writes, are left alone.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

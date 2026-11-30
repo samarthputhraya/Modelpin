@@ -11,6 +11,7 @@ Replays use the END USER's API key from the environment (BYO-key, spec section 9
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import os
@@ -102,7 +103,12 @@ from modelpin.report.suite import (
     slug,
 )
 from modelpin.scenarios import _RESERVED_FILES as _RESERVED_IN_DIR
-from modelpin.scenarios import ScenarioError, load_scenarios, unrecognised_assertion_keys
+from modelpin.scenarios import (
+    ScenarioError,
+    load_scenarios,
+    unrecognised_assertion_keys,
+    unrecognised_scenario_keys,
+)
 from modelpin.scaffold import (
     CREDENTIAL_HINT,
     _same_model,
@@ -777,7 +783,41 @@ def _load_scenarios_or_fail(
     if not scenarios:
         _fail_no_scenarios(scenarios_dir, source, config_path)
     _warn_unrecognised_assertions(scenarios_dir)
+    _warn_unrecognised_scenario_keys(scenarios_dir)
     return scenarios
+
+
+#: Keys the replay layer reads from a scenario's `input` (`replay/`, `providers/`), so a
+#: top-level one is almost certainly a misplaced copy. Used only to word the advice below.
+_INPUT_KEYS = ("messages", "tools", "tool_results")
+
+
+def _warn_unrecognised_scenario_keys(scenarios_dir: str) -> None:
+    """MP-358: say once, per run, that a scenario file carries a top-level key nothing reads.
+
+    A note, not an error, for `_warn_unrecognised_assertions`'s reason: refusing to run over
+    an unknown key would turn an older or hand-annotated file into a hard failure.
+    """
+    found = unrecognised_scenario_keys(scenarios_dir)
+    if not found:
+        return
+    console.print(
+        f"[yellow]note:[/] {len(found)} top-level key(s) in your scenario files are not "
+        "scenario fields, so they are ignored:"
+    )
+    fields = list(Scenario.model_fields)
+    # One line per key, naming the scenarios that carry IT: with several keys across several
+    # files, a single id list would leave the user opening files to see which is where.
+    for key in sorted(found):
+        where = ", ".join(_rich_escape(sid) for sid in sorted(found[key]))
+        if key in _INPUT_KEYS:
+            hint = ": this belongs under `input`"
+        elif near := difflib.get_close_matches(key, fields, n=1, cutoff=0.6):
+            hint = f": did you mean `{near[0]}`?"
+        else:
+            hint = ""
+        console.print(f"  `{_rich_escape(key)}` ({where}){hint}")
+    console.print(f"[dim]  a scenario reads {' / '.join(f'`{f}`' for f in fields)}.[/]")
 
 
 #: The assertion fields this version actually CHECKS, quoted back to the user when their file
