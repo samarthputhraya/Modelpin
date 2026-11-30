@@ -62,6 +62,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or alias listed by two entries in either order. A lookup also prefers an exact id to an
   alias. The shipped registry is unchanged and passes every check; a file without `schema`,
   or with a lower number, still loads.
+- **Two model ids that share a baseline file can no longer overwrite or stand in for each
+  other.** A baseline's file name replaces characters such as `/` with `_`, and Windows and
+  macOS ignore case in file names by default, so ids like `openai/model` and `openai_model`,
+  or `Demo-Model-V1` and `demo-model-v1`, map to one file. Recording the second replaced the
+  first's runs, and `modelpin check` from the first then compared against the second model's
+  runs, so its verdict was about the wrong pair of models and could be wrong either way: in
+  the offline demo it printed "unchanged" and exited 0 where the right answer was a
+  regression, and a model checked against itself showed a regression. Checking from an id
+  that was never recorded loaded the other model's runs instead of saying there was no
+  baseline. Each file records the model id it was recorded under. `modelpin baseline` now
+  refuses, before replaying anything, to replace another model's file (exit 4, nothing is
+  written), and `modelpin check` refuses to compare against one (exit 3); both say to use
+  the id exactly as recorded or another `--store-dir`. This also refuses a baseline file you
+  renamed or copied to another id's name: set its `"model_id"` to that id. A file with no
+  `"model_id"` is read as before. File names are unchanged.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

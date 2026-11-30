@@ -126,6 +126,7 @@ from modelpin.storage import (
     STORE_DIRNAME,
     ensure_store,
     BaselineError,
+    check_baseline_owner,
     load_baseline,
     load_baseline_fingerprints,
     nonuniform_run_counts,
@@ -2043,6 +2044,12 @@ def baseline(
     from_model = model or (cfg.models[0] if cfg.models else None)
     if not from_model:
         _fail("no model to baseline. Pass --model or set `models:` in modelpin.yaml.")
+    # MP-384: refuse a file that holds another model's runs BEFORE the first paid replay;
+    # `save_baseline` refuses too, but only after every replay has been spent.
+    try:
+        check_baseline_owner(from_model, store_dir)
+    except BaselineError as exc:
+        _fail(str(exc))
     n = _resolve_runs(runs, cfg)
     adapter = _with_reasoning_effort(
         _adapter(prov, fixtures), _resolve_reasoning_effort(reasoning_effort, cfg, prov)
