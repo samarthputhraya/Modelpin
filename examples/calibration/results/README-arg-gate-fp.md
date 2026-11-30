@@ -12,7 +12,7 @@ and added a channel this run is not measuring.
 
 > **`[M] 2026-08-26` — the verdicts recorded below were measured BEFORE the advisory cap.**
 > Every `regression` this document attributes to the argument channel alone now reads
-> `changed_minor` (ADR-0029). **No rate in this document changes**, because
+> `changed_minor` (ADR-0029). **No rate in this document changed then**, because
 > `scripts/fp_measurement.py` scores `changed_minor` as a false positive
 > (`_FLAGGED = (regression, changed_minor)`). The cap was chosen for what the UNCAPPED gate
 > cost the user — a red X on a build that did not break — not for what either shape costs the
@@ -77,7 +77,50 @@ unchanged, `arg_numeric_rounding` emits 1 distinct payload in 16 runs on `gpt-4o
 on `gpt-4.1-mini`. See `examples/calibration/README-arguments.md` and the
 `arg-repertoire-*.json` artifacts beside this file.
 
+## `[M] 2026-11-30` The offline pricing, re-run under the current engine
+
+The pricing in the section below ran at `0e81392` (0.1.2, 2026-08-25), before the 2026-09-16
+directional scoring of `--match subset`, and its artifact is now
+[`arg-gate-price-2026-08-25.json`](arg-gate-price-2026-08-25.json). The same command
+(`python scripts/arg_gate_price.py --reps 3000 --seed 20260825`: the same 15 repertoire cells,
+3,000 replicates each) re-run at `e6370f0` gives [`arg-gate-price.json`](arg-gate-price.json).
+The seed now re-derives the cells: `--modes subset --ns 3` reproduces the committed
+`subset`, N=3 cells exactly, and each (mode, N) stream is seeded on its own.
+
+| | split-half FP rate (of scored) |
+|---|---|
+| Worst cell: `arg_optional_fields`, `gpt-4.1-mini`, `--match subset`, **N=3** | **6.89%** (50/726) |
+| `arg_numeric_rounding`, `gpt-4.1-mini` (24 runs), `subset`, N=3 | 5.84% (49/839) |
+| `arg_freetext_note`, `gpt-4o-mini`, `subset`, N=3 | 4.78% (47/984) |
+| Worst under `strict`, the default: `arg_numeric_rounding`, `gpt-4.1-mini`, N=5 | 4.02% (68/1693) |
+| Range across the 33 non-zero cells of 48 | **0.08% – 6.89%** |
+
+`[M]` What moved against the run below:
+- **`subset`, across its 6 varying cells.** At N=3 about as many replicates fired as before (213
+  of 18,000, was 225) over far fewer scored trials (4,871, was 11,751), so the rates rose. At
+  N=4 to 6 more fired (101, 28 and 7; was 33, 3 and 2). Its worst cell is 0.99% at N=5 and
+  0.18% at N=6 (0.23% and 0.16% on 2026-08-25). Point 2 below was loose even then: `subset` did
+  not fall to 0.00% everywhere by N=5, though the worst cell overall (`arg_optional_fields`,
+  `gpt-4.1-mini`) does, then and now (0/318 at N=5 now). `strict` still cannot fire at N=3.
+- **`strict` is within replicate noise.** Its worst cell is 4.02% now against 3.58% then, but it
+  is a different cell. Cell by cell `strict` moved by less than two standard errors (1.88 at
+  most), though 11 of its 14 non-zero cells moved up. The two runs drew different replicates,
+  so this artifact cannot separate noise from engine change.
+- **The unconditional rate**, for the operational estimate further down: the highest in any
+  cell is now `arg_freetext_note`, `gpt-4.1-mini`, `strict`, N=6 at 2.77% (83/3000), so the
+  `[A]` compounding gives **10.6% at J=4 and 20.1% at J=8**. The same choice on the 2026-08-25
+  artifact gives 2.53%, 9.8% and 18.6%; the 2.20%, 8.5% and 16.3% below compounded that
+  artifact's worst scored cell, which is now 1.67%, 6.5% and 12.6%.
+- **Weighting**, at `strict`, N=5: 2.54% replicate-pooled, 2.11% scenario-mean over the
+  varying shapes, 0.84% over all seven (2.11%, 1.69% and 0.68% below).
+- **Unchanged:** the repertoires, so Good-Turing's 31.2% / 37.5% / 43.8% unseen mass, and the
+  three-scenarios and one-false-positive-mode limits below. The argument signal is still
+  advisory (ADR-0029): it can raise a scenario to `changed_minor`, never fail a build alone.
+
 ## `[M] 2026-08-25` The gate's added false positives, priced OFFLINE
+
+Dated record: every figure in this section, and every mention of `main`, is as of
+`0e81392`. Current figures are in the section above.
 
 The live run above could not price condition 6 — it scored 7 trials, all one scenario. But the
 dominant term never needed a key. `arg-repertoire-*.json` in this directory commits payload
@@ -86,8 +129,8 @@ those actual runs into two disjoint sides and drives the **real** `diff_scenario
 by the repo's own ADR-0022 predicate. Both sides come from one model's own runs, so every
 non-`unchanged` verdict is a false positive by construction.
 
-Artifact: [`arg-gate-price.json`](arg-gate-price.json) — 15 repertoire cells, 3,000 replicates
-each, `git_sha` and seed recorded.
+Artifact: [`arg-gate-price-2026-08-25.json`](arg-gate-price-2026-08-25.json) — 15 repertoire
+cells, 3,000 replicates each, `git_sha` and seed recorded.
 
 | | split-half FP rate (of scored) |
 |---|---|

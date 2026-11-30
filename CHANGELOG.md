@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The argument check's published false-positive price is re-measured under the current
+  engine.** `docs/fp-measurement.md` quoted the offline pricing of 2026-08-25, which predates
+  the 2026-09-16 change to how `--match subset` is scored and was never re-run. Re-run offline
+  with the same command (same-model resampling, the argument check alone), the worst of its 48
+  cells is 6.89% of scored trials (was 4.18%), 33 cells are non-zero (was 26), and the worst
+  under `strict`, the default, is 4.02%. The worst cell fired less often than before (50 of
+  3,000 replicates, was 66) but on fewer scored trials (726, was 1,580). This entry changes no
+  code: the check is still advisory, and can mark a scenario as a minor change but never fails
+  a build on its own. The new artifact is `examples/calibration/results/arg-gate-price.json`;
+  the 2026-08-25 one is beside it, dated.
 - **The report now says when the semantic judge gave no clear verdict.** The judge reads a reply
   with no verdict as "same meaning", so a judge outage cannot fail every build. That covers an
   empty or filtered reply, a refusal, unreadable text, or a reply whose verdicts contradict
