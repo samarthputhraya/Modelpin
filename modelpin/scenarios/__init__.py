@@ -247,6 +247,40 @@ def unrecognised_scenario_keys(scenarios_dir: str | Path) -> dict[str, list[str]
     return found
 
 
+#: JSON's own names for what `json.loads` returns, so the message speaks the file's language.
+_JSON_KIND = {
+    list: "an array",
+    str: "a string",
+    int: "a number",
+    float: "a number",
+    bool: "true or false",
+}
+
+
+def _not_one_object(path: Path, data: object) -> str:
+    """MP-381: a scenario file holding anything but one JSON object.
+
+    `[M] 2026-11-30` a file holding `[{...}, {...}]` (several scenarios in one array, an
+    ordinary guess) printed "could not be loaded: modelpin.models.Scenario() argument after **
+    must be a mapping, not list": Python internals, and no word of what a scenario file is."""
+    kind = "null" if data is None else _JSON_KIND.get(type(data), type(data).__name__)
+    remedy = ""
+    if isinstance(data, list):
+        if not data:
+            kind, remedy = (
+                "an empty array",
+                " Add a scenario as its own .json file, or delete this one.",
+            )
+        elif len(data) == 1:
+            remedy = " To keep it, remove the surrounding [ ] so the file holds the object itself."
+        else:
+            remedy = " To keep several scenarios, put each in its own .json file."
+    return (
+        f"{path} is not a valid scenario: it holds {kind}, and a scenario file holds one JSON "
+        f"object. {_SCENARIO_SHAPE}{remedy}"
+    )
+
+
 def load_scenarios(scenarios_dir: str | Path = "scenarios") -> list[Scenario]:
     """Load every scenario under ``scenarios_dir``, refusing duplicate ids.
 
@@ -278,6 +312,8 @@ def load_scenarios(scenarios_dir: str | Path = "scenarios") -> list[Scenario]:
             continue
         try:
             data = json.loads(f.read_text(encoding="utf-8-sig"))
+            if not isinstance(data, dict):
+                raise ScenarioError(_not_one_object(f, data))
             scenario = Scenario(**data)
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise ScenarioError(f"{f} is not valid JSON: {exc}") from exc
