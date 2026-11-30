@@ -85,9 +85,13 @@ def _replay_resilient(scenario, model, adapter, runs, attempts=4):
 
 
 def _scenario_task(scenario: Scenario) -> str:
+    # Mirrors `modelpin.diff._scenario_task` (MP-372): a content-part list is its text parts,
+    # one per line, never the `str()` of the list.
+    from modelpin.providers._common import message_text_parts
+
     for m in reversed(scenario.input.get("messages") or []):
         if isinstance(m, dict) and m.get("role") == "user":
-            return str(m.get("content") or "")
+            return "\n".join(message_text_parts(m.get("content")))
     return ""
 
 

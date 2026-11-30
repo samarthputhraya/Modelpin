@@ -45,6 +45,7 @@ from modelpin.diff.structural import (
     trajectory_match,
 )
 from modelpin.models import DiffResult, DiffSignals, DiffVerdict, Scenario, Trace
+from modelpin.providers._common import message_text_parts
 
 #: Significance threshold for the permutation test. Lower = fewer false positives.
 ALPHA = 0.05
@@ -137,12 +138,19 @@ MIN_SEMANTIC_DELTA = 0.5
 
 
 def _scenario_task(scenario: Optional[Scenario]) -> Optional[str]:
-    """The user's request from a scenario (last user message) — context for the judge."""
+    """The user's request from a scenario (last user message) — context for the judge.
+
+    MP-372: read as its text parts, one per line (`message_text_parts`, the adapters' reader,
+    MP-356). `str()` of an OpenAI-style content-part list, valid input every adapter now sends
+    as text, gave the judge the Python repr of that list, `[{'type': 'text', 'text': ...}]`, as
+    the user's request. The adapters send the parts separately; the task is one string, so a
+    newline separates them, which a "" join did not (`42` + `to` read as `42to`).
+    """
     if not scenario:
         return None
     for message in reversed(scenario.input.get("messages") or []):
         if isinstance(message, dict) and message.get("role") == "user":
-            return str(message.get("content") or "")
+            return "\n".join(message_text_parts(message.get("content")))
     return None
 
 

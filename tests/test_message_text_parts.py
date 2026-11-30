@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from modelpin.providers._common import message_text, message_text_parts
+from modelpin.providers._common import message_text_parts
 from modelpin.providers.anthropic import _to_messages
 from modelpin.providers.google import _to_contents
 
@@ -105,12 +105,14 @@ def test_no_empty_text_part_reaches_either_vendor() -> None:
 
 
 def test_message_text_shapes() -> None:
-    assert message_text(PARTS) == "Answer in French."
-    assert message_text(None) == ""
-    assert message_text(7) == "7"
-    assert message_text([{"type": "text"}]) == ""
+    # MP-372 removed the joined reader, `message_text`: its "" join glued words, and every
+    # caller now takes the parts (the adapters send them as parts, the judge task one per line).
+    assert message_text_parts(PARTS) == ["Answer in ", "French."]
+    assert message_text_parts(None) == []
+    assert message_text_parts(7) == ["7"]
+    assert message_text_parts([{"type": "text"}]) == []
     # A null text field is no text, not the word "None".
     assert message_text_parts([{"type": "text", "text": None}, {"type": "text", "text": "x"}]) == [
         "x"
     ]
-    assert message_text([{"type": "text", "text": None}]) == ""
+    assert message_text_parts([{"type": "text", "text": None}]) == []
