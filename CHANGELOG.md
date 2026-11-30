@@ -337,6 +337,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   20 seconds. Each real folder is now walked once, through its own path before any link to
   it, so a link to a shared folder inside the repository also lists its ids once, under the
   folder's own path.
+- **Two scenario folders whose names differ only in case are both loaded.** In a folder made
+  case-sensitive on Windows (`fsutil file setCaseSensitiveInfo`, which WSL users turn on), the
+  scenarios under `Foo` and `foo` were counted as one folder and one set was never loaded or
+  checked, with no message. A scenario folder that a folder link also points at is now read
+  through its own path, never the link's, so a link path too long for Windows to open no
+  longer stops the load.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

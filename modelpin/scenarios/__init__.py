@@ -121,6 +121,12 @@ def _scenario_files(root: Path) -> list[Path]:
     junctions pointing back at their parent made it walk forever. This is the boundary
     MP-241 gave `scan`: a directory or file whose real path leaves ``root`` is not read, and
     a directory already walked is not walked again. Sorted like `sorted(rglob(...))` was.
+
+    MP-399, the two rules MP-397 gave `scan`'s walk, so the visited set cannot hide a folder:
+    the key is the real path as the disk spells it, never `normcase`d (in a case-sensitive
+    folder `Foo` and `foo` are two folders, and one key for both skipped one), and a folder
+    LINK is walked only after every real folder, so a scenario is read through its own path,
+    not through a link that sorted first and may be too long to read through.
     """
     root_real = os.path.normcase(os.path.realpath(root))
 
@@ -129,19 +135,42 @@ def _scenario_files(root: Path) -> list[Path]:
         return real == root_real or real.startswith(root_real.rstrip(os.sep) + os.sep)
 
     seen: set[str] = set()
+    links: list[str] = []
     found: list[Path] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        here = os.path.normcase(os.path.realpath(dirpath))
-        if here in seen or not inside(dirpath):
-            dirnames[:] = []
-            continue
-        seen.add(here)
-        dirnames[:] = [d for d in dirnames if inside(os.path.join(dirpath, d))]
-        found.extend(
-            Path(dirpath, name)
-            for name in filenames
-            if name.endswith(".json") and inside(os.path.join(dirpath, name))
-        )
+
+    def walk(top: str) -> None:
+        for dirpath, dirnames, filenames in os.walk(top):
+            here = os.path.realpath(dirpath)
+            if here in seen or not inside(dirpath):
+                dirnames[:] = []
+                continue
+            seen.add(here)
+            kept: list[str] = []
+            for d in dirnames:
+                sub = os.path.join(dirpath, d)
+                if not inside(sub):
+                    continue
+                # A link is a folder whose real path is not the real path of this folder plus
+                # its own name. `os.walk` never descends into a SYMLINK (followlinks=False),
+                # and that stays so; only a junction, which it did descend into, is queued, to
+                # be walked after every real folder. Queuing a symlink too would read folders
+                # this walk never read: `[M] 2026-11-30` claims review, POSIX, a symlink to a
+                # sibling listed `s.json` twice.
+                if os.path.realpath(sub) != os.path.join(here, d):
+                    if not os.path.islink(sub):
+                        links.append(sub)
+                else:
+                    kept.append(d)
+            dirnames[:] = kept
+            found.extend(
+                Path(dirpath, name)
+                for name in filenames
+                if name.endswith(".json") and inside(os.path.join(dirpath, name))
+            )
+
+    walk(str(root))
+    while links:
+        walk(links.pop(0))
     return sorted(found)
 
 
