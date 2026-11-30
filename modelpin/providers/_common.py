@@ -196,21 +196,6 @@ def elide(text: str, limit: int = ERROR_DETAIL_LIMIT) -> str:
     return f"{text[:keep].rstrip()} [... {dropped} chars elided ...] {text[-keep:].lstrip()}"
 
 
-def message_text(content: Any) -> str:
-    """A scenario message's ``content`` as plain text: a string, or an OpenAI-style list of parts.
-
-    MP-356. `[M] 2026-11-30` the Google adapter wrote ``str(content)``, so a scenario whose
-    content was ``[{"type": "text", "text": "..."}]`` (valid Chat Completions input, which the
-    OpenAI adapter sends as-is) reached Gemini as the Python repr of that list, while the
-    Anthropic adapter, which had its own copy of this function, sent the text. One scenario,
-    two prompts. Both converting adapters now read text here, so they cannot drift again.
-
-    Text parts are joined with nothing between them, as the Anthropic copy did; a part that is
-    not text (an image, audio) is dropped, because Modelpin replays text and tool calls.
-    """
-    return "".join(message_text_parts(content))
-
-
 def message_text_parts(content: Any) -> list[str]:
     """A scenario message's ``content`` as its ordered, non-empty text parts.
 

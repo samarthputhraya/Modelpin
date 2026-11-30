@@ -221,6 +221,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   said it could not compare that scenario and to record it again. The warning now uses
   `check`'s own rule and says how many runs were empty, for example
   "invoice_parse (3 of 5 run(s))".
+- **The semantic judge is told the user's request as text when the scenario's message is a
+  list of content parts.** A last user message written as `[{"type": "text", "text":
+  "..."}]`, which every provider now receives as text, reached the judge as the printed form
+  of that list, brackets and keys included, as the request it judges both answers against.
+  It now gets the text of those parts, one part per line, and leaves out parts that are not
+  text, as the providers do. A message written as a string is unchanged, and no committed
+  scenario uses the list form.
 - **Gemini now receives the text of a message written as a list of parts.** A scenario
   message's `content` may be a list such as `[{"type": "text", "text": "Answer in French."}]`,
   the OpenAI Chat Completions form. The Google adapter sent the Python form of that list
