@@ -18,7 +18,7 @@ import os
 import shlex
 import sys
 import threading
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from collections.abc import Callable, Mapping, Sequence, Set as AbstractSet
 from typing import IO, Any, NoReturn, Optional, cast
@@ -66,7 +66,15 @@ from modelpin.diff.stats import (
     min_achievable_pvalue_mean,
 )
 from modelpin.judge import JudgeTally
-from modelpin.models import MATCH_MODES, Assertion, DiffResult, DiffVerdict, Scenario, Trace
+from modelpin.models import (
+    MATCH_MODES,
+    Assertion,
+    DiffResult,
+    DiffVerdict,
+    Model,
+    Scenario,
+    Trace,
+)
 from modelpin.providers import ProviderAdapter, ProviderError, get_adapter, provider_help
 from modelpin.providers.fake import FakeProvider
 from modelpin.providers.openai import (
@@ -286,7 +294,8 @@ _SAMPLE_CONFIG = render_config(infer_setup([], env={}))
 
 
 def _fail(message: str) -> NoReturn:
-    """Print an error and exit 1. The message is ESCAPED: it is text, never markup.
+    """Print an error and exit 4 (`EXIT_SETUP_FAILED`, ADR-0035; this line said "exit 1"
+    until MP-368). The message is ESCAPED: it is text, never markup.
 
     MP-161 + MP-170. `[M] 2026-09-02` Unescaped, rich parsed any bracketed run in an error
     message as a style tag, with two distinct failure modes:
@@ -1347,6 +1356,51 @@ def _watch_check_command(row: WatchRow) -> Optional[str]:
     return cmd
 
 
+def _watch_successor_note(row: WatchRow, today: date) -> Optional[str]:
+    """MP-360: say when the successor `watch` points at is itself retiring or retired.
+
+    `[M] 2026-11-30` (`modelpin watch` on a config listing `gemini-3.5-flash`) that id names
+    `gemini-3.6-flash`, which Vertex AI retires 2027-01-28 (the Gemini API page announces no
+    date; the registry carries the earlier one), and `watch` printed the check command with
+    nothing about the successor's own date. The command is unchanged (it is the vendor's
+    named successor, and `--json`'s `check_command` is frozen); the note, with the
+    successor's own source line printed under it, lets the reader choose the next one.
+
+    A user-supplied `--registry` can name a model as its own successor, or loop back: neither
+    gets a note that sends the reader in a circle.
+    """
+    from modelpin.models import ModelStatus
+
+    nxt = row.replacement
+    if nxt is None or not row.replacement_id:
+        return None
+    here = {row.id} | ({row.model.id, *row.model.aliases} if row.model is not None else set())
+    if nxt.id in here:
+        return None
+    status = watcher_mod.effective_status(nxt, today)
+    if status is ModelStatus.active:
+        return None
+    if status is ModelStatus.retired:
+        when = (
+            f"was itself shut down on {nxt.retired_at.isoformat()}"
+            if nxt.retired_at
+            else "is itself retired"
+        )
+    elif nxt.retired_at is not None:
+        left = watcher_mod.days_remaining(nxt, today)
+        when = f"itself retires {nxt.retired_at.isoformat()} ({left} days)"
+    else:
+        when = "is itself deprecated, with no shutdown date announced"
+    then = nxt.replacement_id
+    if then and then in here:
+        after = f"; its vendor names {then}, the model you are moving from, after it"
+    elif then:
+        after = f"; its vendor names {then} after it"
+    else:
+        after = ""
+    return f"note: the named successor {row.replacement_id} {when}{after}."
+
+
 def _watch_branch(row: WatchRow) -> Optional[str]:
     """The branch name a pull-request workflow would use for this migration, if one applies."""
     if not row.replacement_id or row.role != "app" or not _watch_is_chat(row):
@@ -1355,7 +1409,10 @@ def _watch_branch(row: WatchRow) -> Optional[str]:
 
 
 def _watch_source_line(row: WatchRow) -> str:
-    m = row.model
+    return _watch_source_line_for(row.model)
+
+
+def _watch_source_line_for(m: Optional[Model]) -> str:
     if m is None or not m.source_url:
         return "no source recorded"
     fetched = f" fetched {m.fetched_at.isoformat()}" if m.fetched_at else ""
@@ -1574,6 +1631,17 @@ def watch(
         else:
             # The command on its own line: it is copied (first-run audit, H2). The hint below.
             out.print(_text(f"     {cmd}"))
+            if successor_note := _watch_successor_note(r, today):
+                out.print(_text(f"     {successor_note}"))
+                # The successor's date comes from ITS row, which may be another page or
+                # surface than the line above (gemini-3.6-flash: Vertex AI's table, while the
+                # Gemini API page announces no date). Every date printed carries its own
+                # source and caveats (README; `watch --help`). Not None: the note needs it.
+                nxt = r.replacement
+                if nxt is not None:
+                    out.print(_text(f"       {_watch_source_line_for(nxt)}"))
+                    if nxt.notes:
+                        out.print(_text(f"       note on {r.replacement_id}: {nxt.notes}"))
             if r.role == "app":
                 hint = (
                     f"baseline recorded: {r.baseline_path}"

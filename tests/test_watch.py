@@ -512,3 +512,109 @@ def test_a_bad_registry_path_names_the_flag(repo: Path) -> None:
         ["watch", "--config", str(repo / "modelpin.yaml"), "--registry", str(repo / "nope.json")],
     )
     assert r.exit_code == EXIT_SETUP_FAILED and "(--registry)" in r.output
+
+
+# ------------------------------------------------- MP-360: a successor that is itself retiring
+
+
+def _chain_repo(tmp_path: Path, mid: dict) -> Path:
+    reg = {
+        "schema": 2,
+        "models": [
+            {"id": "first", "provider": "acme", "status": "deprecated",
+             "retired_at": "2026-10-23", "replacement_id": "second", **SRC},
+            {"id": "second", "provider": "acme", **mid, **SRC},
+            {"id": "third", "provider": "acme", "status": "active", **SRC},
+        ],
+    }  # fmt: skip
+    (tmp_path / "models.json").write_text(json.dumps(reg), encoding="utf-8")
+    _config(tmp_path, ["first"])
+    return tmp_path
+
+
+def _flat(result) -> str:
+    return " ".join(result.output.split())
+
+
+def test_watch_says_when_the_named_successor_itself_retires(tmp_path: Path) -> None:
+    repo = _chain_repo(
+        tmp_path,
+        {"status": "deprecated", "retired_at": "2026-11-15", "replacement_id": "third"},
+    )
+    r = _watch(repo)
+    assert r.exit_code == 1, r.output
+    out = _flat(r)
+    assert "modelpin check --from first --to second" in out  # the vendor's successor, as before
+    assert (
+        "note: the named successor second itself retires 2026-11-15 (59 days); "
+        "its vendor names third after it." in out
+    )
+
+
+def test_watch_says_when_the_named_successor_is_already_shut_down(tmp_path: Path) -> None:
+    repo = _chain_repo(tmp_path, {"status": "retired", "retired_at": "2026-09-01"})
+    out = _flat(_watch(repo))
+    assert "note: the named successor second was itself shut down on 2026-09-01." in out
+
+
+def test_an_active_successor_gets_no_note(tmp_path: Path) -> None:
+    repo = _chain_repo(tmp_path, {"status": "active"})
+    assert "named successor" not in _flat(_watch(repo))
+
+
+def test_the_successor_note_never_reaches_watch_json(tmp_path: Path) -> None:
+    """`watch --json` is a frozen contract: its `check_command` keeps the vendor's successor."""
+    repo = _chain_repo(
+        tmp_path,
+        {"status": "deprecated", "retired_at": "2026-11-15", "replacement_id": "third"},
+    )
+    doc = json.loads(_watch(repo, "--json").output)
+    row = next(m for m in doc["models"] if m["id"] == "first")
+    assert row["check_command"] == "modelpin check --from first --to second"
+    assert "named successor" not in json.dumps(doc)
+
+
+def test_the_successor_s_own_source_and_notes_print_under_the_note(tmp_path: Path) -> None:
+    """Claims review: the successor's date can come from another page than the row above it
+    (gemini-3.6-flash: Vertex AI's table), so its own source and caveats go with it."""
+    repo = _chain_repo(
+        tmp_path,
+        {"status": "deprecated", "retired_at": "2026-11-15", "replacement_id": "third",
+         "notes": "date from the other surface"},
+    )  # fmt: skip
+    out = _flat(_watch(repo))
+    note_at = out.index("note: the named successor second")
+    tail = out[note_at:]
+    assert "[S] https://example.test/deprecations fetched 2026-09-17" in tail
+    assert "note on second: date from the other surface" in tail
+
+
+def _registry_repo(tmp_path: Path, models: list[dict]) -> Path:
+    (tmp_path / "models.json").write_text(
+        json.dumps({"schema": 2, "models": [{**m, **SRC} for m in models]}), encoding="utf-8"
+    )
+    _config(tmp_path, ["first"])
+    return tmp_path
+
+
+def test_a_self_successor_gets_no_note(tmp_path: Path) -> None:
+    repo = _registry_repo(
+        tmp_path,
+        [{"id": "first", "provider": "acme", "status": "deprecated",
+          "retired_at": "2026-10-23", "replacement_id": "first"}],
+    )  # fmt: skip
+    assert "named successor" not in _flat(_watch(repo))
+
+
+def test_a_chain_that_loops_back_says_so(tmp_path: Path) -> None:
+    repo = _registry_repo(
+        tmp_path,
+        [
+            {"id": "first", "provider": "acme", "status": "deprecated",
+             "retired_at": "2026-10-23", "replacement_id": "second"},
+            {"id": "second", "provider": "acme", "status": "deprecated",
+             "retired_at": "2026-11-15", "replacement_id": "first"},
+        ],
+    )  # fmt: skip
+    out = _flat(_watch(repo))
+    assert "its vendor names first, the model you are moving from, after it." in out
