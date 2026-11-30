@@ -54,3 +54,22 @@ def test_help_names_the_commands_a_new_user_needs() -> None:
     flat = "".join(result.stdout.split())
     for command in ("init", "scan", "baseline", "check", "report", "draft", "version"):
         assert command in flat
+
+
+def test_python_dash_m_runs_the_same_startup_as_the_console_script(monkeypatch) -> None:
+    """MP-374. The console scripts enter at `modelpin.cli:main`, which first points TLS at the
+    operating system's trust store (needed behind a TLS-inspecting proxy) and then runs the
+    app. `[A] 2026-11-30` code read: `__main__` called `app()` directly, so `python -m modelpin`
+    skipped that step, the documented way around a blocked `modelpin.exe` on Windows."""
+    import runpy
+
+    from modelpin import cli
+
+    calls: list[str] = []
+    monkeypatch.setattr(cli, "_use_os_trust_store", lambda: calls.append("truststore"))
+    monkeypatch.setattr(cli, "app", lambda: calls.append("app"))
+    monkeypatch.setattr(sys, "path", list(sys.path))  # __main__ may drop the cwd entry
+    # An earlier test imported `modelpin.__main__`; runpy warns if it is still cached.
+    monkeypatch.delitem(sys.modules, "modelpin.__main__", raising=False)
+    runpy.run_module("modelpin", run_name="__main__", alter_sys=False)
+    assert calls == ["truststore", "app"]

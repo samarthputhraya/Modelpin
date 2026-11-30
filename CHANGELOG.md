@@ -240,6 +240,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   then posted the empty report and said a regression was found. Such a character is now
   replaced with `�` (U+FFFD) as the run is recorded, in the reply, tool calls and transcript,
   so reports, the judge and saved runs all get valid text. Text without one is unchanged.
+- **`python -m modelpin` now starts the same way as the `modelpin` command.** On Windows and
+  macOS, with the `providers` extra installed, the `modelpin` and `mp` commands first tell
+  Python to trust the operating system's certificates, which is what lets a TLS-inspecting
+  proxy your machine already trusts work. `python -m modelpin`, the README's way around a
+  blocked `modelpin.exe`, skipped that step, so its calls to a provider could fail with a
+  certificate error where the `modelpin` command worked. `MODELPIN_NO_TRUSTSTORE=1` turns
+  the step off for both.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
