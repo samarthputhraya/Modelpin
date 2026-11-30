@@ -406,6 +406,63 @@ def test_report_skips_failing_scenario_and_still_publishes(tmp_path, monkeypatch
     assert all(r["scenario_id"] != "angry_customer" for r in sidecar["results"])
 
 
+def test_report_judge_failure_skips_the_scenario_not_the_report(tmp_path, monkeypatch):
+    """MP-352: a judge `ProviderError` (a 429 after the SDK's retries) escaped `report`'s
+    per-scenario handler, so the run died with a traceback and exit 1 and wrote no Report:
+    every replay already paid for was lost. `check` had this fix since MP-175. A judge failure
+    must cost its scenario, disclosed as skipped, exactly like a replay failure."""
+
+    class _BrokenJudge:
+        def preflight(self) -> None:
+            return None
+
+        def equivalent(self, reference, candidate, task=None):
+            raise ProviderError("OpenAI judge call failed: rate limit [RateLimitError 429]")
+
+    def _fake_replay(scenario, model_id, adapter, runs=5):
+        # Only angry_customer differs between the sides, so only it consults the judge.
+        text = f"{model_id} says hi" if scenario.id == "angry_customer" else "ok"
+        return [
+            Trace(scenario_id=scenario.id, model_id=model_id, run_idx=i, final_output=text)
+            for i in range(runs)
+        ]
+
+    monkeypatch.setattr("modelpin.cli.replay", _fake_replay)
+    monkeypatch.setattr(cli, "_build_judge", lambda *a, **k: _BrokenJudge())
+    out = tmp_path / "reports"
+    r = runner.invoke(
+        app,
+        [
+            "report",
+            "--to",
+            "b",
+            "--from",
+            "a",
+            "--provider",
+            "fake",
+            "--fixtures",
+            FIXTURES,  # preflight only; replay is monkeypatched
+            "--suite-dir",
+            SCEN,
+            "--config",
+            CONFIG,
+            "--runs",
+            "5",
+            "--output-dir",
+            str(out),
+        ],
+    )
+    assert r.exception is None or isinstance(r.exception, SystemExit), repr(r.exception)
+    assert r.exit_code == 0, r.output
+    assert "angry_customer" in r.output and "skipped" in r.output
+    md = next(out.glob("*.md")).read_text(encoding="utf-8")
+    assert "Skipped scenarios" in md and "angry_customer" in md
+    sidecar = json.loads(next(out.glob("*.json")).read_text(encoding="utf-8"))
+    assert sidecar["meta"]["skipped"] == ["angry_customer"]
+    assert all(res["scenario_id"] != "angry_customer" for res in sidecar["results"])
+    assert len(sidecar["results"]) == 3
+
+
 def test_report_all_scenarios_failing_exits_setup_failed(tmp_path, monkeypatch):
     def _always_fail(scenario, model_id, adapter, runs=5):
         raise ProviderError("simulated total failure")

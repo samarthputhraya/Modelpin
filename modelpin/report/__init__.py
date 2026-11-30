@@ -1532,8 +1532,8 @@ def render_report_md(results: list[DiffResult], meta: ReportMeta) -> str:
             "",
             "## Skipped scenarios",
             "",
-            "These scenario(s) errored during replay and are excluded from the counts above "
-            '(disclosed so an omission is never read as "unchanged"): '
+            "These scenario(s) errored during replay or judging and are excluded from the "
+            'results above (disclosed so an omission is never read as "unchanged"): '
             f"{', '.join(_md_code(s) for s in meta.skipped)}.",
         ]
 
