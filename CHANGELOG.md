@@ -356,6 +356,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   this change counts as recording none. `--rejudge` refuses a source compared under other
   modes, and `scripts/tool_gate_price.py` reads the same list. No committed corpus declares
   `match`, so no published figure changes.
+- **`migration-report.md` names the scenarios compared under their own `match` mode.** Its
+  run table gave the run's `--match` for every scenario, so with one scenario declaring
+  `"match": "subset"` it said `strict` while the pull-request comment said that scenario was
+  compared under `subset`. The row now lists each exception, as the published Report's
+  settings table does.
 - **Square brackets in a scenario id, a recorded fingerprint, the scenarios folder or the store
   folder no longer crash the console.** `modelpin baseline`'s warnings about empty runs and
   about a key-shaped token, `modelpin check`'s lines about a scenario changed since its

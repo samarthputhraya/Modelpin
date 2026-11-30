@@ -117,6 +117,10 @@ class MigrationFacts:
     reasoning_note: Optional[str] = None
     #: Models that ran with reasoning off because their scenarios sent tools.
     reasoning_off_for_tools: tuple[str, ...] = ()
+    #: MP-405: scenario id -> the `match` mode it declared, for every compared scenario not run
+    #: under `match_mode`. `[M] 2026-11-30` the PR comment said `opt` was compared under
+    #: `subset` while this report's run table said `strict` for the whole run.
+    match_overrides: tuple[tuple[str, str], ...] = ()
 
 
 def plain_reasons(explanation: str) -> list[str]:
@@ -399,7 +403,13 @@ def render_migration_report(
             else "none ran |"
         ),
         f"| Tokens used by {tnew} | {facts.tokens_in:,} in, {facts.tokens_out:,} out |",
-        f"| Tool-call comparison | {_md_code(facts.match_mode, table=True)} |",
+        f"| Tool-call comparison | {_md_code(facts.match_mode, table=True)}"
+        + "".join(
+            f"{', except ' if i == 0 else ', '}{_md_code(sid, table=True)} "
+            f"({_md_code(mode, table=True)})"
+            for i, (sid, mode) in enumerate(sorted(facts.match_overrides))
+        )
+        + " |",
         *(
             # The note's model ids are code spans built for prose; in a cell a `|` ends it.
             [f"| Reasoning effort | {_table_safe(facts.reasoning_note)} |"]
