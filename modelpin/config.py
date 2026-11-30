@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Literal, Optional
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 DEFAULT_CONFIG_FILE = "modelpin.yaml"
 
@@ -74,6 +74,15 @@ class ModelpinConfig(BaseModel):
     models: list[str] = Field(default_factory=list)
     scenarios_dir: str = "scenarios"
     providers: list[str] = Field(default_factory=lambda: [DEFAULT_PROVIDER])
+
+    @field_validator("providers", mode="after")
+    @classmethod
+    def _one_spelling(cls, v: list[str]) -> list[str]:
+        """MP-390: one canonical spelling, as `--provider` gets. `[M] 2026-11-30` `providers:
+        [FAKE]` was the offline demo to `baseline` and an unknown host to `watch`, which reads
+        the list as loaded."""
+        return [name.strip().lower() for name in v]
+
     runs: int = Field(default=DEFAULT_RUNS, ge=1, le=MAX_RUNS)
     judge_model: Optional[str] = None
     #: Which HOST runs the judge. Optional, because `gpt-*` and `gemini-*` name their own
@@ -92,6 +101,17 @@ class ModelpinConfig(BaseModel):
     #: Completions accepts tools with from them. `--reasoning-effort` overrides it per command;
     #: a scenario's own key overrides both.
     reasoning_effort: Optional[ReasoningEffort] = None
+
+
+def _key_as_typed(key: Any) -> str:
+    """A non-text YAML key in the words the user typed, not Python's `True`/`None` (MP-382)."""
+    if key is True:
+        return "on, yes or true (read as true)"
+    if key is False:
+        return "off, no or false (read as false)"
+    if key is None:
+        return "null, ~ or an empty key (read as null)"
+    return f"{key} (read as a number)"
 
 
 def load_config(path: str | Path = DEFAULT_CONFIG_FILE) -> ModelpinConfig:
@@ -118,6 +138,19 @@ def load_config(path: str | Path = DEFAULT_CONFIG_FILE) -> ModelpinConfig:
         return ModelpinConfig()
     if not isinstance(data, dict):
         raise ConfigError(f"{p} must be a YAML mapping (got {type(data).__name__}).")
+    # MP-382: `ModelpinConfig(**data)` needs text keys. `[M] 2026-11-30` a key YAML reads as
+    # something else -- `on:` (YAML 1.1 reads it as true, and pasting from a workflow file
+    # brings it), `1:`, `null:` -- raised an uncaught TypeError and a traceback. It is a config
+    # error, exit 4, with the fix named.
+    odd = [k for k in data if not isinstance(k, str)]
+    if odd:
+        shown = "; ".join(_key_as_typed(k) for k in odd[:5])
+        more = f"; and {len(odd) - 5} more" if len(odd) > 5 else ""
+        noun = "a key" if len(odd) == 1 else f"{len(odd)} keys"
+        raise ConfigError(
+            f"{p} has {noun} YAML does not read as text: {shown}{more}. Remove it, or quote it "
+            '("on":) so YAML reads it as a name.'
+        )
     try:
         return ModelpinConfig(**data)
     except ValidationError as exc:

@@ -676,10 +676,44 @@ def _build_judge(
     return judge
 
 
+def _first_non_directory(path: Path) -> Optional[Path]:
+    """`path` or its nearest ancestor that exists and is not a directory, or None (MP-391)."""
+    for p in (path, *path.parents):
+        if p.exists() and not p.is_dir():
+            return p
+    return None
+
+
+def _refuse_a_yml_config(default: Path, *, can_pass_config: bool = True) -> None:
+    """MP-383: a `modelpin.yml` beside a missing `modelpin.yaml` is the user's config, misnamed.
+
+    `[M] 2026-11-30` it was ignored without a word: `load_config` returned the defaults for the
+    missing `.yaml`, so a demo config renamed to `.yml` (`providers: [fake]`) planned a run on
+    `openai` with ">=20 paid calls", and `init` wrote a second config beside it. The detector
+    already treats `modelpin.yml` as Modelpin's own file. Refused, with the rename, rather than
+    read: one name means one file a reader can find.
+    """
+    if default.name != DEFAULT_CONFIG_FILE or default.exists():
+        return
+    yml = default.with_name(f"{Path(DEFAULT_CONFIG_FILE).stem}.yml")
+    if yml.is_file():
+        # `init` has no --config, so its remedy is the rename alone (first-run review).
+        remedy = (
+            f"rename it to {default.name}, or pass --config {yml}. Nothing was run."
+            if can_pass_config
+            else f"rename it to {default.name}, then run `modelpin init` again. Nothing was "
+            "written."
+        )
+        _fail(f"found {yml} but Modelpin reads {default.name}: {remedy}")
+
+
 def _load_config_or_fail(config_path: str) -> ModelpinConfig:
     # A `--config` the user typed that does not exist is a typo, not a fresh repo. `[M]`
     # first-run audit 2026-09-15: `baseline --config typo-config.yaml` beside a valid
     # modelpin.yaml loaded the defaults and blamed a `models:` key that was already set.
+    # Before the not-found check, so `--config ./modelpin.yaml` beside a `.yml` gets the
+    # rename too, not a bare "not found" (first-run review).
+    _refuse_a_yml_config(Path(config_path))
     if config_path != DEFAULT_CONFIG_FILE and not Path(config_path).exists():
         _fail(f"config file not found: {config_path}")
     try:
@@ -917,7 +951,11 @@ def _scenarios_source(scenarios_dir: Optional[str], config_path: str) -> str:
 
 
 def _resolve_provider(provider: Optional[str], cfg: ModelpinConfig) -> str:
-    return provider or (cfg.providers[0] if cfg.providers else DEFAULT_PROVIDER)
+    # MP-390: one canonical spelling. `get_adapter` already lower-cased the name but `_adapter`
+    # compared `== "fake"` as typed, so `--provider Fake` dropped `--fixtures`, planned paid
+    # calls, then failed saying no fixtures were supplied.
+    name = provider or (cfg.providers[0] if cfg.providers else DEFAULT_PROVIDER)
+    return name.strip().lower()
 
 
 def _unknown_provider(provider: str, *, from_config: Optional[str] = None) -> Optional[str]:
@@ -1840,6 +1878,10 @@ def init(
 ) -> None:
     """Create modelpin.yaml + scenarios/ in the current repo (never overwrites)."""
     root = Path(directory)
+    if root.exists() and not root.is_dir():
+        # First-run review, 2026-11-30: `init m/f` with `m/f` a file ended in a raw
+        # FileNotFoundError traceback and exit 1.
+        _fail(f"{root} is a file; `modelpin init` takes a directory (the default is this one).")
 
     if demo and agent_example:
         # Refused rather than silently ignored. `--demo` returns before the scaffold path
@@ -1855,7 +1897,23 @@ def init(
         )
 
     if demo:
-        written = write_demo(root)
+        try:
+            written = write_demo(root)
+        except OSError as exc:
+            # MP-391: `[M] 2026-11-30` a FILE named `modelpin-demo` here made the mkdir raise
+            # FileExistsError: a traceback and exit 1. Name what is actually in the way, which
+            # can be a parent (`init --demo m/f` with `m/f` a file), not the demo folder.
+            # The error's own path is the one the OS could not make, which is not always the
+            # blocker: `[M] 2026-11-30` CI, Linux: mkdir of `modelpin-demo/scenarios` under a
+            # FILE `modelpin-demo` raises NotADirectoryError on the child, and the message
+            # named the child. The blocker is the nearest path that exists and is not a folder.
+            blocker = _first_non_directory(Path(exc.filename)) if exc.filename else None
+            if isinstance(exc, (FileExistsError, NotADirectoryError)) and blocker is not None:
+                _fail(
+                    f"could not create the demo: {blocker} is in the way and is not a "
+                    "directory. Move or rename it, or run `modelpin init --demo` somewhere else."
+                )
+            _fail(f"could not write the demo under {Path(root) / DEMO_DIRNAME}: {exc}")
         if written:
             console.print("[green]Offline demo written:[/]")
             for p in written:
@@ -1880,6 +1938,7 @@ def init(
         return
 
     cfg_path = root / "modelpin.yaml"
+    _refuse_a_yml_config(cfg_path, can_pass_config=False)  # MP-383: never a second config
     # Honour an existing modelpin.yaml's scenarios_dir. Hardcoding "scenarios" here made
     # `mp init` scaffold a directory the rest of the CLI would then not read — the second
     # no-exit loop: the error says run `mp init`, `mp init` succeeds, nothing changes.

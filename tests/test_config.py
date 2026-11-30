@@ -201,3 +201,28 @@ def test_an_invalid_scalar_is_still_named_in_the_message(tmp_path):
     cfg.write_text("runs: one\n", encoding="utf-8")
     with pytest.raises(ConfigError, match=r"runs: .*integer.*\(got 'one'\)"):
         load_config(cfg)
+
+
+@pytest.mark.parametrize("key", ["on", "1", "null", "yes"])
+def test_a_key_yaml_does_not_read_as_text_is_a_config_error(tmp_path, key):
+    """MP-382. `[M] 2026-11-30` `on:` (YAML 1.1 true), `1:` or `null:` reached
+    `ModelpinConfig(**data)` and raised an uncaught TypeError: traceback, exit 1."""
+    p = tmp_path / "modelpin.yaml"
+    p.write_text(f"models: [gpt-6-luna]\n{key}: x\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="YAML does not read as text"):
+        load_config(p)
+
+
+def test_a_non_text_key_exits_4_through_the_cli(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from modelpin.cli import app
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "modelpin.yaml").write_text("models: [gpt-6-luna]\non: push\n", encoding="utf-8")
+    r = CliRunner().invoke(app, ["watch"])
+    assert r.exit_code == 4, r.output
+    assert r.exception is None or isinstance(r.exception, SystemExit), repr(r.exception)
+    flat = " ".join(r.output.split())
+    assert 'quote it ("on":)' in flat
+    assert "on, yes or true (read as true)" in flat and "True" not in flat
