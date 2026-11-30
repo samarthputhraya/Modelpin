@@ -106,6 +106,7 @@ from modelpin.scenarios import _RESERVED_FILES as _RESERVED_IN_DIR
 from modelpin.scenarios import (
     ScenarioError,
     load_scenarios,
+    scenario_file_paths,
     unrecognised_assertion_keys,
     unrecognised_scenario_keys,
 )
@@ -1831,8 +1832,9 @@ def init(
     # Reserved-aware, and it must stay that way: `_dir_state()` reports a dir holding
     # only manifest.json as having no scenarios, so if this check disagrees, `init`
     # silently writes nothing and the error's advice loops forever. That is the exact
-    # defect class MP-01 was about, reintroduced one function away.
-    existing = [f for f in scenarios_dir.glob("*.json") if f.name not in _RESERVED_IN_DIR]
+    # defect class MP-01 was about, reintroduced one function away. And recursive, like the
+    # loader (MP-199): a suite kept in subfolders is not empty (MP-366).
+    existing = scenario_file_paths(scenarios_dir)
     if not existing:
         (scenarios_dir / _SAMPLE_SCENARIO_FILENAME).write_text(_SAMPLE_SCENARIO, encoding="utf-8")
         created.append(str(scenarios_dir / _SAMPLE_SCENARIO_FILENAME))
@@ -1861,6 +1863,13 @@ def init(
         console.print("[green]Scaffolded:[/]")
         for c in created:
             console.print(f"  - {_rich_escape(str(c))}")
+        if existing:
+            # MP-366: say what was adopted, as the "Already initialised" branch does (MP-32):
+            # these are the scenarios `baseline` will replay on the user's key.
+            console.print(
+                f"Found {len(existing)} existing scenario(s) in {_rich_escape(str(sub))}/ "
+                "and left them alone."
+            )
         if setup is not None:
             console.print(
                 f"\nConfigured [bold]{_rich_escape(setup.model)}[/] on "
@@ -1871,8 +1880,17 @@ def init(
             if retiring:
                 console.print(f"[yellow]note:[/] {_rich_escape(retiring)}")
         steps = [
-            "Put a few real cases from your app in scenarios/ "
-            "(copy the starter file; one JSON file per case)."
+            # MP-366: no starter is written into a suite that already has scenarios, so the
+            # advice to copy it would point at a file that is not there.
+            (
+                (
+                    f"You already have {len(existing)} scenario(s) in {_rich_escape(str(sub))}/; "
+                    "`modelpin baseline` replays all of them on your own key."
+                )
+                if existing
+                else "Put a few real cases from your app in scenarios/ "
+                "(copy the starter file; one JSON file per case)."
+            )
         ]
         # MP-316. `[M] 2026-11-25` first-run review: with no model found, the only "set yours"
         # sat inside the Configured sentence and Next went straight to `baseline`, which then

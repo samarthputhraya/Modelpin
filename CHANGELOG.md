@@ -198,6 +198,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `assertions`?" or "this belongs under `input`" where that applies. The file still loads, so
   an older suite keeps running. Keys that start with `_`, such as `_comment` or the `_draft`
   that `modelpin draft` writes, are left alone.
+- **`modelpin init` no longer adds its starter scenario to a suite kept in subfolders.** It
+  looked only at the top level of `scenarios/` while every other command reads subfolders too,
+  so a suite organised in folders looked empty and gained `sentiment.json`, one more paid
+  scenario in every later run. It now counts the same files `baseline` and `check` load, says
+  how many existing scenarios it found, and no longer tells you to copy a starter file it did
+  not write.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

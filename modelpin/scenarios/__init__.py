@@ -159,6 +159,20 @@ def _is_scenario_file(f: Path, root: Path) -> bool:
     )
 
 
+def scenario_file_paths(scenarios_dir: str | Path) -> list[Path]:
+    """The files `load_scenarios` would read, without reading them.
+
+    MP-366: for callers that must agree with the loader about whether a suite HAS scenarios.
+    `[M] 2026-11-30` `init` asked a non-recursive `glob("*.json")`, so a suite kept in
+    subfolders looked empty and got the starter scenario added to it: one more paid scenario
+    in every later run.
+    """
+    d = Path(scenarios_dir)
+    if not d.is_dir():
+        return []
+    return [f for f in _scenario_files(d) if _is_scenario_file(f, d)]
+
+
 def unrecognised_assertion_keys(scenarios_dir: str | Path) -> dict[str, list[str]]:
     """Assertion keys in the FILES that this version's `Assertion` model does not have.
 
