@@ -233,6 +233,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to reject an empty text part. A null `text` value is read as no text. Plain-string messages
   are sent exactly as before. If a Gemini baseline was recorded from scenarios with such
   lists, record it again with `modelpin baseline`, because those runs saw the old prompt.
+- **A broken character in model output no longer crashes `modelpin check` or empties its
+  report.** A reply holding half of an emoji (a lone surrogate, which Python's JSON decoder
+  produces from a `\ud83d` escape whose second half is missing) stopped `check` while it wrote
+  `last-report.md`, with a traceback and exit 1, and left the file empty; the GitHub Action
+  then posted the empty report and said a regression was found. Such a character is now
+  replaced with `�` (U+FFFD) as the run is recorded, in the reply, tool calls and transcript,
+  so reports, the judge and saved runs all get valid text. Text without one is unchanged.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

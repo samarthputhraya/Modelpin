@@ -110,9 +110,40 @@ class Model(BaseModel):
         return self
 
 
+def valid_text(value: Any) -> Any:
+    """``value`` with every lone UTF-16 surrogate replaced by U+FFFD; containers are walked.
+
+    MP-355. `[M] 2026-11-30` Python's `json.loads` (every provider SDK's) turns a `"\\ud83d"`
+    escape into a lone surrogate: a string Python holds but cannot encode as UTF-8. A model
+    output carrying one made `check` die writing `last-report.md` (`UnicodeEncodeError`, exit 1,
+    the file left at 0 bytes), and the Action then posted that empty report and said a
+    regression was found. Such a character is not text in any encoding, so it is replaced where
+    model output enters a `Trace`, once, before any report, judge call or file sees it. A valid
+    surrogate PAIR becomes the character it encodes. Clean strings are returned unchanged.
+    """
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8")
+            return value
+        except UnicodeEncodeError:
+            return value.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    if isinstance(value, list):
+        return [valid_text(v) for v in value]
+    if isinstance(value, tuple):
+        return tuple(valid_text(v) for v in value)
+    if isinstance(value, dict):
+        return {valid_text(k): valid_text(v) for k, v in value.items()}
+    return value
+
+
 class ToolCall(BaseModel):
     name: str
     arguments: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("name", "arguments", mode="before")
+    @classmethod
+    def _valid_text(cls, v: Any) -> Any:
+        return valid_text(v)  # MP-355: model-written, so it may hold a lone surrogate
 
 
 class Assertion(BaseModel):
@@ -263,6 +294,11 @@ class Trace(BaseModel):
     #: re-derived so the report states what actually reached the API (MP-153). Added in
     #: 0.5.1; older baselines read None, and an older Modelpin ignores the key.
     reasoning_effort: Optional[str] = None
+
+    @field_validator("final_output", "messages", mode="before")
+    @classmethod
+    def _valid_text(cls, v: Any) -> Any:
+        return valid_text(v)  # MP-355: model-written, so it may hold a lone surrogate
 
     @field_validator("incomplete_reason", mode="before")
     @classmethod
