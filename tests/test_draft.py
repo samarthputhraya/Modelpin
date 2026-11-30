@@ -137,3 +137,62 @@ def test_canned_tool_results_are_kept_only_for_tools_the_file_offers(tmp_path, m
         "lookup_order": {"order_id": "A-1", "status": "delivered"}
     }
     assert "tool_results" in doc["_draft"]["invented"]
+
+
+def test_a_tool_named_without_a_definition_is_kept_by_name(tmp_path, monkeypatch):
+    """MP-365. `[M] 2026-11-30` a reply with `"function": "<name>"` (a name where the
+    definition belongs) raised `AttributeError: 'str' object has no attribute 'get'` after the
+    paid call, which `draft`'s handler does not catch: a traceback, nothing written.
+
+    `input.tools` accepts bare names (docs/writing-scenarios.md), so a name the file really
+    contains is kept as one, and a full spec of the same tool wins over its bare name."""
+    reply = json.loads(json.dumps(GOOD))
+    reply["tools"] = [
+        {"type": "function", "function": "lookup_order"},
+        "issue_refund",
+        {"type": "function", "function": None},
+        {"type": "function", "function": {"name": 5}},
+        {"name": "lookup_order", "parameters": {"type": "object"}},
+        "cancel_account",
+    ]
+    reply["scenarios"][0]["tool_results"] = {"issue_refund": {"ok": True}}
+    result, _ = _run(tmp_path, monkeypatch, reply)
+    assert result.exit_code == 0, result.output
+    assert result.exception is None or isinstance(result.exception, SystemExit)
+    flat = " ".join(result.output.split())
+    assert "without a definition, so the drafts list them by name only: issue_refund." in flat
+    assert "tools not found in the file were left out: cancel_account." in flat
+    doc = json.loads(
+        (tmp_path / "scenarios" / ".drafts" / "refund_damaged.json").read_text("utf-8")
+    )
+    tools = doc["input"]["tools"]
+    assert tools[0]["function"]["name"] == "lookup_order" and tools[1] == "issue_refund"
+    assert len(tools) == 2
+    assert doc["input"]["tool_results"] == {"issue_refund": {"ok": True}}
+    assert doc["_draft"]["copied_from_source"][-2:] == ["tool lookup_order", "tool issue_refund"]
+    promoted = tmp_path / "scenarios" / "refund_damaged.json"
+    promoted.write_text(json.dumps({k: v for k, v in doc.items()}), encoding="utf-8")
+    assert "refund_damaged" in {s.id for s in load_scenarios(tmp_path / "scenarios")}
+
+
+def test_a_tools_value_that_is_not_a_list_is_ignored(tmp_path, monkeypatch):
+    reply = json.loads(json.dumps(GOOD))
+    reply["tools"] = "lookup_order"
+    result, _ = _run(tmp_path, monkeypatch, reply)
+    assert result.exit_code == 0, result.output
+    assert "by name only" not in " ".join(result.output.split())
+
+
+def test_suggested_must_contain_of_any_shape_is_a_list_of_strings(tmp_path, monkeypatch):
+    """`[M] 2026-11-30` first-run audit: an int raised TypeError after the paid call, and a
+    string was written as its characters."""
+    reply = json.loads(json.dumps(GOOD))
+    reply["scenarios"][0]["suggested_must_contain"] = 5
+    reply["scenarios"][1]["suggested_must_contain"] = "B-2"
+    result, _ = _run(tmp_path, monkeypatch, reply)
+    assert result.exit_code == 0, result.output
+    drafts = tmp_path / "scenarios" / ".drafts"
+    first = json.loads((drafts / "refund_damaged.json").read_text("utf-8"))
+    second = json.loads((drafts / "refund_late.json").read_text("utf-8"))
+    assert first["_draft"]["suggested_must_contain"] == []
+    assert second["_draft"]["suggested_must_contain"] == ["B-2"]

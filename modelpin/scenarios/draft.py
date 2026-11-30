@@ -67,7 +67,22 @@ class DraftResult:
     written: list[Path] = field(default_factory=list)
     dropped_system_prompt: bool = False
     dropped_tools: list[str] = field(default_factory=list)
+    #: Tools the model named without a definition, kept by name only (MP-365).
+    name_only_tools: list[str] = field(default_factory=list)
     redacted_secrets: bool = False
+
+
+def _string_list(value: Any) -> list[str]:
+    """A model-written list of strings, whatever shape it arrived in (MP-365).
+
+    `[M] 2026-11-30` an int raised TypeError after the paid call, and a bare string was
+    written as its characters (`"abc"` -> `["a", "b", "c"]`).
+    """
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        return []
+    return [str(s) for s in value if str(s).strip()]
 
 
 def _collapse(text: str) -> str:
@@ -165,14 +180,30 @@ def draft_scenarios(
         result.dropped_system_prompt = True
         system = ""
 
-    tools: list[dict[str, Any]] = []
-    for tool in reply.get("tools") or []:
-        fn = tool.get("function", tool) if isinstance(tool, dict) else {}
-        name = str(fn.get("name") or "")
-        if name and re.search(rf"\b{re.escape(name)}\b", raw):
-            tools.append({"type": "function", "function": fn})
-        elif name:
+    # name -> the tool as written into the draft: a full spec, or a bare name (a form
+    # `input.tools` accepts, docs/writing-scenarios.md). A full spec wins over a bare name.
+    by_name: dict[str, dict[str, Any] | str] = {}
+    offered = reply.get("tools")
+    for tool in offered if isinstance(offered, list) else []:
+        fn = tool.get("function", tool) if isinstance(tool, dict) else tool
+        # MP-365: a NAME where the definition belongs (`"function": "lookup_order"`, or a bare
+        # string). `[M] 2026-11-30` this raised AttributeError after the paid call. It is kept
+        # by name, which is enough to run; the model just cannot send arguments to it.
+        spec: dict[str, Any] | str
+        if isinstance(fn, str):
+            name, spec = fn.strip(), fn.strip()
+        elif isinstance(fn, dict) and isinstance(fn.get("name"), str):
+            name, spec = fn["name"], {"type": "function", "function": fn}
+        else:
+            continue  # no usable name: nothing to check against the file
+        if not name:
+            continue
+        if not re.search(rf"\b{re.escape(name)}\b", raw):
             result.dropped_tools.append(name)
+        elif name not in by_name or isinstance(by_name[name], str):
+            by_name[name] = spec
+    tools = list(by_name.values())
+    result.name_only_tools = [n for n, t in by_name.items() if isinstance(t, str)]
 
     out_dir = scenarios_dir / DRAFTS_DIRNAME
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -190,7 +221,7 @@ def draft_scenarios(
             # Canned tool output is what makes an agent scenario runnable: without it every
             # call gets `{"status": "ok"}`, and `[M] 2026-09-15` gemini-3.1-flash-lite then
             # called `get_order` six times in a row looking for data that never came.
-            names = {t["function"]["name"] for t in tools}
+            names = set(by_name)
             results = item.get("tool_results")
             if isinstance(results, dict):
                 kept = {k: v for k, v in results.items() if k in names}
@@ -210,12 +241,10 @@ def draft_scenarios(
                     ".drafts/ to use it."
                 ),
                 "copied_from_source": (["system prompt"] if system else [])
-                + [f"tool {t['function']['name']}" for t in tools],
+                + [f"tool {n}" for n in by_name],
                 "invented": invented,
                 "why": str(item.get("why") or ""),
-                "suggested_must_contain": [
-                    str(s) for s in (item.get("suggested_must_contain") or []) if str(s).strip()
-                ],
+                "suggested_must_contain": _string_list(item.get("suggested_must_contain")),
             },
         }
         Scenario.model_validate({k: v for k, v in doc.items() if not k.startswith("_")})

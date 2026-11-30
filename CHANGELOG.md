@@ -107,6 +107,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Skipped scenarios" and leaves it out of the verdict counts. If no scenario completes, the
   command stops with exit 4 and writes no Report, as it already did when every replay failed.
   `modelpin check` already carried on past a failed judge call.
+- **`modelpin draft` no longer crashes on two reply shapes, after the call was paid for.** A
+  reply that gave a tool as just its name, such as `"function": "lookup_order"`, or that gave
+  `suggested_must_contain` as a number, stopped the command with a traceback, and nothing was
+  written. A tool named that way is now kept in the draft by name only, which `input.tools`
+  accepts, when your file contains that name; a note says so and how to add its full
+  definition, so the model can send arguments to it. `suggested_must_contain` given as a single
+  string is kept as one entry rather than split into letters. A `tools` value that is not a
+  list is ignored.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
