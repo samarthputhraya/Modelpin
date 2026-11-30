@@ -247,6 +247,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   blocked `modelpin.exe`, skipped that step, so its calls to a provider could fail with a
   certificate error where the `modelpin` command worked. `MODELPIN_NO_TRUSTSTORE=1` turns
   the step off for both.
+- **When a comparison pools more than 16 runs, its verdict no longer depends on the order
+  the runs were recorded in.** That happens above 8 runs a side, or when a deep baseline is
+  checked at fewer runs (a 20-run baseline at `--runs 5`). There the statistical test checks a
+  fixed sample of 5,000 relabellings instead of all of them, and that sample was drawn over the
+  runs' positions. So the same runs, recorded in another order, could get a different p-value:
+  with 0 of 10 baseline runs refused against 4 of 10, it ranged from about 0.037 to 0.054 across
+  200 orderings, either side of the 0.05 line. Each side's runs are now put in one fixed order
+  before the test, so the same runs always get the same answer. At 16 runs in total or fewer,
+  which includes the default of 5 a side, every relabelling is checked and nothing changes.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

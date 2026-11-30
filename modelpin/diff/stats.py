@@ -10,7 +10,8 @@ enumerate every way to relabel the pooled runs into two groups of the original
 sizes, and measure how often chance alone produces a gap at least as large as the
 one observed. Small N (5 runs/side by default, see ``config.DEFAULT_RUNS``) is enumerated
 exactly; large pools fall back to a fixed-seed random sample so the cost stays bounded and
-reproducible.
+reproducible. Each side is put in a canonical order first (MP-07), so on the sampled path too
+the p-value depends only on what each side recorded, never on the order it was recorded in.
 
 Note the hard floor this creates. The smallest p attainable at N runs/side is
 ``2/C(2N, N)`` for the two-sided distributional statistic used by the ``strict`` and
@@ -37,6 +38,9 @@ from collections import Counter
 from collections.abc import Hashable, Sequence
 from itertools import combinations
 from math import comb
+from typing import TypeVar
+
+_K = TypeVar("_K", bound=Hashable)
 
 #: Pools at or below this many total runs are enumerated exactly; larger pools are
 #: sampled. 16 total covers the spec's 3-8 runs-per-side range with exact p-values.
@@ -77,6 +81,21 @@ def _mean(values: Sequence[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
+def _canonical(values: Sequence[_K]) -> list[_K]:
+    """One side's runs in a single canonical order (MP-07).
+
+    Both statistics are invariant to order WITHIN a side, but the sampled path draws its
+    relabellings over pool INDICES, so above ``MAX_EXACT_RUNS`` the same runs recorded in
+    another order met a different sample and could get a different verdict. `[M] 2026-11-30`
+    200 orderings of one 10-a-side multiset gave 93 distinct distribution p-values. Sorting
+    each side first makes the p-value a function of what was recorded, not of when. The key
+    is ``(type name, repr)``, so tool-trajectory tuples, ``None`` and floats order without
+    comparing across types, and nothing depends on ``PYTHONHASHSEED``. On the exact path every
+    relabelling is enumerated, so this changes no p-value there.
+    """
+    return sorted(values, key=lambda v: (type(v).__name__, repr(v)))
+
+
 def permutation_pvalue_mean(baseline: Sequence[float], candidate: Sequence[float]) -> float:
     """One-sided p-value for ``mean(candidate) > mean(baseline)``.
 
@@ -90,7 +109,7 @@ def permutation_pvalue_mean(baseline: Sequence[float], candidate: Sequence[float
     observed = _mean(candidate) - _mean(baseline)
     if observed <= 0:
         return 1.0
-    pool = list(baseline) + list(candidate)
+    pool = _canonical(baseline) + _canonical(candidate)  # MP-07: order-invariant
     n = nb + nc
     hits = total = 0
     for cand_idx in _splits(n, nc):
@@ -127,7 +146,7 @@ def permutation_pvalue_distribution(
     observed = total_variation_distance(base_keys, cand_keys)
     if observed <= 0:
         return 1.0
-    pool = list(base_keys) + list(cand_keys)
+    pool = _canonical(base_keys) + _canonical(cand_keys)  # MP-07: order-invariant
     n = nb + nc
     hits = total = 0
     for cand_idx in _splits(n, nc):
