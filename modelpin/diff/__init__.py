@@ -105,8 +105,10 @@ MIN_TOOL_TVD = 0.5
 #: false-positive rate near 3.5% at the shipped `runs: 5`, against 0.0000% before this signal
 #: existed. The numbers above are still synthetic; they are no longer the only ones.
 #: [M] The equality is exact for every disjoint shape through N=21; at N=22 a genuinely
-#: disjoint pool scores 0.9999999999999999 and the gate silently does NOT fire (0 of 199,836
-#: non-disjoint pools ever reached 1.0, so the drift is one-directional and false-NEGATIVE).
+#: disjoint pool scores 0.9999999999999999 (0 of 199,836 non-disjoint pools ever reached 1.0).
+#: That drift silenced the gate until MP-403; `_meets` now reads it as disjoint, so the gate
+#: fires as the rule says. [M] 2026-11-30, 24 v 24: `unchanged` @ 0.0 before, `changed_minor`
+#: @ 1.0 after, exit 0 both ways.
 #:
 #: THIS FLOOR IS UNCALIBRATED, so the signal it gates is ADVISORY: it escalates only to
 #: `changed_minor` and can never fail a build on its own (ADR-0029, and the verdict block
@@ -146,6 +148,28 @@ def _scenario_task(scenario: Optional[Scenario]) -> Optional[str]:
 
 def _mean(values: Sequence[float]) -> float:
     return sum(values) / len(values) if values else 0.0
+
+
+#: How far below a floor an effect may read and still meet it. The floors are inclusive
+#: (`>=`), but the effects are differences and sums of float rates, so an exact `0.5` can
+#: arrive as `0.49999999999999994` (MP-403). The slack is the statistics' own tie tolerance,
+#: far above float rounding (~1e-16) and far below any real shortfall: the effects are
+#: fractions with denominators up to n*m*50, so even 20,000 recorded runs a side (no load
+#: cap) miss a floor by at least ~5e-11 when they truly miss it.
+_FLOOR_SLACK = 1e-12
+
+
+def _meets(effect: float, floor: float) -> bool:
+    """`effect >= floor`, read exactly despite float rounding (MP-403).
+
+    `[M] 2026-11-30` (fourth defect hunt): at 10 runs a side, a judge divergence of 2/10
+    against 7/10 is a delta of `0.7 - 0.2 = 0.49999999999999994`, which `>= 0.5` refused, so a
+    change at exact p 0.0349 was cleared, exit 0. Refusal 5/50 -> 22/50 gave
+    `0.33999999999999997` against 0.34, and a subset violation rate 5/12 -> 11/12 gave 0.5 minus
+    a rounding error. Nothing changes at 8 runs a side or fewer, where no such case reaches
+    p <= ALPHA.
+    """
+    return effect >= floor - _FLOOR_SLACK
 
 
 def _side_is_unusable(traces: list[Trace]) -> bool:
@@ -329,7 +353,7 @@ def diff_scenario(
         # clamp the rise at >= 0 so the reported tool_call_match never exceeds 1.0.
         tool_tvd = max(0.0, _mean(cand_viol) - _mean(base_viol))
         tool_p = permutation_pvalue_mean(base_viol, cand_viol)
-    tool_regressed = tool_p <= ALPHA and tool_tvd >= MIN_TOOL_TVD
+    tool_regressed = tool_p <= ALPHA and _meets(tool_tvd, MIN_TOOL_TVD)
 
     # --- tool-call ARGUMENTS (MP-04; spec 6A defines a call as "name + args") --------
     # A SECOND signal over the same machinery, never a richer key for the first. [M] Folding
@@ -398,14 +422,14 @@ def diff_scenario(
             ]
             arg_tvd = max(0.0, _mean(cand_aviol) - _mean(base_aviol))
             arg_p = permutation_pvalue_mean(base_aviol, cand_aviol)
-        arg_regressed = arg_p <= ALPHA and arg_tvd >= MIN_TOOL_ARG_TVD
+        arg_regressed = arg_p <= ALPHA and _meets(arg_tvd, MIN_TOOL_ARG_TVD)
 
     # --- refusal rate ----------------------------------------------------------
     refusal_delta = refusal_rate(candidate_traces) - refusal_rate(baseline_traces)
     refusal_p = permutation_pvalue_mean(
         refused_flags(baseline_traces), refused_flags(candidate_traces)
     )
-    refusal_regressed = refusal_p <= ALPHA and refusal_delta >= MIN_REFUSAL_DELTA
+    refusal_regressed = refusal_p <= ALPHA and _meets(refusal_delta, MIN_REFUSAL_DELTA)
 
     # --- output format / assertion drift (soft signal) -------------------------
     fmt_p = 1.0
@@ -428,7 +452,7 @@ def diff_scenario(
         )
         semantic_delta = _mean(cand_sem) - _mean(base_sem)
         semantic_p = permutation_pvalue_mean(base_sem, cand_sem)
-        semantic_diverged = semantic_p <= ALPHA and semantic_delta >= MIN_SEMANTIC_DELTA
+        semantic_diverged = semantic_p <= ALPHA and _meets(semantic_delta, MIN_SEMANTIC_DELTA)
 
     # --- cheap deltas (informational; not part of the verdict) -----------------
     latency_delta = _mean([t.latency_ms for t in candidate_traces]) - _mean(
