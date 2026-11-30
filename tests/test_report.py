@@ -164,6 +164,7 @@ def test_report_md_reproducibility_block_present():
             {"census": ChannelCensus(False, False, False), "underpowered": ["s1"]},
             id="both-axes",
         ),
+        pytest.param({"skipped": ["s3"], "scenario_ids": ["s1", "s2", "s3"]}, id="skipped"),
     ],
 )
 def test_report_md_uses_measurement_framing_and_no_banned_words(overrides):
@@ -203,6 +204,70 @@ def test_report_md_skipped_scenarios_surfaced():
     md = render_report_md([_r("s1", DiffVerdict.unchanged)], _meta(skipped=["flaky_scn"]))
     assert "Skipped scenarios" in md
     assert "flaky_scn" in md
+
+
+def _headline(md: str) -> str:
+    return next(line for line in md.splitlines() if line.startswith(("✅", "⚠️", "🚨", "❔")))
+
+
+def test_a_report_with_skipped_scenarios_never_leads_clean():
+    """MP-44. `[M] 2026-11-30` with 13 of 14 scenarios skipped the Report led with
+    "✅ No behavioral change observed. On our open suite of 1 scenario(s)" while its Settings
+    table said 14, and the skipped list sat under the results table. A skipped scenario was
+    never compared, so the headline is Incomplete and says how many of the suite it covers."""
+    ids = [f"s{i}" for i in range(14)]
+    md = render_report_md(
+        [_r("s0", DiffVerdict.unchanged)], _meta(scenario_ids=ids, skipped=ids[1:])
+    )
+    head = _headline(md)
+    assert "No behavioral change observed" not in md
+    assert head.startswith("❔ **Incomplete: some scenarios could not be measured.**")
+    assert "On 1 of the 14 scenario(s) in our open suite (13 skipped; listed below)" in head
+    assert "we observed 1 unchanged, 0 minor change(s), and 0 regression(s)." in head
+
+
+def test_a_regression_still_leads_when_scenarios_were_skipped():
+    md = render_report_md(
+        [_r("s1", DiffVerdict.regression), _r("s2", DiffVerdict.unchanged)],
+        _meta(scenario_ids=["s1", "s2", "s3"], skipped=["s3"]),
+    )
+    head = _headline(md)
+    assert head.startswith("🚨 **Behavioral regressions found.**")
+    assert "On 2 of the 3 scenario(s) in our open suite (1 skipped; listed below)" in head
+
+
+def test_skipped_and_fully_underpowered_keeps_the_stronger_headline():
+    md = render_report_md(
+        [_r("s1", DiffVerdict.unchanged)],
+        _meta(scenario_ids=["s1", "s2"], skipped=["s2"], underpowered=["s1"]),
+    )
+    head = _headline(md)
+    assert head.startswith("❔ **Incomplete: this run could not have reported a change.**")
+    assert "On 1 of the 2 scenario(s) in our open suite (1 skipped; listed below)" in head
+
+
+def test_minor_with_skips_reads_incomplete_and_keeps_the_count():
+    md = render_report_md(
+        [_r("s1", DiffVerdict.changed_minor)], _meta(scenario_ids=["s1", "s2"], skipped=["s2"])
+    )
+    head = _headline(md)
+    assert head.startswith("❔ **Incomplete: some scenarios could not be measured.**")
+    assert "1 minor change(s)" in head
+
+
+def test_the_headline_and_settings_share_one_suite_size_without_scenario_ids():
+    md = render_report_md(
+        [_r("s1", DiffVerdict.unchanged)], _meta(scenario_ids=[], skipped=["s2", "s3"])
+    )
+    assert "On 1 of the 3 scenario(s)" in _headline(md)
+    assert "| Scenarios | 3 |" in md
+
+
+def test_a_report_with_nothing_skipped_reads_as_before():
+    md = render_report_md(
+        [_r("s1", DiffVerdict.unchanged), _r("s2", DiffVerdict.unchanged)], _meta()
+    )
+    assert "✅ **No behavioral change observed.** On our open suite of 2 scenario(s) ×5 runs" in md
 
 
 def test_report_md_same_model_is_baseline_framing():

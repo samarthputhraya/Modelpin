@@ -179,6 +179,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A corrupt baseline's advice starts with restoring it.** The message said to delete the
   file and record it again. It now says to restore it from version control if you committed it
   first, since a model that has shut down cannot be recorded again.
+- **A published Report with skipped scenarios no longer leads with "No behavioral change
+  observed".** A scenario is skipped when the provider fails on it, so it was never compared.
+  With 13 of 14 scenarios skipped, a Report could still open with the clean headline over the
+  one scenario that ran, while its Settings table listed 14, and the skipped ones were named
+  only below the results table. The headline now reads "Incomplete: some scenarios could not
+  be measured" and says how much of the suite it covers, for example "On 1 of the 14
+  scenario(s) in our open suite (13 skipped; listed below)". It also replaces "Minor
+  behavioral changes observed"; the minor changes are still counted in that sentence. If the
+  run count was too low for any scenario that ran to report a change, the headline says that
+  instead. A Report with a regression still leads with the regression. A Report with nothing
+  skipped reads as before.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
