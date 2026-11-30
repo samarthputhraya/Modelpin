@@ -115,6 +115,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   definition, so the model can send arguments to it. `suggested_must_contain` given as a single
   string is kept as one entry rather than split into letters. A `tools` value that is not a
   list is ignored.
+- **`modelpin report` sends the reasoning effort you set, and the Report says what was sent.**
+  `reasoning_effort:` in `modelpin.yaml` reached every `baseline` and `check` replay and no
+  `report` replay, and the published Report said nothing about it, so a Report on OpenAI
+  reasoning models measured each model's default effort while your config named another.
+  `report` now reads `reasoning_effort:` and takes `--reasoning-effort`, as `check` does. When
+  either model is an OpenAI reasoning model, the Report's settings table states the effort each
+  was sent, read from its runs. The reproduce command carries `--reasoning-effort` whenever one
+  was set. With an effort other than `none` set, a scenario that sends tools to `gpt-5.6`,
+  `gpt-6-sol`, `gpt-6-luna` or `gpt-6.1-terra` is now skipped in a Report, as it is in
+  `check`, because OpenAI's Chat Completions API takes tools from them only with reasoning
+  off; `report` used to run it at `none`. The Report lists it under its skipped scenarios.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

@@ -85,11 +85,12 @@ class ModelpinConfig(BaseModel):
     judge_provider: Optional[str] = None
     regression_threshold: float = 0.2
     #: MP-153. The `reasoning_effort` sent to OpenAI reasoning models (gpt-5.x, gpt-6,
-    #: o-series) on every replay by `baseline` and `check`, so a check measures the effort you
-    #: will ship. Never sent to a model that is not a reasoning model. Unset, Modelpin sends
-    #: nothing (the model's default applies), except `none` when a scenario sends tools to
-    #: gpt-5.6 or gpt-6-sol/luna, the only effort Chat Completions accepts tools with from
-    #: them. `--reasoning-effort` overrides it per command; a scenario's own key overrides both.
+    #: o-series) on every replay by `baseline`, `check` and `report` (MP-385), so a check
+    #: measures the effort you will ship. Never sent to a model that is not a reasoning model.
+    #: Unset, Modelpin sends nothing (the model's default applies), except `none` when a
+    #: scenario sends tools to gpt-5.6, gpt-6-sol/luna or gpt-6.1-terra, the only effort Chat
+    #: Completions accepts tools with from them. `--reasoning-effort` overrides it per command;
+    #: a scenario's own key overrides both.
     reasoning_effort: Optional[ReasoningEffort] = None
 
 
