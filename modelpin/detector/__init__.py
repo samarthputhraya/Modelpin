@@ -132,11 +132,13 @@ MODEL_PATTERNS: list[_Pattern] = [
 #: A lowercase substring every `MODEL_PATTERNS` match contains -- a line holding none of them
 #: cannot match, so it is skipped before any regex runs. A new pattern needs its key here, or
 #: it will never fire; the id lists in the detector tests are what catch that.
+#:
+#: The o-series keys are DERIVED from `_O_SERIES_DIGITS` (MP-367): `[M] 2026-11-30` they were
+#: hand-written `"o1", "o3", "o4"`, so the documented one-token edit for `o5` made the regex
+#: match `o5-mini` while this prefilter skipped every line holding it, and `scan` stayed blind.
 _FAMILY_KEYS = (
     "gpt-",
-    "o1",
-    "o3",
-    "o4",
+    *(f"o{d}" for d in _O_SERIES_DIGITS),
     "claude-",
     "gemini-",
     "llama",

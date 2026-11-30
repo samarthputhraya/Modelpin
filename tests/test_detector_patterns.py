@@ -31,6 +31,7 @@ Two false positives removed, zero true positives lost, nothing new matched.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -118,6 +119,24 @@ def test_adding_a_future_o_series_number_is_a_one_token_edit():
     assert set(_O_SERIES_DIGITS) == {"1", "3", "4"}
     widened = re.compile(rf"\bo[{_O_SERIES_DIGITS}5](?:-[\w.\-]*)?\b")
     assert widened.findall('MODEL = "o5-mini"') == ["o5-mini"]
+
+
+def test_the_one_token_edit_reaches_scan_not_just_the_regex():
+    """MP-367. `[M] 2026-11-30` the test above checks the regex alone. Applying exactly that
+    edit to the module made the pattern match `o5-mini` while `_models_in` (what `scan` calls
+    per line) returned `[]`: a hand-written prefilter list (`_FAMILY_KEYS`) skipped the line
+    first. So apply the edit to the real module source and ask the real line function."""
+    import types
+
+    import modelpin.detector as det
+
+    src = Path(det.__file__).read_text(encoding="utf-8")
+    assert src.count('_O_SERIES_DIGITS = "134"') == 1
+    edited = types.ModuleType("detector_with_o5")
+    edited.__file__ = det.__file__
+    exec(compile(src.replace('"134"', '"1345"', 1), det.__file__, "exec"), edited.__dict__)
+    assert [m for m, _ in edited._models_in('MODEL = "o5-mini"')] == ["o5-mini"]
+    assert det._models_in('MODEL = "o5-mini"') == []  # and today, unedited, it stays out
 
 
 # --- end to end ------------------------------------------------------------------------
