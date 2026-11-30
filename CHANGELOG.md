@@ -49,6 +49,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`modelpin watch --registry` refuses a file it would misread, instead of clearing a model.**
+  A key the registry does not have was dropped, so an entry with `retire_at` (for
+  `retired_at`) loaded with no shutdown date and `watch` exited 0 where the right spelling
+  exits 1. A file of a newer `schema` loaded as if it were this version's, and `--json`
+  reported this version's schema number. And when an earlier entry's alias was a later
+  entry's id, the lookup stopped at the alias and never read the later entry's dates. Each is
+  now a registry error (exit 4) that names the key (and, when one is close, the spelling it
+  may have meant), the schema, or the name claimed twice. Also refused now: any other key an
+  entry does not have, including a comment key such as `_comment` (free text belongs in
+  `notes`), a `schema` that is not an integer (`"2"`, `2.0`) or is spelt `Schema`, and an id
+  or alias listed by two entries in either order. A lookup also prefers an exact id to an
+  alias. The shipped registry is unchanged and passes every check; a file without `schema`,
+  or with a lower number, still loads.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

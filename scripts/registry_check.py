@@ -42,8 +42,11 @@ def validate(raw: object, *, today: date | None = None) -> list[str]:
     problems: list[str] = []
     if not isinstance(raw, dict):
         return ["the registry is not a JSON object"]
-    if raw.get("schema") != REGISTRY_SCHEMA:
-        problems.append(f"`schema` must be {REGISTRY_SCHEMA}, found {raw.get('schema')!r}")
+    schema = raw.get("schema")
+    # `type(...) is int`, as the loader checks (MP-387): `2.0 == 2` and `True == 1` in Python,
+    # so `!=` alone accepted a file the loader refuses.
+    if type(schema) is not int or schema != REGISTRY_SCHEMA:
+        problems.append(f"`schema` must be {REGISTRY_SCHEMA}, found {schema!r}")
     models = raw.get("models")
     if not isinstance(models, list):
         return problems + ["`models` must be a list"]
