@@ -110,6 +110,10 @@ def load_config(path: str | Path = DEFAULT_CONFIG_FILE) -> ModelpinConfig:
         data: Any = yaml.safe_load(p.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise ConfigError(f"{p} is not valid YAML: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        # MP-353: e.g. re-saved as UTF-16 by Windows PowerShell 5.1's `>`. Was a traceback; an
+        # unreadable config is exit 4.
+        raise ConfigError(f"{p} is not UTF-8 text ({exc}). Re-save it as UTF-8.") from exc
     if data is None:
         return ModelpinConfig()
     if not isinstance(data, dict):

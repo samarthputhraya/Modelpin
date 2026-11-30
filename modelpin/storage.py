@@ -317,13 +317,28 @@ def load_baseline(model_id: str, store_dir: str | Path = STORE_DIRNAME) -> dict[
             f"No baseline for {model_id!r} at {path}. Run `modelpin baseline` first."
         )
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
         loaded = {
             sid: [Trace(**t) for t in traces] for sid, traces in raw.get("scenarios", {}).items()
         }
-    except (json.JSONDecodeError, ValidationError, AttributeError, TypeError) as exc:
+    except UnicodeDecodeError as exc:
+        # MP-353: not UTF-8 at all, e.g. re-saved as UTF-16 by PowerShell 5.1's `>`. The
+        # recording is usually intact (Modelpin writes baselines as ASCII JSON, so a
+        # re-encode loses nothing) and may be impossible to make again once the model is shut
+        # down, so the advice is to re-save it, never to delete it. `utf-8-sig` above
+        # already accepts a UTF-8 file with a byte-order mark.
         raise BaselineError(
-            f"Baseline {path} is corrupt ({exc}). Delete it and re-run `modelpin baseline`."
+            f"Baseline {path} is not UTF-8 text ({exc}). It was probably re-saved in another "
+            "encoding (Windows PowerShell 5.1's `>` writes UTF-16). Re-save it as UTF-8, in "
+            f"PowerShell: (Get-Content '{path}') | Set-Content -Encoding utf8 '{path}', and "
+            "re-run; do not delete it."
+        ) from exc
+    except (json.JSONDecodeError, ValidationError, AttributeError, TypeError) as exc:
+        # MP-353: restoring comes first. A baseline of a model that has since shut down
+        # cannot be recorded again, and the README tells users to commit baselines.
+        raise BaselineError(
+            f"Baseline {path} is corrupt ({exc}). Restore it from version control if you "
+            "committed it; otherwise delete it and re-run `modelpin baseline`."
         ) from exc
 
     # MP-384: the file's own `model_id` must be the one asked for. Two ids can map to one
@@ -380,8 +395,8 @@ def load_baseline_fingerprints(
     """
     path = baseline_path(model_id, store_dir)
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):  # ValueError: invalid JSON, or not UTF-8 at all (MP-353)
         return {}
     recorded = raw.get(FINGERPRINTS_KEY) if isinstance(raw, dict) else None
     if not isinstance(recorded, dict):

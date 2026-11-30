@@ -1378,7 +1378,7 @@ def watch(
     baselines: dict[str, str] = {}
     for p in sorted(Path(store_dir).glob("baseline-*.json")):
         try:
-            mid = json.loads(p.read_text(encoding="utf-8")).get("model_id")
+            mid = json.loads(p.read_text(encoding="utf-8-sig")).get("model_id")
         except (OSError, ValueError, AttributeError):
             notes.append(f"could not read {p}; skipped")
             continue

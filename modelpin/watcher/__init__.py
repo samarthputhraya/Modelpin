@@ -46,9 +46,15 @@ def load_registry(path: Optional[Path] = None) -> list[Model]:
     if path is None:
         return [Model(**m) for m in SEED_MODELS]
     try:
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        raw = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except OSError as exc:
         raise RegistryError(f"could not read the registry at {path} (--registry): {exc}") from exc
+    except UnicodeDecodeError as exc:
+        # MP-353: a file that is not UTF-8 at all (PowerShell 5.1's `>` writes UTF-16) is a
+        # usage error with a message, never a traceback.
+        raise RegistryError(
+            f"the registry at {path} is not UTF-8 text ({exc}). Re-save it as UTF-8."
+        ) from exc
     except json.JSONDecodeError as exc:
         raise RegistryError(f"the registry at {path} is not valid JSON: {exc}") from exc
     if not isinstance(raw, dict) or not isinstance(raw.get("models"), list):
