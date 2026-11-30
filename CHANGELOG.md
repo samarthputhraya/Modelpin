@@ -30,10 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`modelpin watch` shell-quotes the model id and the provider in its suggested command**
   when they have characters a shell would read. Real names print unchanged.
 - **`modelpin check` names baselined scenarios that are missing from the run.** A scenario
-  that is in the baseline but not in this run's scenarios, because it was deleted, renamed or
-  moved, was never checked, and nothing said so. The console and the PR comment now name those
-  scenarios, and the PR comment withholds "looks safe to adopt" for them. The exit code is
-  unchanged.
+  that is in the baseline but not in this run's scenarios, because its file was deleted or
+  moved out of the scenarios directory or its id changed, was never checked, and nothing said
+  so. The console names those scenarios. On a run where nothing changed, the PR comment also
+  names them and withholds "looks safe to adopt"; on a run with a regression, a minor change
+  or an unmeasured scenario it does not name them yet. The exit code is unchanged.
 - **`runs` has a ceiling of 100**, in `modelpin.yaml` and on `--runs`. Every run is a paid
   call on your key; a larger value is refused at once, before anything is planned.
 - **More key shapes are redacted.** Together `tgp_v1_`, Hugging Face `hf_`, xAI `xai-`, Stripe
@@ -77,6 +78,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the id exactly as recorded or another `--store-dir`. This also refuses a baseline file you
   renamed or copied to another id's name: set its `"model_id"` to that id. A file with no
   `"model_id"` is read as before. File names are unchanged.
+- **`migration-report.md` names baselined scenarios missing from the run.** When a scenario
+  recorded in the baseline was not in the run (its file was deleted or moved out of the
+  scenarios directory, or its id changed), the migration report never mentioned it, and on an
+  otherwise clean run that a judge checked it said switching "looks safe". It now lists them
+  under what the check did not cover, and unless another scenario regressed it says the new
+  model is not cleared yet. The pull-request comment still names them only on a run where
+  nothing changed, under a header that can read "no behavioral change"; that is not fixed
+  here.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

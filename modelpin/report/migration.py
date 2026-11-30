@@ -22,6 +22,7 @@ from modelpin.report import (
     ChannelCensus,
     _bucket,
     _census_note,
+    _dropped_clearance,
     _judge_clearance,
     _md_code,
     _md_inline,
@@ -236,14 +237,22 @@ def render_migration_report(
     skipped: Sequence[str] = (),
     examples: Optional[Mapping[str, tuple[Example, Example]]] = None,
     judge_gaps: Optional[Mapping[str, tuple[int, int]]] = None,
+    dropped: Sequence[str] = (),
 ) -> str:
-    """The migration report as Markdown (pure: the same inputs give the same document)."""
+    """The migration report as Markdown (pure: the same inputs give the same document).
+
+    MP-404: `dropped` are the scenarios the baseline holds that this run did not include. The
+    PR comment names them and withholds the clearance on a run where nothing changed
+    (MP-333); `[M] 2026-11-30` this report said "switching to m-new looks safe for them" over
+    the same run (a clean one, with a judge) and never named them.
+    """
     cur, new = _md_code(facts.from_model), _md_code(facts.to_model)
     not_covered: list[str] = []
     for line in (
         _underpowered_clearance(underpowered, len(results), facts.to_model, arrow="-"),
         _rejected_clearance(rejected, facts.to_model, arrow="-"),
         _skipped_clearance(skipped, facts.from_model, facts.to_model, arrow="-"),
+        _dropped_clearance(dropped, facts.from_model, facts.to_model, arrow="-"),
         _judge_clearance(judge_gaps, facts.to_model, arrow="-"),
     ):
         if line:
@@ -268,7 +277,10 @@ def render_migration_report(
         or (facts.judge_model is None)
     )
     bottom, paragraph = _verdict_paragraph(
-        results, facts, weak_coverage=weak, not_compared=len(rejected) + len(skipped)
+        results,
+        facts,
+        weak_coverage=weak,
+        not_compared=len(rejected) + len(skipped) + len(dropped),
     )
 
     lines = [
