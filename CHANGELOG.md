@@ -247,6 +247,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   blocked `modelpin.exe`, skipped that step, so its calls to a provider could fail with a
   certificate error where the `modelpin` command worked. `MODELPIN_NO_TRUSTSTORE=1` turns
   the step off for both.
+- **Above 16 runs in total, the refusal, text-check, judge, argument and one-sided tool-call
+  checks use the exact test instead of a sampled estimate.** Each compares how often
+  something happened on each side, and above 16 pooled runs its p-value came from a fixed
+  sample of up to 5,000 relabellings, whose error could decide the verdict either way. With the
+  same number of runs on each side, from 9 to 15, over every possible count, the sampled p-value
+  was at or below 0.05 on 1 input where the exact one is not (refusals rising from 2 to 7 of
+  14: exact 0.0516, sampled 0.0456) and above it on 6 where the exact one is not (exact 0.048
+  to 0.050). Of those 6, 4 clear the refusal check's minimum rise, and none clear the judge's
+  or the tool-call check's. The exact value is now computed at any run count. Nothing changes
+  at 16 runs in total or fewer, which includes the default of 5 a side: every committed
+  comparison gives the same result.
 - **When a comparison pools more than 16 runs, its verdict no longer depends on the order
   the runs were recorded in.** That happens above 8 runs a side, or when a deep baseline is
   checked at fewer runs (a 20-run baseline at `--runs 5`). There the statistical test checks a

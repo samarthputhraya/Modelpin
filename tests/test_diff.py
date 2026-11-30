@@ -239,10 +239,13 @@ def test_permutation_distribution_shift_vs_noise():
 
 
 def test_large_n_sampling_pvalue_is_positive_and_significant():
-    # 20 total runs -> sampling fallback. A clean 0->100% spike must be flagged,
-    # with a SMALL BUT STRICTLY POSITIVE p (a valid permutation p is never 0.0).
-    p = permutation_pvalue_mean([0] * 10, [1] * 10)
-    assert 0.0 < p < 0.05
+    # 20 total runs. A clean spike must be flagged with a SMALL BUT STRICTLY POSITIVE p (a valid
+    # permutation p is never 0.0). 0/1 means are exact at any size since MP-378, so the
+    # sampled path, which this guards, is reached through the inputs that still take it: the
+    # distribution statistic and a mean over values other than 0 and 1.
+    assert 0.0 < permutation_pvalue_mean([0] * 10, [1] * 10) < 0.05
+    assert 0.0 < permutation_pvalue_distribution([("a",)] * 10, [("b",)] * 10) < 0.05
+    assert 0.0 < permutation_pvalue_mean([0.0] * 10, [0.5] * 10) < 0.05
 
 
 def test_large_n_sampling_does_not_false_positive_on_equivalent():
