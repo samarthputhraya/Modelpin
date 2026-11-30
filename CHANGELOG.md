@@ -204,6 +204,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scenario in every later run. It now counts the same files `baseline` and `check` load, says
   how many existing scenarios it found, and no longer tells you to copy a starter file it did
   not write.
+- **`modelpin watch` says when the successor it suggests is itself retiring.** For
+  `gemini-3.5-flash` it suggested `modelpin check --from gemini-3.5-flash --to gemini-3.6-flash`
+  and said nothing about the successor's own date, although Google's Vertex AI lifecycle table
+  retires `gemini-3.6-flash` on 28 January 2027 (the Gemini API's deprecations page announces no
+  shutdown date for it; the registry carries the earlier date). Under the command it now prints
+  the successor's date, the page that date was read from with the successor's own notes, and
+  the model its vendor names after it. Run on 29 November 2026 it printed "note: the named
+  successor gemini-3.6-flash itself retires 2027-01-28 (60 days); its vendor names
+  gemini-4-hydrogen after it." It says the same for a successor that is already shut down, or
+  deprecated with no date. The suggested command, and `watch --json`, are unchanged.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
