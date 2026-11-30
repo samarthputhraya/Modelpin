@@ -17,7 +17,8 @@ STORE_DIRNAME = ".modelpin"
 
 
 class BaselineError(Exception):
-    """A baseline file exists but is corrupt or cannot be parsed."""
+    """A baseline file exists but cannot be used: it is corrupt or cannot be parsed, or it
+    holds another model's runs (MP-384)."""
 
 
 def _safe(model_id: str) -> str:
@@ -26,6 +27,83 @@ def _safe(model_id: str) -> str:
 
 def baseline_path(model_id: str, store_dir: str | Path = STORE_DIRNAME) -> Path:
     return Path(store_dir) / f"baseline-{_safe(model_id)}.json"
+
+
+def _stored_model_id(path: Path) -> str | None:
+    """The `model_id` a baseline file says it holds, or None if it cannot say."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return None
+    mid = raw.get("model_id") if isinstance(raw, dict) else None
+    return mid if isinstance(mid, str) else None
+
+
+def _shares_the_file(path: Path, other_id: str) -> bool:
+    """True when `other_id` saves to `path` too, False when the file only got there by hand.
+
+    `_safe` maps two ids to one name when they differ only in characters a file name here
+    cannot hold. Two names that differ only in case are one file only where the file system
+    ignores case (Windows and macOS by default), which is asked of the disk, not assumed."""
+    other = path.with_name(f"baseline-{_safe(other_id)}.json")
+    if other.name == path.name:
+        return True
+    if other.name.casefold() != path.name.casefold():
+        return False
+    try:
+        return other.exists() and os.path.samefile(other, path)
+    except OSError:
+        return False
+
+
+def _as_on_disk(path: Path) -> Path:
+    """`path` with its file name as the disk spells it, so a message names the file the user
+    will find (`[M] 2026-11-30` Windows: asked for `baseline-Demo-Model-V1.json`, the file is
+    `baseline-demo-model-v1.json`). The directory is left as the user gave it."""
+    try:
+        return path.with_name(path.resolve().name)
+    except OSError:
+        return path
+
+
+def _refuse_another_models_file(path: Path, model_id: str) -> None:
+    """MP-384: never replace a recording of a DIFFERENT model that maps to the same file.
+
+    `_safe` (frozen: the file names are part of the output contract) maps `/` and other
+    characters to `_`, and Windows and macOS file names ignore case, so two ids can share
+    `baseline-<id>.json`. `[M] 2026-11-30` `baseline --model Demo-Model-V1` replaced
+    `baseline-demo-model-v1.json`, and the next `check` compared against the wrong model and
+    printed "unchanged", exit 0. The recording it would have destroyed may be impossible to
+    make again once that model is shut down.
+    """
+    stored = _stored_model_id(path) if path.exists() else None
+    if stored is None or stored == model_id:
+        return
+    shown = _as_on_disk(path)
+    if _shares_the_file(path, stored):
+        raise BaselineError(
+            f"{shown} already holds the baseline of {stored!r}, and {model_id!r} maps to the "
+            f"same file name. Nothing was replaced. Use the id exactly as it was recorded "
+            f"({stored!r}), or record {model_id!r} into another store with --store-dir and "
+            "pass the same --store-dir to `modelpin check`. To replace it on purpose, move "
+            "that file out of the store first."
+        )
+    raise BaselineError(
+        f"{shown} holds the baseline of {stored!r} (the file was renamed or copied from the "
+        f"baseline of {stored!r}), so recording {model_id!r} would replace it. Nothing was "
+        f'replaced. Move that file out of the store first, set "model_id" in it to '
+        f"{model_id!r} if it really holds {model_id!r}'s runs, or record into another store "
+        "with --store-dir."
+    )
+
+
+def check_baseline_owner(model_id: str, store_dir: str | Path = STORE_DIRNAME) -> None:
+    """Raise BaselineError if the file `model_id` saves to holds another model's runs.
+
+    `modelpin baseline` calls this before it replays anything, so a refusal costs no API call
+    (`[M] 2026-11-30` claims review: refused only at save time, after every replay).
+    `save_baseline` checks again, for any caller that does not."""
+    _refuse_another_models_file(baseline_path(model_id, store_dir), model_id)
 
 
 #: Payload key holding, per scenario id, the content fingerprint of the scenario DEFINITION
@@ -90,6 +168,7 @@ def save_baseline(
     a half-written baseline that would later fail to parse.
     """
     path = baseline_path(model_id, store_dir)
+    _refuse_another_models_file(path, model_id)
     try:
         ensure_store(path.parent)
     except OSError:
@@ -230,7 +309,7 @@ def load_baseline(model_id: str, store_dir: str | Path = STORE_DIRNAME) -> dict[
     """Load recorded traces per scenario for a model.
 
     Raises ``FileNotFoundError`` (with guidance) if no baseline has been recorded yet,
-    or ``BaselineError`` if the file exists but is corrupt.
+    or ``BaselineError`` if the file exists but is corrupt or holds another model's runs.
     """
     path = baseline_path(model_id, store_dir)
     if not path.exists():
@@ -246,6 +325,29 @@ def load_baseline(model_id: str, store_dir: str | Path = STORE_DIRNAME) -> dict[
         raise BaselineError(
             f"Baseline {path} is corrupt ({exc}). Delete it and re-run `modelpin baseline`."
         ) from exc
+
+    # MP-384: the file's own `model_id` must be the one asked for. Two ids can map to one
+    # file name (see `_refuse_another_models_file`), and a baseline of the wrong model would
+    # be compared as if it were this one's: `[M] 2026-11-30` `check --from
+    # openai_demo-model-v1`, never recorded, loaded `openai/demo-model-v1`'s file.
+    stored = raw.get("model_id") if isinstance(raw, dict) else None
+    if isinstance(stored, str) and stored != model_id:
+        shown = _as_on_disk(path)
+        if _shares_the_file(path, stored):
+            raise BaselineError(
+                f"Baseline {shown} holds the runs of {stored!r}, not {model_id!r}: the two ids "
+                f"map to the same file name. To compare against these runs, use the id exactly "
+                f"as it was recorded ({stored!r}). To compare against {model_id!r}, record it "
+                "into another store with `modelpin baseline --store-dir` and pass the same "
+                "--store-dir to `modelpin check`, or move this file out of the store and record "
+                "it again."
+            )
+        raise BaselineError(
+            f"Baseline {shown} holds the runs of {stored!r}, not {model_id!r}: the file was "
+            f"renamed or copied from the baseline of {stored!r}. If these are the runs to "
+            f'compare against, set "model_id" in the file to {model_id!r}. Otherwise move this '
+            f"file out of the store, then record {model_id!r} with `modelpin baseline`."
+        )
 
     fabricated = fabricated_scenarios(loaded)
     if fabricated:
