@@ -312,14 +312,16 @@ def summarise(paths: list[str]) -> dict:
             base = [Trace(**t) for t in rec["base_traces"]]
             cand = [Trace(**t) for t in rec["cand_traces"]]
             trials += 1
-            bucket = mode_bucket(mode_count(base, cand, mode))
+            # MP-380: the harness diffed this scenario under its declared mode, if any.
+            row_mode = (header.get("match_overrides") or {}).get(rec["scenario_id"]) or mode
+            bucket = mode_bucket(mode_count(base, cand, row_mode))
             for rule in RULES:
-                v, survived, masked = verdict_under(result, base, cand, mode, rule)
+                v, survived, masked = verdict_under(result, base, cand, row_mode, rule)
                 cell = per_rule[rule]
                 strat = cell["by_mode"][bucket]
                 if arm_label == "equivalent":
                     # Exposure: the tool channel COULD have raised a hard alarm under this rule.
-                    if RULES[rule](base, cand, mode):
+                    if RULES[rule](base, cand, row_mode):
                         cell["fp_exposed"] += 1
                         strat["fp_exposed"] += 1
                         cell["fp_exposed_scenarios"].add(rec["scenario_id"])

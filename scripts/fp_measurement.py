@@ -972,6 +972,45 @@ _RESUME_MUST_MATCH = (
 #: `_RESUME_MUST_MATCH` deliberately does not make, because for those fields absent IS a mismatch.
 _RESUME_MATCH_IF_RECORDED = ("judge_provider",)
 
+#: Fields whose ABSENCE has a known value. Before MP-380 every scenario was diffed under
+#: `strict`, so an artifact without `match_overrides` recorded `{}`, not "unknown": resuming it
+#: under a suite that now declares a mode must be refused like any other mismatch.
+_RESUME_ABSENT_MEANS: dict[str, object] = {"match_overrides": {}}
+
+
+def scenario_mode(scenario) -> str:
+    """The match mode a scenario is diffed under here: its own `match`, else `strict` (MP-380).
+
+    `check` diffs under `scenario.match or --match` (`cli.py::_effective_match`) and
+    `scripts/fp_aggregate.py` re-derives every channel the same way, but this harness called
+    `diff_scenario` with no mode, so a scenario declaring `subset` was MEASURED under `strict`:
+    `[M] 2026-11-30` claims review on MP-272. A user measuring their own suite got a number
+    for a comparison `check` never makes. Neutral on every committed corpus: none declares
+    `match` (`fp_aggregate.py` says the same of `examples/`)."""
+    return getattr(scenario, "match", None) or "strict"
+
+
+def match_overrides(scenarios) -> dict[str, str]:
+    """`{scenario id: mode}` for every scenario compared under a mode other than `strict`."""
+    return {s.id: scenario_mode(s) for s in scenarios if scenario_mode(s) != "strict"}
+
+
+def check_rejudge_modes(source_header: dict, scenarios) -> None:
+    """MP-380: refuse a re-judge whose source was diffed under other match modes.
+
+    A re-judge holds the traces fixed and swaps the judge, so any verdict that moves is the
+    judge's. That stops being true if the suite's modes changed since the source was recorded.
+    An artifact written before MP-380 has no `match_overrides`: every scenario was `strict`."""
+    now = match_overrides(scenarios)
+    ids = {s.id for s in scenarios}
+    then = {k: v for k, v in (source_header.get("match_overrides") or {}).items() if k in ids}
+    if then != now:
+        raise SystemExit(
+            f"error: --rejudge: the source was diffed under match overrides {then!r} and the "
+            f"suite now declares {now!r}; a verdict that moved would be the mode's, not the "
+            "judge's."
+        )
+
 
 def _git_sha() -> str:
     """The tree this run was produced from, or `"unknown"` off a checkout."""
@@ -1236,6 +1275,7 @@ def check_resume_header(header: dict | None, expected: dict) -> None:
     bad += [
         k for k in _RESUME_MATCH_IF_RECORDED if k in header and header.get(k) != expected.get(k)
     ]
+    bad += [k for k, v in _RESUME_ABSENT_MEANS.items() if header.get(k, v) != expected.get(k, v)]
     if bad:
         detail = ", ".join(f"{k}: artifact={header.get(k)!r} now={expected.get(k)!r}" for k in bad)
         raise SystemExit(
@@ -1305,7 +1345,13 @@ class ArtifactWriter:
                 fh.flush()
 
 
-def artifact_header(args, scenario_ids, git_sha: str, source: dict | None = None) -> dict:
+def artifact_header(
+    args,
+    scenario_ids,
+    git_sha: str,
+    source: dict | None = None,
+    match_overrides: dict[str, str] | None = None,
+) -> dict:
     """The configuration a rate is a rate OF. Everything a reader needs to re-run it.
 
     `source` is the header of the artifact a `--rejudge` run re-scored. It is recorded so a
@@ -1349,6 +1395,9 @@ def artifact_header(args, scenario_ids, git_sha: str, source: dict | None = None
         "only": sorted(args.only) if args.only else None,
         "scenarios": list(scenario_ids),
         "match": "strict",
+        # MP-380: `match` above is the default; these scenarios declared their own and were
+        # diffed under it. Empty on every artifact whose suite declares nothing.
+        "match_overrides": dict(sorted((match_overrides or {}).items())),
         "constants": {
             "ALPHA": _diff.ALPHA,
             "MIN_TOOL_TVD": _diff.MIN_TOOL_TVD,
@@ -1628,6 +1677,9 @@ def main() -> None:
         scenarios, roles_for_dir(load_role_sets(), args.scenarios_dir), args.role
     )
     scenarios = select_only(scenarios, args.only)
+    overrides = match_overrides(scenarios)
+    if args.rejudge:
+        check_rejudge_modes(source_header or {}, scenarios)
 
     adapter = None
     judge = None
@@ -1644,7 +1696,13 @@ def main() -> None:
     git_sha = _git_sha()
     writer: ArtifactWriter | None = None
     if args.out:
-        expected = artifact_header(args, [s.id for s in scenarios], git_sha, source_header)
+        expected = artifact_header(
+            args,
+            [s.id for s in scenarios],
+            git_sha,
+            source_header,
+            overrides,
+        )
         if os.path.exists(args.out):
             if not args.resume:
                 raise SystemExit(
@@ -1709,7 +1767,16 @@ def main() -> None:
         try:
             base = _replay_resilient(base_scn, args.model, adapter, args.runs)
             cand = _replay_resilient(cand_scn, args.model, adapter, args.runs)
-            r = diff_scenario(sid, args.model, args.model, base, cand, base_scn, judge=judge)
+            r = diff_scenario(
+                sid,
+                args.model,
+                args.model,
+                base,
+                cand,
+                base_scn,
+                scenario_mode(base_scn),
+                judge=judge,
+            )
             return r, base, cand
         except ProviderError as exc:
             print(f"  {sid:<22} ERROR  ({str(exc)[:70]})")
@@ -1729,7 +1796,16 @@ def main() -> None:
             return None
         base, cand = stored
         try:
-            r = diff_scenario(sid, args.model, args.model, base, cand, base_scn, judge=judge)
+            r = diff_scenario(
+                sid,
+                args.model,
+                args.model,
+                base,
+                cand,
+                base_scn,
+                scenario_mode(base_scn),
+                judge=judge,
+            )
         except ProviderError as exc:  # the JUDGE's host, not the replay's
             print(f"  {sid:<22} JUDGE ERROR  ({str(exc)[:70]})")
             return None

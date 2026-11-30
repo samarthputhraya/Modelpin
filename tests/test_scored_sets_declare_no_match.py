@@ -5,8 +5,8 @@
 what `scripts/fp_measurement.py` classifies as *could not have fired*, and ADR-0022 drops it
 from the denominator. The published false-positive rate would improve with no engine change --
 the `0/0` shape ADR-0041 D2 exists to prevent, reached from the corpus side. (`[M] 2026-11-27`
-the measurement script itself scores in `strict` mode today and does not read `match`; this
-guard keeps the scored corpus safe for every path that does.)
+the measurement script read no `match` then; since MP-380 it reads `match` too, so this guard
+keeps the scored corpus safe on every path.)
 
 `tests/test_mp227_per_scenario_match.py` guarded `fp-suite-v2` and `report-suite` by name; the
 other scored sets were open. This derives the list from `examples/roles.json`, which every new
