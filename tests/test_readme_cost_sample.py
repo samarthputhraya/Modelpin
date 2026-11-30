@@ -22,6 +22,7 @@ from typer.testing import CliRunner
 
 from modelpin.cli import app
 from modelpin.models import Trace
+from modelpin.report.suite import scenario_fingerprint
 from modelpin.scenarios import load_scenarios
 from modelpin.storage import save_baseline
 
@@ -69,6 +70,10 @@ def test_readme_quotes_the_pre_spend_lines_check_prints(tmp_path: Path, monkeypa
         },
         "gpt-4o-mini",
         tmp_path / ".modelpin",
+        # As `modelpin baseline` records them. Without fingerprints every scenario is
+        # unverifiable, `check` replays none of them, and since MP-364 its pre-spend line
+        # says so (0 scenarios) instead of pricing the run it will not make.
+        fingerprints={s.id: scenario_fingerprint(s) for s in scenarios},
     )
 
     result = runner.invoke(

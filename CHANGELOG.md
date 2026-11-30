@@ -126,6 +126,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `gpt-6-sol`, `gpt-6-luna` or `gpt-6.1-terra` is now skipped in a Report, as it is in
   `check`, because OpenAI's Chat Completions API takes tools from them only with reasoning
   off; `report` used to run it at `none`. The Report lists it under its skipped scenarios.
+- **The run size `modelpin check` prints before it spends counts only the scenarios it will
+  replay.** A scenario whose content changed since its baseline was recorded, or whose
+  baseline has no record of which scenario it was made from, is skipped without a call, but
+  that line still counted it. With a paid provider and a judge set, and a baseline recorded
+  before that record existed, `check` on four scenarios at 5 runs announced "4 scenario(s)
+  ... -> 20 replays, >=20 paid calls + up to 180 judge calls" and then made no call at all.
+  The line now leaves those scenarios out and says how many it skipped, and they are named
+  after the run as before. They are also left out of what `check` says it compared: the
+  warning about uneven run counts, the list of scenarios compared under their own `match`
+  mode, the coverage and run-count notes in the report, and the migration report's counts,
+  which said every recorded run was compared.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the

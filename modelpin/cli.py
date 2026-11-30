@@ -2295,7 +2295,35 @@ def check(
     # Printed BEFORE the pre-spend disclosure below, which is a claim about the whole run and
     # so is priced on the deepest replayed baseline (MP-124): this warning covers the rest.
     _recorded_fp = load_baseline_fingerprints(from_model, store_dir)
-    uneven = nonuniform_run_counts(base, [s.id for s in scenarios])
+    # MP-05 / ADR-0039. Which scenario DEFINITION each baseline entry was recorded against.
+    # A scenario absent from this map has no recorded provenance (a baseline written before
+    # the fingerprint shipped); that is unverifiable, not stale, and is left alone.
+    _stale = stale_scenarios(((s.id, scenario_fingerprint(s)) for s in scenarios), _recorded_fp)
+    _stale_ids = {sid for sid, _, _ in _stale}
+    #: Baselined scenarios whose store records no fingerprint at all — written before MP-05,
+    #: or shipped inside a clone. These are not KNOWN to be wrong; they are unverifiable, and
+    #: they are refused for the same reason a mismatch is. `[M]` This is the exact path MP-69
+    #: measured: a fresh clone's tracked baseline plus a user's own `scenarios/refund_request
+    #: .json` — two scenarios sharing nothing but a filename — produced `REGRESSION ...
+    #: confidence 0.99`, exit 1, the code the GitHub Action fails a PR on. "If Modelpin says
+    #: it broke, it broke" cannot survive a pairing nothing can vouch for, so an unprovable
+    #: comparison abstains (ADR-0018) instead of being asserted at confidence 0.99.
+    _unverified = sorted(s.id for s in scenarios if s.id in base and s.id not in _recorded_fp)
+    _unverified_ids = set(_unverified)
+    # MP-124 / MP-364: price only the scenarios this run will REPLAY. [M] Priced on every
+    # stored entry, a 1-run entry for a scenario whose file was deleted said "This run cannot
+    # report a regression" over a run that then reported two. [M] 2026-11-30 and priced on
+    # every baselined scenario, a store with no fingerprints announced "20 replays, >=20 paid
+    # calls + up to 180 judge calls" before a run that skipped all four and made zero calls:
+    # the stale and unverifiable ones are skipped below, so they are computed above, first.
+    _will_replay = [
+        s
+        for s in scenarios
+        if base.get(s.id) and s.id not in _stale_ids and s.id not in _unverified_ids
+    ]
+    # MP-364 follow-up: only the scenarios this run replays (fourth defect hunt: a stale one
+    # was named here, and it is never replayed).
+    uneven = nonuniform_run_counts(base, [s.id for s in _will_replay])
     if uneven:
         # `escape`, not raw: `[M]` a first-run review crashed `mp check` with an unhandled
         # rich MarkupError and a full traceback (exit 1, no warning printed) on a scenario
@@ -2308,18 +2336,15 @@ def check(
             f"them and some may be unable to report a regression at all. Re-record with "
             f"`modelpin baseline --runs {RECOMMENDED_RUNS}` for uniform coverage."
         )
-    # MP-124: only the scenarios this run replays. [M] Priced on every stored entry, a 1-run
-    # entry for a scenario whose file was deleted said "This run cannot report a regression"
-    # over a run that then reported two -- the scoping `nonuniform_run_counts` already has.
-    replayed = [len(base[s.id]) for s in scenarios if base.get(s.id)]
+    replayed = [len(base[s.id]) for s in _will_replay]
     n = _resolve_runs(runs, cfg, mode=mode, baseline_sizes=replayed)
     if unknown:  # already printed above; `_adapter` below used to fail with the same exit
         raise typer.Exit(code=EXIT_SETUP_FAILED)
     effort = _resolve_reasoning_effort(reasoning_effort, cfg, prov)
     adapter = _with_reasoning_effort(_adapter(prov, fixtures), effort)
-    # Only scenarios that HAVE a baseline are replayed (the rest are skipped below), so
+    # Only scenarios with a usable baseline are replayed (the rest are skipped below), so
     # count those - an inflated pre-spend number is its own kind of false claim. MP-32.
-    billable = sum(1 for s in scenarios if base.get(s.id))
+    billable = len(_will_replay)
     # The judge scores the STORED baseline runs, however many were recorded -- `--runs`
     # bounds this run's replays, not a past run's recording. Counting the traces on disk
     # rather than assuming `n` of them is what keeps `up to N judge calls` a bound when a
@@ -2328,17 +2353,22 @@ def check(
     # convex in a scenario's recorded depth, so collapsing the depths to a total and spreading
     # them evenly UNDER-states an uneven baseline by up to 59%. The list is available here; the
     # sum was throwing away exactly the information the bound needs.
-    ref_runs = [len(base.get(s.id) or []) for s in scenarios if base.get(s.id)]
+    ref_runs = list(replayed)
     plan = _replay_plan(billable, src_dir, n, prov, cfg.judge_model, ref_runs=ref_runs)
+    # MP-364: say what was left out of that count, in the after-run note's own words, so "0
+    # scenario(s)" never reads as an empty folder. Nothing is added when nothing is held back.
+    if _held := len(scenarios) - billable:
+        plan += f"; {_held} skipped (no usable baseline), named after the run"
     console.print(
         f"[dim]provider={prov} from={_rich_escape(from_model)} to={_rich_escape(to)} runs={n} match={mode} | {plan}[/]"
     )
     # MP-227. The line above says `match=<mode>`; with per-scenario overrides live that
     # is only true of the scenarios that declare nothing, so name the rest before the
-    # run rather than leaving the header quietly wrong about part of it.
-    if _note := _match_override_note(scenarios, mode):
+    # run rather than leaving the header quietly wrong about part of it. Only the scenarios
+    # this run replays (MP-364 follow-up): a stale one was named here and never compared.
+    if _note := _match_override_note(_will_replay, mode):
         console.print(f"[dim]{_rich_escape(_note)}[/]")
-    if confirm and prov != "fake":
+    if confirm and prov != "fake" and billable:  # nothing replays, nothing to confirm
         # ADR-0019: the confirmation is a paid axis, so its size is disclosed before spending.
         # Per flagged scenario the fresh sample is `n` replays, and re-diffing it can ask the
         # judge up to `b(b-1)` baseline leave-one-out questions plus `n*b` candidate ones.
@@ -2374,22 +2404,6 @@ def check(
     #: different condition from `skipped` (no baseline recorded) and from an
     #: `insufficient_evidence` verdict (replayed, but nothing usable came back).
     rejected: list[tuple[str, str]] = []
-
-    # MP-05 / ADR-0039. Which scenario DEFINITION each baseline entry was recorded against.
-    # A scenario absent from this map has no recorded provenance (a baseline written before
-    # the fingerprint shipped); that is unverifiable, not stale, and is left alone.
-    _stale = stale_scenarios(((s.id, scenario_fingerprint(s)) for s in scenarios), _recorded_fp)
-    _stale_ids = {sid for sid, _, _ in _stale}
-    #: Baselined scenarios whose store records no fingerprint at all — written before MP-05,
-    #: or shipped inside a clone. These are not KNOWN to be wrong; they are unverifiable, and
-    #: they are refused for the same reason a mismatch is. `[M]` This is the exact path MP-69
-    #: measured: a fresh clone's tracked baseline plus a user's own `scenarios/refund_request
-    #: .json` — two scenarios sharing nothing but a filename — produced `REGRESSION ...
-    #: confidence 0.99`, exit 1, the code the GitHub Action fails a PR on. "If Modelpin says
-    #: it broke, it broke" cannot survive a pairing nothing can vouch for, so an unprovable
-    #: comparison abstains (ADR-0018) instead of being asserted at confidence 0.99.
-    _unverified = sorted(s.id for s in scenarios if s.id in base and s.id not in _recorded_fp)
-    _unverified_ids = set(_unverified)
 
     def _run_check() -> None:
         for _i, s in enumerate(scenarios, start=1):
@@ -2594,7 +2608,12 @@ def check(
     # MP-138 shipped exactly that mistake once and review caught it; MP-148 is the same
     # trap with a new cause.
     _rejected_ids = {sid for sid, _ in rejected}
-    compared = [s for s in scenarios if base.get(s.id) and s.id not in _rejected_ids]
+    # ...and NOT the stale or unverified ones either (MP-364 follow-up): they are skipped
+    # before any replay, like a scenario with no baseline. `[M] 2026-11-30` fourth defect hunt:
+    # a stale `strict` scenario left in here made a 3-run `subset` check publish "could not
+    # measure ... could not have reported a regression at all", and the census priced a
+    # scenario that was never replayed.
+    compared = [s for s in _will_replay if s.id not in _rejected_ids]
     underpowered = [s.id for s in compared if _blind(s)]
 
     # MP-138. `underpowered` above prices RUN COUNT. This prices CHANNEL AVAILABILITY --
