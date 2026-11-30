@@ -88,7 +88,9 @@ A difference only counts as a **regression** when all of these hold:
 
 The semantic judge is a separate model that reads a baseline answer and a candidate answer and
 says whether they are equivalent. It runs at temperature 0 where the judge model allows it
-(reasoning models and the newest Claude models accept only their default sampling), it is optional, and it should be a
+(OpenAI's reasoning models, `o1`, `o3`, `o4`, `gpt-5*` and `gpt-6*`, and Claude models newer
+than Opus 4.6 accept only their default sampling, and so does every Claude model on API
+version 2026-10-21, which current Anthropic SDKs send), it is optional, and it should be a
 model that is *not* one of the two you are comparing.
 
 ## Verdicts
@@ -107,8 +109,8 @@ model that is *not* one of the two you are comparing.
 | `0` | no regression | nothing — but read any `changed_minor` lines |
 | `1` | at least one reproduced regression | read the report; pin your current model until you have looked |
 | `3` | the run could not fully answer: a scenario could not be measured, the provider rejected one, or nothing could be compared | read the notes in the output; it is **not** a clearance |
-| `4` | Modelpin never ran: missing key, invalid flag value, unreadable config, no scenarios | fix the setup error printed above |
-| `2` | usage error: an unknown option or a missing `--to` | check the command |
+| `4` | Modelpin never ran: a missing key, a flag value it refuses (`--match nonsense`), an unreadable config, no scenarios | fix the setup error printed above |
+| `2` | usage error: an unknown option, a missing `--to`, or a value of the wrong type (`--runs abc`) | check the command |
 
 ## Why N runs, and why 5
 
@@ -124,7 +126,7 @@ count is too low to detect anything.
 Before it spends anything, `check` prints the size of the run, for example:
 
 ```
-provider=openai from=gpt-4o-mini to=gpt-4.1 runs=5 match=strict | 8 scenario(s) from scenarios -> 40 replays, >=40 paid calls + up to 360 judge calls
+provider=openai from=gpt-4o-mini to=gpt-6-luna runs=5 match=strict | 8 scenario(s) from scenarios -> 40 replays, >=40 paid calls + up to 360 judge calls
 ```
 
 - **Replays:** scenarios × runs. A scenario without tools is one model call per replay; a scenario

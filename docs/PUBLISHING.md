@@ -32,9 +32,9 @@ pip install "modelpin[providers]"
 mp --help
 ```
 
-Bump `version` in `pyproject.toml` **and** `__version__` in `modelpin/__init__.py` for each
-release (keep them in sync), tag it (`git tag v0.1.0 && git push --tags`), then re-`build` +
-`twine upload`.
+Bump `version` in `pyproject.toml` for each release. It is the only copy:
+`modelpin.__version__` is read from the installed package's metadata. Tag it
+(`git tag v0.1.0 && git push --tags`), then re-`build` + `twine upload`.
 
 ## 2. GitHub Action
 
@@ -57,5 +57,5 @@ Maintain a moving `v1` tag (re-point it on each release) for consumers who pin t
       it had been unticked since 2026-06-25 while `Homepage = https://modelpin.dev` — a domain
       with no A record — shipped on the live 0.2.0 PyPI page (MP-126).
 - [ ] `LICENSE` present (Apache-2.0 ✓).
-- [ ] `version` synced in `pyproject.toml` + `modelpin/__init__.py`.
+- [ ] `version` bumped in `pyproject.toml`.
 - [ ] A green CI run of the Action against a real model (dogfood on this repo's examples).

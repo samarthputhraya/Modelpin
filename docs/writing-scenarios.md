@@ -34,7 +34,7 @@ useful.
 | `input.messages` | yes | Chat messages in OpenAI style: `system`, `user`, `assistant` roles. Modelpin converts them for Anthropic and Gemini. |
 | `input.tools` | no | Tools the model may call: either bare names (`["lookup_order"]`) or full function specs (`{"type": "function", "function": {"name", "description", "parameters"}}`). Full specs let the model send arguments, which Modelpin also compares. |
 | `input.tool_results` | no | Canned result per tool name, returned every time the model calls that tool. Tools without one get `{"status": "ok"}`. No real tool ever runs. |
-| `input.temperature`, `top_p`, `max_tokens`, `seed` | no | Passed to the provider when set and supported. Exceptions: OpenAI reasoning models (`o1`, `o3`, `o4`, `gpt-5*`) get no `temperature`/`top_p`; Claude gets only one of `temperature`/`top_p`, none on models newer than Opus 4.6, and never `seed`; Claude's `max_tokens` defaults to 4096. Use what your app uses. |
+| `input.temperature`, `top_p`, `max_tokens`, `seed` | no | Passed to the provider when set and supported. Exceptions: OpenAI reasoning models (`o1`, `o3`, `o4`, `gpt-5*`, `gpt-6*`) get no `temperature`/`top_p`. Claude gets neither on the API version current Anthropic SDKs send (2026-10-21); on an older API version (`anthropic` 1.0.0 sends 2023-06-01) it gets only one of them, and none on models newer than Opus 4.6. Claude never gets `seed`, and its `max_tokens` defaults to 4096. Use what your app uses. |
 | `assertions.must_contain` | no | Strings every good answer contains. **Case-sensitive.** |
 | `assertions.must_not_contain` | no | Strings no good answer contains. **Case-sensitive.** |
 | `match` | no | How strictly this scenario's tool calls are compared: `strict` (default), `unordered`, `subset`, `superset`. See below. |
@@ -196,8 +196,9 @@ Declare that on the scenario:
 `superset` for the reverse. Keep the default `strict` for flows where every call is required.
 
 **Keep the judge independent.** `judge_model` should be neither the model you run today nor the
-candidate. Modelpin warns when the ids match exactly (it does not recognise a dated alias of the
-same model, such as `claude-haiku-4-5@20251001`).
+candidate. `check` and `report` warn when the judge id names either side's model, a dated snapshot
+of it included (`claude-haiku-4-5@20251001`, `gpt-4.1-mini-2025-04-14`). They compare ids, so the
+same model behind a host prefix (`openai/gpt-4.1-mini` judging `gpt-4.1-mini`) is not recognised.
 
 **Do not put secrets in scenarios.** Scenario files and baselines are meant to be committed. If a
 key-shaped string shows up in a recorded run, `modelpin baseline` warns you.

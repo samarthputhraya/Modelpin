@@ -57,7 +57,7 @@ inputs:
     required: false
     default: "true"
   fail-on-regression:
-    description: "Fail the job when a regression is detected (the migration gate)."
+    description: "Fail the job when the check exits anything but 0: 1 (a regression), 3 (the run could not answer), 4 (Modelpin could not run) or 2 (a usage error). With false the check step never fails the job, whatever it exits, 4 included: read verdict-exit-code. A failed install, or a failed baseline step when baseline is true, still fails the job."
     required: false
     default: "true"
   github-token:
@@ -79,7 +79,7 @@ inputs:
 
 outputs:
   verdict-exit-code:
-    description: "0 clean, 1 a behavioral regression, 3 the run could not answer - a compared scenario was unmeasurable, the provider rejected one, or nothing could be compared. A scenario with no baseline is disclosed in the report and costs the run its clearance, but does not by itself change the exit code."
+    description: "0: no regression. 1: a behavioral regression. 3: the run could not answer (a compared scenario was unmeasurable, the provider rejected one, or nothing could be compared); it is not a clean result. 4: Modelpin could not run (a missing key, a flag value it refuses, an unreadable config, no scenarios); nothing was measured. 2: a usage error (for example a runs input that is not a number); nothing was measured. A scenario with no baseline is named in the report and means the run is not cleared, but it does not by itself change the exit code."
     value: ${{ steps.check.outputs.code }}
   report-path:
     description: "Path to the rendered Markdown report."
@@ -212,12 +212,17 @@ runs:
         # a GitHub error annotation, that Modelpin had detected a behavioral regression in
         # their migration. No replay ran; nothing was compared. See ADR-0035.
         #
+        # Exit 2 is the command-line parser's usage error, for example a `runs` input that is
+        # not a number (MP-410): no verdict either, and `verdict-exit-code` documents it.
+        #
         # The final `else` reports the code instead of guessing at it: a code we do not
         # recognise is exactly the case where inventing a meaning is most likely to be wrong.
         if [ "$MP_CODE" = "3" ]; then
           echo "::error::Modelpin could not measure at least one scenario migrating to '$MP_TO' - it is NOT cleared. See the PR comment / report."
         elif [ "$MP_CODE" = "4" ]; then
           echo "::error::Modelpin could not RUN for '$MP_TO' - a setup or configuration problem (often a missing API-key secret). No verdict was produced and nothing was measured. See this step's log for the error."
+        elif [ "$MP_CODE" = "2" ]; then
+          echo "::error::Modelpin could not RUN for '$MP_TO' - a command-line usage error (for example a runs input that is not a number). No verdict was produced and nothing was measured. See this step's log for the error."
         elif [ "$MP_CODE" = "1" ]; then
           echo "::error::Modelpin detected a behavioral regression migrating to '$MP_TO'. See the PR comment / report."
         else

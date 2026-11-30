@@ -96,7 +96,7 @@ names — that is what the second key above is for. Omit `judge_model` to skip j
 | `confirm` | `true` | Replay a flagged scenario again and fail only if the regression reproduces. `false` fails on the first sample. |
 | `baseline` | `false` | Record a fresh baseline for `from` first (needs the old model still available; usually you commit the baseline instead). |
 | `comment` | `true` | Post/update a sticky PR comment. |
-| `fail-on-regression` | `true` | Fail the job on a regression (the migration gate). |
+| `fail-on-regression` | `true` | Fail the job when the check exits anything but `0`: `1` (a regression), `3` (the run could not answer), `4` (Modelpin could not run) or `2` (a usage error). With `false` the check step never fails the job, whatever it exits, `4` included: read `verdict-exit-code`. A failed install, or a failed baseline step when `baseline` is `true`, still fails the job. |
 | `github-token` | `${{ github.token }}` | Token used to post the comment. |
 | `modelpin-spec` | `modelpin[providers]` | `pip install` spec — pin a version or install from git pre-PyPI. |
 | `python-version` | `3.12` | Python to set up. |
@@ -106,7 +106,7 @@ names — that is what the second key above is for. Omit `judge_model` to skip j
 
 | Output | Description |
 |---|---|
-| `verdict-exit-code` | `0` = no regression. `1` = a real regression was detected — the CI gate. `3` = the run could not answer: a compared scenario was unmeasurable, the provider rejected one, or nothing could be compared. `4` = the run never happened: a setup, configuration or environment failure (often a missing API-key secret), so no verdict exists and nothing is claimed about the model. A scenario with no recorded baseline is disclosed in the report and costs the run its clearance, but does not by itself change the exit code. |
+| `verdict-exit-code` | `0` = no regression. `1` = a real regression was detected — the CI gate. `3` = the run could not answer: a compared scenario was unmeasurable, the provider rejected one, or nothing could be compared. `4` = the run never happened: a setup, configuration or environment failure (often a missing API-key secret), so no verdict exists and nothing is claimed about the model. `2` = a usage error (for example a `runs` input that is not a number). A scenario with no recorded baseline is disclosed in the report and costs the run its clearance, but does not by itself change the exit code. |
 | `report-path` | Path to the rendered Markdown report. |
 
 ## Notes
