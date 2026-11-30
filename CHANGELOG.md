@@ -118,6 +118,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Skipped scenarios" and leaves it out of the verdict counts. If no scenario completes, the
   command stops with exit 4 and writes no Report, as it already did when every replay failed.
   `modelpin check` already carried on past a failed judge call.
+- **Every draft `modelpin draft` writes has an id of its own.** Two drafts the model gave the
+  same id were written as `refund.json` and `refund_2.json` but both kept `"id": "refund"`, so
+  moving them into `scenarios/` as `draft` says stopped `modelpin baseline` with "two scenarios
+  share the id" (exit 4). A draft could also reuse the id of a scenario already in
+  `scenarios/`. The id now carries the same suffix as the file name, and skips ids already in
+  `scenarios/` or `.drafts/`, file names already in `scenarios/`, and the file names Modelpin
+  reads as something other than a scenario.
 - **`modelpin draft` no longer crashes on two reply shapes, after the call was paid for.** A
   reply that gave a tool as just its name, such as `"function": "lookup_order"`, or that gave
   `suggested_must_contain` as a number, stopped the command with a traceback, and nothing was

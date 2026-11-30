@@ -133,6 +133,53 @@ def _last_json_object(text: str) -> dict[str, Any] | None:
     return found
 
 
+def _ids_in(paths: list[Path]) -> set[str]:
+    """The `id` of every readable scenario file among `paths`; an unreadable one is skipped,
+    since `load_scenarios` reports it when it matters."""
+    ids: set[str] = set()
+    for f in paths:
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(doc, dict) and isinstance(doc.get("id"), str):
+            ids.add(doc["id"])
+    return ids
+
+
+def _taken_ids(scenarios_dir: Path, out_dir: Path) -> set[str]:
+    """MP-407: the ids a new draft must not reuse: every live scenario's and every draft's.
+
+    `[M] 2026-11-30` (fourth defect hunt): two drafts named `refund` were written as
+    `refund.json` and `refund_2.json`, both with `"id": "refund"`; moved into `scenarios/` as
+    the CLI says, they stopped `modelpin baseline` with "two scenarios share the id", exit 4.
+    """
+    from modelpin.scenarios import _is_scenario_file, _scenario_files
+
+    live = [f for f in _scenario_files(scenarios_dir) if _is_scenario_file(f, scenarios_dir)]
+    return _ids_in(live) | _ids_in(sorted(out_dir.glob("*.json")))
+
+
+def _unique_id(sid: str, taken: set[str], out_dir: Path) -> str:
+    """`sid`, or `sid_2`, `sid_3`, ...: the first id no scenario or draft has, whose file name is
+    free in `.drafts/` and in the folder a draft is moved into (Windows ignores case there), and
+    is not a file name the loader skips (`labels.json` would be read as labels, not a scenario).
+    `[M] 2026-11-30` claims review: a live `scenarios/refund.json` with another id made the
+    draft `refund.json`, and moving it in hit FileExistsError (POSIX `mv` overwrites)."""
+    from modelpin.scenarios import _RESERVED_FILES
+
+    candidate, n = sid, 2
+    while (
+        candidate in taken
+        or f"{candidate}.json" in _RESERVED_FILES
+        or (out_dir / f"{candidate}.json").exists()
+        or (out_dir.parent / f"{candidate}.json").exists()
+    ):
+        candidate = f"{sid}_{n}"
+        n += 1
+    return candidate
+
+
 def _slug(value: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "_", value.lower()).strip("_")[:60] or "draft"
 
@@ -207,10 +254,12 @@ def draft_scenarios(
 
     out_dir = scenarios_dir / DRAFTS_DIRNAME
     out_dir.mkdir(parents=True, exist_ok=True)
+    taken = _taken_ids(scenarios_dir, out_dir)
     for item in reply["scenarios"][:count]:
         if not isinstance(item, dict) or not item.get("user_message"):
             continue
-        sid = _slug(str(item.get("id") or item.get("name") or "draft"))
+        sid = _unique_id(_slug(str(item.get("id") or item.get("name") or "draft")), taken, out_dir)
+        taken.add(sid)
         messages = ([{"role": "system", "content": system}] if system else []) + [
             {"role": "user", "content": str(item["user_message"])}
         ]
@@ -248,11 +297,7 @@ def draft_scenarios(
             },
         }
         Scenario.model_validate({k: v for k, v in doc.items() if not k.startswith("_")})
-        path = out_dir / f"{sid}.json"
-        n = 2
-        while path.exists():
-            path = out_dir / f"{sid}_{n}.json"
-            n += 1
+        path = out_dir / f"{sid}.json"  # free: `_unique_id` checked it
         path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         result.written.append(path)
     return result
