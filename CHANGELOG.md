@@ -293,6 +293,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ignored `--fixtures`, planned paid calls and then failed saying no fixtures were supplied,
   and `providers: [FAKE]` in `modelpin.yaml` was the offline demo to `baseline` but an unknown
   host to `watch`, because only part of the code ignored case. Both now behave as `fake` does.
+- **`modelpin watch --json` keeps notes and errors off standard output.** Its help says notes go
+  to standard error, but the note about `regression_threshold` (a setting that has no effect) was
+  printed to standard output before the JSON, so a script parsing a successful run failed, and
+  every error message (no models declared, a config or `--registry` file that could not be read)
+  was printed there too. Both now go to standard error: standard output holds the JSON document,
+  or nothing when the command stops with an error (exit code 4). The JSON and the exit codes are
+  unchanged.
+- **`modelpin watch --scan` no longer reads the baselines in a `--store-dir` as source.** The scan
+  skipped the default `.modelpin/` store but not a store given with `--store-dir`, so a model id
+  that appeared only in a recorded baseline there was counted as a model the code calls, and
+  could turn the exit code to 1 (or to 3, for an id the registry does not know). The store's
+  `baseline-*.json` files and the reports `check` archives in its `runs/` folder are now
+  skipped; the rest of the repository is still scanned, including when `--store-dir` is the
+  repository itself or a source folder. A baseline file kept anywhere else in the repository is
+  still read as source.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
