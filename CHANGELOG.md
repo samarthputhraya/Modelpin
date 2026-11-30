@@ -86,6 +86,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   model is not cleared yet. The pull-request comment still names them only on a run where
   nothing changed, under a header that can read "no behavioral change"; that is not fixed
   here.
+- **A change exactly at a check's minimum size counts, as documented.** The refusal, judge,
+  tool-call and argument checks each require a minimum size of change (for example 0.5 for the
+  judge), and meeting it exactly counts. But each size is computed from rates in floating
+  point, so an exact one could read just under it: at 10 runs a side, the judge seeing a difference on
+  7 runs against 2 is a rise of `0.7 - 0.2 = 0.49999999999999994`, and a change with an
+  exact p-value of 0.035 was reported as unchanged, exit 0. Refusals rising from 5 to 22 of
+  50 read as 0.33999999999999997 against 0.34. The comparison now allows for that rounding.
+  Nothing changes at 8 runs a side or fewer, which includes the default of 5, and every
+  committed comparison gives the same result. With more runs, these cases now fail the build
+  as documented, so a comparison of a model with itself fails slightly more often: the worst
+  case we found, 14 stored runs against 7, fails 2.1% of the time instead of 1.4%. The
+  advisory argument check now also flags arguments that no run has in common at 22 or more
+  runs a side.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
