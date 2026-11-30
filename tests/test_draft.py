@@ -196,3 +196,56 @@ def test_suggested_must_contain_of_any_shape_is_a_list_of_strings(tmp_path, monk
     second = json.loads((drafts / "refund_late.json").read_text("utf-8"))
     assert first["_draft"]["suggested_must_contain"] == []
     assert second["_draft"]["suggested_must_contain"] == ["B-2"]
+
+
+def _ids(folder):
+    return sorted(
+        (p.name, json.loads(p.read_text(encoding="utf-8"))["id"]) for p in folder.glob("*.json")
+    )
+
+
+def test_two_drafts_with_one_name_get_two_ids(tmp_path, monkeypatch):
+    """MP-407: the file name was de-duplicated (`refund_2.json`) but the id inside was not, so
+    moving both into `scenarios/` stopped `baseline` with "two scenarios share the id"."""
+    twice = {
+        "system_prompt": "",
+        "scenarios": [
+            {"id": "refund", "name": "A", "user_message": "Refund A-1."},
+            {"id": "refund", "name": "B", "user_message": "Refund B-2."},
+        ],
+    }
+    result, _ = _run(tmp_path, monkeypatch, twice)
+    assert result.exit_code == 0, result.output
+    drafts = tmp_path / "scenarios" / ".drafts"
+    assert _ids(drafts) == [("refund.json", "refund"), ("refund_2.json", "refund_2")]
+    for p in drafts.glob("*.json"):
+        p.rename(tmp_path / "scenarios" / p.name)
+    assert sorted(s.id for s in load_scenarios(tmp_path / "scenarios")) == ["refund", "refund_2"]
+
+
+def test_a_draft_never_reuses_an_id_already_in_the_scenarios_folder(tmp_path, monkeypatch):
+    live = tmp_path / "scenarios"
+    live.mkdir()
+    doc = {
+        "id": "refund_late",
+        "name": "x",
+        "input": {"messages": [{"role": "user", "content": "x"}]},
+    }
+    (live / "existing.json").write_text(json.dumps(doc), encoding="utf-8")
+    result, _ = _run(tmp_path, monkeypatch, GOOD)
+    assert result.exit_code == 0, result.output
+    ids = [i for _, i in _ids(live / ".drafts")]
+    assert "refund_late" not in ids and "refund_late_2" in ids
+
+
+def test_a_draft_file_name_is_free_in_the_folder_it_moves_into(tmp_path, monkeypatch):
+    """Claims review: a live `refund_late.json` holding another id made the draft the same file
+    name, so moving it in failed (or, on POSIX, overwrote the live scenario)."""
+    live = tmp_path / "scenarios"
+    live.mkdir()
+    doc = {"id": "other", "name": "x", "input": {"messages": [{"role": "user", "content": "x"}]}}
+    (live / "refund_late.json").write_text(json.dumps(doc), encoding="utf-8")
+    result, _ = _run(tmp_path, monkeypatch, GOOD)
+    assert result.exit_code == 0, result.output
+    names = [n for n, _ in _ids(live / ".drafts")]
+    assert "refund_late.json" not in names and "refund_late_2.json" in names
