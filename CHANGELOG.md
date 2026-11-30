@@ -313,6 +313,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after ** must be a mapping, not list"). It now names what the file holds and what a
   scenario file looks like, and for a list says what to do: put each scenario in its own
   `.json` file, or remove the `[ ]` around a single one. The exit code is unchanged (4).
+- **`scripts/fp_measurement.py` compares a scenario under the `match` it declares.** It
+  compared every scenario under `strict`, so on a suite with a `subset` scenario it measured a
+  comparison `modelpin check` never makes, and `scripts/fp_aggregate.py`, which already used
+  the declared mode, could disagree with the verdicts it re-checks. Each artifact's header now
+  lists every scenario compared under a mode other than `strict` (`match_overrides`), and
+  `--resume` refuses an artifact recorded under different ones; an artifact written before
+  this change counts as recording none. `--rejudge` refuses a source compared under other
+  modes, and `scripts/tool_gate_price.py` reads the same list. No committed corpus declares
+  `match`, so no published figure changes.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
