@@ -2883,6 +2883,12 @@ def report(
     output_dir: str = typer.Option(
         DEFAULT_REPORT_OUTPUT, "--output-dir", help="Directory for the .md + .json report."
     ),
+    reasoning_effort: Optional[str] = typer.Option(
+        None,
+        "--reasoning-effort",
+        help="reasoning_effort for OpenAI reasoning models (none, minimal, low, medium, high, "
+        "xhigh). Overrides `reasoning_effort:` in modelpin.yaml.",
+    ),
 ) -> None:
     """Run the open public suite across two models and draft a reproducible Modelpin Report.
 
@@ -2903,7 +2909,11 @@ def report(
     # document it is about to write goes on to disclose. Both sides are replayed here at
     # `n`, so `baseline_sizes` correctly defaults to it.
     n = _resolve_runs(runs, cfg, mode=mode)
-    adapter = _adapter(prov, fixtures)
+    # MP-385: the effort `baseline` and `check` send, resolved the same way. `[M] 2026-11-30`
+    # `reasoning_effort: high` in modelpin.yaml reached every `baseline` replay and no `report`
+    # replay, and the Report's settings table, the record a reader re-runs from, was silent.
+    effort = _resolve_reasoning_effort(reasoning_effort, cfg, prov)
+    adapter = _with_reasoning_effort(_adapter(prov, fixtures), effort)
     # Both sides are replayed live here, so the REPLAYS are twice a `check` over the same
     # suite. The JUDGE axis is not -- `check` reads its reference side off disk, so its judge
     # figure tracks the stored baseline's depth (ADR-0026). User's own key (ADR-0008).
@@ -2924,6 +2934,9 @@ def report(
     skipped: list[str] = []
     tool_active: set[str] = set()  # MP-159, as in `check`: read off the traces, not the suite
     report_examples: dict[str, tuple[Example, Example]] = {}
+    # MP-385: kept per side so the Report can state the effort each side was SENT, read off
+    # the traces as `check` reads it, never re-derived from the setting.
+    sent: tuple[dict[str, list[Trace]], dict[str, list[Trace]]] = ({}, {})
     for _i, s in enumerate(scenarios, start=1):
         _progress(_i, len(scenarios), s.id, prov)
         try:
@@ -2946,6 +2959,7 @@ def report(
             continue
         if _exercised_tools(base_traces, cand_traces):
             tool_active.add(s.id)
+        sent[0][s.id], sent[1][s.id] = base_traces, cand_traces
         if judge_tally is not None:
             judge_tally.scope = s.id
         try:
@@ -2996,6 +3010,44 @@ def report(
     underpowered = [s.id for s in compared if _cannot_reach_alpha(n, n, _effective_match(s, mode))]
     census = _channel_census(compared, judge, prov, tool_active=tool_active)
 
+    def _reasoning(fmt: Callable[[str], str]) -> Optional[ReasoningDisclosure]:
+        # MP-385, as in `check`. Both sides were replayed by THIS run, so `requested` is true
+        # of both; the helper uses it only to explain a `none` on the candidate. A model
+        # compared with itself is one side, so the sentence is not printed twice.
+        sides = [
+            (to, {s.id: sent[1].get(s.id) or [] for s in compared}, _is_reasoning_model(to)),
+        ]
+        if from_ != to:
+            sides.insert(
+                0,
+                (
+                    from_,
+                    {s.id: sent[0].get(s.id) or [] for s in compared},
+                    _is_reasoning_model(from_),
+                ),
+            )
+        return reasoning_disclosure(
+            sides,
+            requested=effort,
+            tools_need_reasoning_off=_tools_need_reasoning_off,
+            tools_without_own_effort={
+                s.id for s in compared if s.input.get("tools") and "reasoning_effort" not in s.input
+            },
+            fmt=fmt,
+        )
+
+    # The note counts the compared scenarios' traces only. A skipped scenario was never sent
+    # (`[M] 2026-11-30` claims review: a tool scenario refused for gpt-5.6-sol at `high` left
+    # "`high` on every scenario" over a Report listing it as skipped), so the note says so.
+    _skip_tail = (
+        f" Counted over the {len(compared)} compared scenario(s); the {len(skipped)} skipped "
+        "scenario(s) are not included."
+        if skipped
+        else ""
+    )
+    reasoning = _reasoning(lambda v: _md_code(v, table=True))
+    _console_reasoning = _reasoning(str)
+
     judge_gaps = _judge_gaps(judge_tally, results)
     console.print(
         render_cli(
@@ -3010,6 +3062,8 @@ def report(
             from_shutdown=_from_shutdown(from_),
         )
     )
+    if _console_reasoning is not None:
+        console.print(f"[dim]{_rich_escape(_console_reasoning.note + _skip_tail)}[/]")
 
     suite_id, suite_version = read_manifest(suite_dir)
     date_iso = datetime.now(timezone.utc).date().isoformat()
@@ -3019,6 +3073,9 @@ def report(
         f"modelpin report --to {shlex.quote(to)} --from {shlex.quote(from_)} "
         f"--provider {shlex.quote(prov)} --runs {n} --match {shlex.quote(mode)} "
         f"--suite-dir {shlex.quote(suite_dir)}"
+        # MP-385: a setting that was in force, from the flag or the config, so the command
+        # reproduces it wherever it is run.
+        + (f" --reasoning-effort {shlex.quote(effort)}" if effort is not None else "")
     )
     meta = ReportMeta(
         suite_id=suite_id,
@@ -3059,6 +3116,7 @@ def report(
         census=census,
         underpowered=underpowered,
         judge_gaps=judge_gaps,
+        reasoning_note=reasoning.note + _skip_tail if reasoning is not None else None,
     )
 
     out = Path(output_dir)

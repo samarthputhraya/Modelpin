@@ -1170,6 +1170,11 @@ class ReportMeta:
     #: judge's reply was read as equivalent without a clear verdict. Empty when the judge
     #: answered every time or did not run. On the meta for the reason ``census`` is.
     judge_gaps: dict[str, tuple[int, int]] = field(default_factory=dict)
+    #: MP-385. The effort each side was SENT, read off the traces (``reasoning_disclosure``),
+    #: as a Markdown sentence ready for the settings table. ``None`` when neither model is a
+    #: reasoning model and nothing was sent, and on every sidecar written before MP-385: a
+    #: re-render then states nothing rather than a setting it never recorded.
+    reasoning_note: Optional[str] = None
 
 
 def _fmt(value: Optional[float], spec: str, *, none: str = "—") -> str:
@@ -1435,6 +1440,12 @@ def _report_settings(meta: ReportMeta, n_scenarios: int) -> list[str]:
         f"| Runs per scenario | {meta.runs} |",
         f"| Tool-call match mode | {_md_code(meta.match_mode, table=True)}{_match_override_cell(meta)} |",
         f"| Semantic judge | {_md_code(meta.judge_model, table=True)} |",
+        # MP-385: what each side was sent, the same sentence `migration-report.md` carries.
+        *(
+            [f"| Reasoning effort | {meta.reasoning_note[0].upper()}{meta.reasoning_note[1:]} |"]
+            if meta.reasoning_note
+            else []
+        ),
         f"| Decision thresholds | {thresholds} |",
         f"| Engine version | modelpin {_cell(meta.modelpin_version)} |",
         f"| Generated | {_cell(meta.date_iso)} |",
