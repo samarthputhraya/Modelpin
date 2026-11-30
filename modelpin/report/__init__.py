@@ -16,6 +16,7 @@ from typing import Any, NamedTuple, Optional
 from rich.markup import escape as _markup_escape
 
 from modelpin.config import DEFAULT_RUNS
+from modelpin.diff.stats import min_achievable_pvalue_mean
 from modelpin.models import DiffResult, DiffVerdict
 from modelpin.report.evidence import Example
 
@@ -607,8 +608,27 @@ def _skipped_clearance(
     )
 
 
+def _full_flips_only(runs: int, alpha: float) -> bool:
+    """MP-162: at ``runs`` a side, can the one-sided checks reach ``alpha`` at all?
+
+    `report` replays both sides at ``runs``. A scenario it lists as underpowered there is blind
+    for one of two reasons, and they support different sentences. Below 3 runs no check can
+    reach significance. At 3, under `strict` or `unordered`, only the two-sided tool-call and
+    argument tests cannot (floor 0.100), while the refusal, text-assertion and judge checks
+    reach exactly 0.050, so they report a change only when it shows on every candidate run and
+    no reference run. `[M] 2026-11-30` the Report said "no signal could reach p <= 0.05 ... at
+    any effect size" at 3 runs, beside "1 regression(s)" a refusal check had found.
+    """
+    return min_achievable_pvalue_mean(runs, runs) <= alpha
+
+
 def _underpowered_clearance(
-    underpowered: Sequence[str], total: int, to_model: str, *, arrow: str = "→"
+    underpowered: Sequence[str],
+    total: int,
+    to_model: str,
+    *,
+    arrow: str = "→",
+    full_flips_at: int | None = None,
 ) -> str | None:
     """The line that must REPLACE an affirmative clearance, or ``None`` if none is needed.
 
@@ -629,6 +649,26 @@ def _underpowered_clearance(
         f"(`modelpin baseline --runs {_RECOMMENDED_RUNS}`, then "
         f"`modelpin check --runs {_RECOMMENDED_RUNS}`)"
     )
+    if full_flips_at is not None:
+        # MP-162: the published Report at a run count where the one-sided checks can still
+        # fire, but only on a change seen on every run. `check`'s surfaces pass nothing here.
+        n = full_flips_at
+        if len(underpowered) >= total:
+            return (
+                f"{arrow} At {n} runs per side a change in tool calls or their arguments could "
+                f"not have been reported however often it happened, and a new refusal (or, where "
+                f"those checks ran, a text-assertion or judge finding) only if it showed on all "
+                f"{n} candidate runs and none of the {n} reference runs. "
+                f"{_md_code(to_model)} is NOT cleared — {remedy}."
+            )
+        return (
+            f"{arrow} No behavioral regressions found, but at {n} runs per side every check "
+            f"reports a change only if it showed on all {n} candidate runs and none of the {n} "
+            f"reference runs, and in {len(underpowered)} of {total} scenario(s) "
+            f"({_named_blind(list(underpowered))}) the tool-call and argument checks could not "
+            f"have reported one at all, so {_md_code(to_model)} is only partially cleared — "
+            f"{remedy}."
+        )
     if len(underpowered) >= total:
         return (
             f"{arrow} This run could not have reported a regression at all: no signal could reach "
@@ -1263,7 +1303,13 @@ def _report_header(meta: ReportMeta, results: list[DiffResult]) -> list[str]:
     elif meta.underpowered and len(meta.underpowered) >= len(results):
         # MP-123. Every scenario was compared where no signal could reach ALPHA, so the
         # document is reporting the ABSENCE of a measurement in the words of a result.
-        glyph, head = "❔", "Incomplete: this run could not have reported a change."
+        glyph, head = "❔", (
+            # MP-162: at 3 runs a change on every run could still be reported.
+            "Incomplete: at this run count the tool-call checks could not have reported a change, "
+            "and the other checks only one seen on every run."
+            if _full_flips_only(meta.runs, meta.diff_thresholds["alpha"])
+            else "Incomplete: this run could not have reported a change."
+        )
     elif meta.census is not None and not meta.census.hard_content_channels:
         # MP-140. The other way to be structurally unable to conclude, and the one the
         # dogfood hit: the run had the power but not the channels. `render_pr_comment`
@@ -1319,7 +1365,16 @@ def _report_header(meta: ReportMeta, results: list[DiffResult]) -> list[str]:
         weak = [
             x
             for x in (
-                _underpowered_clearance(meta.underpowered, len(results), meta.candidate_model),
+                _underpowered_clearance(
+                    meta.underpowered,
+                    len(results),
+                    meta.candidate_model,
+                    full_flips_at=(
+                        meta.runs
+                        if _full_flips_only(meta.runs, meta.diff_thresholds["alpha"])
+                        else None
+                    ),
+                ),
                 # `findings="below"`: on this surface the per-scenario table is under the
                 # headline, not over it.
                 _census_clearance(meta.census, meta.candidate_model, findings="below"),
@@ -1386,7 +1441,14 @@ def _report_coverage(meta: ReportMeta, n_results: int) -> list[str]:
             "per-scenario count that follows them is what says how far that reaches.",
             "",
         ]
-        if fully_blind:
+        if fully_blind and _full_flips_only(meta.runs, meta.diff_thresholds["alpha"]):
+            lines += [
+                "**At this run count the tool trajectory and tool-call argument channels below "
+                "could not have fired, and the others only on a change seen on every run — see "
+                "the run-count line.**",
+                "",
+            ]
+        elif fully_blind:
             # Say it before the lists, not after: a reader who takes "live" at face value
             # here would be reading a list of channels that could not have concluded.
             lines += [
@@ -1433,7 +1495,17 @@ def _report_coverage(meta: ReportMeta, n_results: int) -> list[str]:
                 f"could see a change in what they say — "
                 f"{_named_blind(census.blind_scenarios)}."
             )
-    if meta.underpowered:
+    if meta.underpowered and _full_flips_only(meta.runs, meta.diff_thresholds["alpha"]):
+        # MP-162: the narrower blindness, stated as what this run count CAN detect.
+        n = meta.runs
+        lines.append(
+            f"- **Run count:** all {n_results} scenario(s) were compared at {n} runs per side, "
+            f"where a check reaches p ≤ {meta.diff_thresholds['alpha']} only for a change seen "
+            f"on all {n} candidate runs and none of the {n} reference runs; in "
+            f"{len(meta.underpowered)} of them, compared under `strict` or `unordered` "
+            f"matching, the tool-call and argument checks cannot reach it at all."
+        )
+    elif meta.underpowered:
         lines.append(
             f"- **Run count:** {len(meta.underpowered)} of {n_results} scenario(s) were "
             f"compared at a run count where no signal could reach "

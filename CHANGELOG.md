@@ -256,6 +256,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   200 orderings, either side of the 0.05 line. Each side's runs are now put in one fixed order
   before the test, so the same runs always get the same answer. At 16 runs in total or fewer,
   which includes the default of 5 a side, every relabelling is checked and nothing changes.
+- **A published Report run at 3 runs says what that run count could detect.** At 3 runs per
+  side, under the default `strict` and the `unordered` matching, the tool-call and argument
+  checks cannot reach statistical significance, while the refusal check (and the
+  text-assertion and judge checks where they ran) can, but only for a change seen on all 3
+  candidate runs and none of the 3 reference runs. The Report said no check could: on the demo
+  suite at `--runs 3` it reported "1 regression(s)" and, in the same document, that nothing
+  could have fired and that no change could have been reported in any of its scenarios at any
+  effect size. The headline, the line under it and the Coverage section now state the limit as
+  it is. Verdicts and the kind of headline are unchanged: a Report marked Incomplete before is
+  still marked Incomplete. At 2 runs, where no check can reach significance, the Report is
+  unchanged. `modelpin check`, its PR comment and its migration report, and the summary
+  `modelpin report` prints to the terminal, are unchanged.
 - **A regression's "Pin to <model> until resolved" advice names the model's shutdown date.**
   When the model you are moving from is inside its shutdown notice window (the vendor lists it
   as deprecated, or its shutdown is within the notice period) and the registry has a date, the
