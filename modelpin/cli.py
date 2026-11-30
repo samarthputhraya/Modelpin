@@ -1696,12 +1696,22 @@ def _watch(
         if not r.affected or r.model is None:
             continue
         m = r.model
-        if r.effective is not None and r.effective.value == "retired":
-            when = (
-                f"retired {m.retired_at.isoformat()} ({-r.days_remaining} days ago)"
-                if m.retired_at and r.days_remaining is not None
-                else "retired"
-            )
+        retired = r.effective is not None and r.effective.value == "retired"
+        if retired:
+            # MP-389: a row the vendor marks `retired` can carry a date still ahead (a
+            # `--registry` file, or a page that marks it early); `[M] 2026-11-30` it printed
+            # "(-91 days ago)". The date is stated as listed, and the count as it is.
+            if m.retired_at and r.days_remaining is not None and r.days_remaining > 0:
+                when = (
+                    f"retired (its listed shutdown date, {m.retired_at.isoformat()}, is in "
+                    f"{r.days_remaining} day{'' if r.days_remaining == 1 else 's'})"
+                )
+            elif m.retired_at and r.days_remaining == 0:
+                when = f"retired {m.retired_at.isoformat()} (today)"
+            elif m.retired_at and r.days_remaining is not None:
+                when = f"retired {m.retired_at.isoformat()} ({-r.days_remaining} days ago)"
+            else:
+                when = "retired"
         elif m.retired_at:
             when = f"retires {m.retired_at.isoformat()} ({r.days_remaining} days)"
         else:
@@ -1741,11 +1751,35 @@ def _watch(
                     if nxt.notes:
                         out.print(_text(f"       note on {r.replacement_id}: {nxt.notes}"))
             if r.role == "app":
-                hint = (
-                    f"baseline recorded: {r.baseline_path}"
-                    if r.has_baseline
-                    else f"no baseline yet: run modelpin baseline --model {r.id} first"
-                )
+                if r.has_baseline:
+                    hint = f"baseline recorded: {r.baseline_path}"
+                elif retired:
+                    # MP-389, as `init` says it (MP-316): `[M] 2026-11-30` seed
+                    # `gpt-4.1-nano`, shut down 2026-10-23, was told to record a baseline on
+                    # itself, which no request can do any more. A shutdown date of today or
+                    # still ahead is not known to have taken effect, so that row is told to
+                    # record now if it can; an id found only by `--scan` is not in `models:`.
+                    fix = (
+                        "point `models:` in modelpin.yaml at the model your app runs now"
+                        if "config" in r.sources
+                        else f"the source still names {r.id}; change it to the model your app "
+                        "runs now"
+                    )
+                    if r.days_remaining is not None and r.days_remaining >= 0:
+                        due = "today" if r.days_remaining == 0 else "still ahead"
+                        hint = (
+                            f"no baseline in {store_dir}; {r.id} is listed as retired, its "
+                            f"shutdown date {due}: if it still answers, run modelpin baseline "
+                            f"--model {r.id} now; if not, {fix}"
+                        )
+                    else:
+                        hint = (
+                            f"no baseline in {store_dir}, and {r.id} no longer answers, so none "
+                            "can come from it and the check above has nothing to compare (it "
+                            f"exits 3): {fix}"
+                        )
+                else:
+                    hint = f"no baseline yet: run modelpin baseline --model {r.id} first"
                 out.print(_text(f"       ({hint})"))
     unknown = [r for r in rows if not r.known and r.decides_exit]
     if unknown:

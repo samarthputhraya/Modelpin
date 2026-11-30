@@ -734,3 +734,89 @@ def test_with_the_store_at_the_root_only_archived_check_reports_are_skipped_unde
     assert "scan" in rows["gpt-4o-mini"]["sources"]
     assert "gpt-4.1-nano" not in rows or "scan" not in rows["gpt-4.1-nano"]["sources"]
     assert r.exit_code == 1, r.output
+
+
+def test_a_shut_down_model_without_a_baseline_is_not_told_to_record_one(repo: Path) -> None:
+    """MP-389: `gone-model` shut down 2026-08-05; no request can record a baseline on it."""
+    _config(repo, ["gone-model"])
+    r = _watch(repo)
+    out = " ".join(r.output.split())
+    assert r.exit_code == 1, r.output
+    assert "run modelpin baseline --model gone-model" not in out
+    assert "gone-model no longer answers, so none can come from it" in out
+    assert "point `models:` in modelpin.yaml at the model your app runs now" in out
+
+
+def test_a_shut_down_model_with_a_baseline_still_points_at_it(repo: Path) -> None:
+    _config(repo, ["gone-model"])
+    _baseline(repo, "gone-model")
+    r = _watch(repo)
+    out = " ".join(r.output.split())
+    assert "baseline recorded:" in out and "no longer answers" not in out
+
+
+def test_a_retired_row_with_a_date_still_ahead_never_reads_as_days_ago(repo: Path) -> None:
+    """MP-389: a `retired` row dated after today printed "(-91 days ago)"."""
+    reg = json.loads((repo / "models.json").read_text(encoding="utf-8"))
+    reg["models"].append(
+        {
+            "id": "early-retired",
+            "provider": "acme",
+            "status": "retired",
+            "retired_at": "2026-12-17",
+            "replacement_id": "new-model",
+            **SRC,
+        }
+    )
+    (repo / "models.json").write_text(json.dumps(reg), encoding="utf-8")
+    _config(repo, ["early-retired"])
+    r = _watch(repo)
+    out = " ".join(r.output.split())
+    assert "days ago" not in out and "(-" not in out
+    assert "retired (its listed shutdown date, 2026-12-17, is in 91 days)" in out
+
+
+def test_a_retired_row_dated_ahead_without_a_baseline_is_told_to_record_now_if_it_can(
+    repo: Path,
+) -> None:
+    """Claims review: a shutdown date still ahead is not known to have taken effect."""
+    reg = json.loads((repo / "models.json").read_text(encoding="utf-8"))
+    reg["models"].append(
+        {
+            "id": "early-retired",
+            "provider": "acme",
+            "status": "retired",
+            "retired_at": "2026-12-17",
+            "replacement_id": "new-model",
+            **SRC,
+        }
+    )
+    (repo / "models.json").write_text(json.dumps(reg), encoding="utf-8")
+    _config(repo, ["early-retired"])
+    out = " ".join(_watch(repo).output.split())
+    assert "if it still answers, run modelpin baseline --model early-retired now" in out
+    assert "no longer answers" not in out
+
+
+def test_a_retired_id_found_only_by_scan_is_told_its_source_names_it(
+    repo: Path, monkeypatch
+) -> None:
+    reg = json.loads((repo / "models.json").read_text(encoding="utf-8"))
+    reg["models"].append(
+        {
+            "id": "gpt-4-0314",
+            "provider": "openai",
+            "status": "retired",
+            "retired_at": "2026-08-05",
+            "replacement_id": "new-model",
+            **SRC,
+        }
+    )
+    (repo / "models.json").write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.chdir(repo)
+    _config(repo, ["safe-model"])
+    (repo / "app.py").write_text('client.create(model="gpt-4-0314")\n', encoding="utf-8")
+    r = _watch(repo, "--scan")
+    out = " ".join(r.output.split())
+    assert "the source still names gpt-4-0314" in out, r.output
+    assert "point `models:`" not in out

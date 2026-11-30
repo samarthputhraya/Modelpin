@@ -204,6 +204,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scenario in every later run. It now counts the same files `baseline` and `check` load, says
   how many existing scenarios it found, and no longer tells you to copy a starter file it did
   not write.
+- **`modelpin watch` no longer tells you to record a baseline on a model whose shutdown date
+  has passed.** With no baseline in the store it said to run `modelpin baseline --model <it>`,
+  which the vendor's page says no request can do any more. It now says none can be recorded,
+  so the suggested check has nothing to compare (it exits 3), and to point `models:` at the
+  model your app runs now, as `modelpin init` does; an id found only by `--scan` is told the
+  source still names it. A row listed as retired whose shutdown date is today or still ahead
+  is told to record a baseline now if the model still answers. That row also read as
+  "(-17 days ago)" for a date 17 days ahead; it now gives the date and how many days away it
+  is.
 - **`modelpin watch` says when the successor it suggests is itself retiring.** For
   `gemini-3.5-flash` it suggested `modelpin check --from gemini-3.5-flash --to gemini-3.6-flash`
   and said nothing about the successor's own date, although Google's Vertex AI lifecycle table
