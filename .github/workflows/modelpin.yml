@@ -43,15 +43,19 @@ name: Modelpin
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pull-requests: write        # lets the action comment when run in a PR context
+# Nothing at workflow level; each job states what it needs. This workflow only runs by hand
+# (workflow_dispatch), where there is no pull request to comment on, so it needs no write.
+permissions: {}
 
 jobs:
   model-check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - name: Modelpin behavioral check
         uses: ./                          # the action in this repo (root action.yml)
         with:
