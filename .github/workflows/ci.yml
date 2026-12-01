@@ -32,6 +32,8 @@ jobs:
           # and fetches no tags, so that guard passed on every run whatever the version said.
           fetch-depth: 0
           fetch-tags: true
+          # Tags are fetched by checkout itself; nothing later needs the token on disk.
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
@@ -98,6 +100,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
         with:

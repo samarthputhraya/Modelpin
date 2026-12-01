@@ -85,8 +85,10 @@ jobs:
     permissions:
       contents: write          # pushes the results to gh-pages, nothing else
     steps:
+      # The one checkout that keeps its token: this job pushes to gh-pages, and it installs and
+      # runs no third-party code (the artifact is copied in as data).
       - name: Check out the results branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1  # zizmor: ignore[artipacked]
         with:
           ref: gh-pages
           path: site
