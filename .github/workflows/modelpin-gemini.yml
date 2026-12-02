@@ -28,12 +28,15 @@
 #     --display-name="GitHub Actions" --project "$PROJECT"
 #
 #   # The attribute-condition is load-bearing: without it ANY repository on GitHub can
-#   # exchange a token for this project's credentials.
+#   # exchange a token for this project's credentials. It names the repository by its
+#   # numeric id (1278167695), which a renamed or re-created repository cannot take over the
+#   # way it can take over a name, and only `main`, so a token minted on another branch is
+#   # refused.
 #   gcloud iam workload-identity-pools providers create-oidc modelpin \
 #     --location=global --workload-identity-pool=github \
 #     --issuer-uri="https://token.actions.githubusercontent.com" \
-#     --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
-#     --attribute-condition="assertion.repository=='samarthputhraya/Modelpin'" \
+#     --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.ref=assertion.ref" \
+#     --attribute-condition="assertion.repository_id=='1278167695' && assertion.ref=='refs/heads/main'" \
 #     --project "$PROJECT"
 #
 #   gcloud iam service-accounts create modelpin-ci \
@@ -46,7 +49,7 @@
 #   gcloud iam service-accounts add-iam-policy-binding \
 #     "modelpin-ci@$PROJECT.iam.gserviceaccount.com" \
 #     --role="roles/iam.workloadIdentityUser" \
-#     --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/samarthputhraya/Modelpin" \
+#     --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository_id/1278167695" \
 #     --project "$PROJECT"
 #
 # Then set two repository VARIABLES (Settings → Secrets and variables → Actions → Variables).
@@ -74,6 +77,9 @@ permissions: {}
 
 jobs:
   model-check:
+    # Until the setup above is done there is no identity provider, and the job is skipped
+    # rather than minting an OIDC token nothing will accept.
+    if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
