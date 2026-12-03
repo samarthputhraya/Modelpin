@@ -36,6 +36,9 @@ jobs:
     if: github.repository == 'samarthputhraya/Modelpin'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    # MP-425. GROQ_API_KEY is an environment secret of `ci-main`, whose deployment branch rule
+    # allows `main` only, so a workflow run from any other branch cannot read the key.
+    environment: ci-main
     permissions:
       contents: read
     steps:
