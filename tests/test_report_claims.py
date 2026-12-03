@@ -420,6 +420,34 @@ def test_every_published_recall_fraction_carries_the_bound_its_own_helper_comput
             )
 
 
+def _relative_link_targets(text: str) -> list[str]:
+    """Every markdown link or image target in `text` that is not absolute or a `#anchor`.
+
+    MP-441. A badge is written `[![alt](image)](target)`; the plain `[label](url)` pattern only
+    matches its inner `[alt](image)`, so the outer `target` needs its own pattern.
+    """
+    import re
+
+    links = [
+        (f"[{label}]({url})", url) for label, url in re.findall(r"\[([^\]]*)\]\(([^)]+)\)", text)
+    ]
+    links += [
+        (f"[![{alt}]({image})]({url})", url)
+        for alt, image, url in re.findall(r"\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)", text)
+    ]
+    return [shown for shown, url in links if not url.startswith(("http://", "https://", "#"))]
+
+
+def test_relative_link_targets_reads_badge_targets_and_plain_links():
+    """MP-441. The badge's outer target is checked; plain links and anchors behave as before."""
+    badge = "[![x](https://example.com/x.svg)](%s)"
+    assert _relative_link_targets(badge % "docs/x.md") == [badge % "docs/x.md"]
+    assert _relative_link_targets(badge % "https://example.com/x") == []
+    assert _relative_link_targets("see [guide](docs/guide.md)") == ["[guide](docs/guide.md)"]
+    assert _relative_link_targets("[top](#top) and [abs](https://example.com)") == []
+    assert _relative_link_targets("![local](img/x.png)") == ["[local](img/x.png)"]
+
+
 def test_the_readme_publishes_no_relative_links():
     """MP-30. `pyproject.toml` makes README.md the PyPI **long description**, and PyPI renders
     it on its own domain where a relative path resolves to nothing. Worse, the wheel ships no
@@ -429,15 +457,10 @@ def test_the_readme_publishes_no_relative_links():
     description is FIXED AT UPLOAD -- it cannot be amended without cutting a new version --
     so this guard runs before a release, not after one.
     """
-    import re
     from pathlib import Path
 
     readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
-    relative = [
-        f"[{label}]({url})"
-        for label, url in re.findall(r"\[([^\]]*)\]\(([^)]+)\)", readme)
-        if not url.startswith(("http://", "https://", "#"))
-    ]
+    relative = _relative_link_targets(readme)
     assert (
         not relative
     ), "README.md is the PyPI long description; these links are dead there: " + ", ".join(relative)
