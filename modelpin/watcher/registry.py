@@ -67,12 +67,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-09-11",
         "retired_at": "2026-10-01",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-09-11: GPT-5.4-Cyber': 'The gpt-5.4-cyber model is deprecated and "
         "will be removed from the API on October 1, 2026.' The page fetched 2026-09-17 "
         "named gpt-5.6-cyber as the replacement; the page fetched 2026-10-04 names no "
-        "replacement model. Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "replacement model. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged.",
     },
     {
         "id": "gpt-3.5-turbo-0125",
@@ -84,9 +84,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-terra",
         "aliases": ["gpt-3.5-turbo", "gpt-3.5-turbo-completions"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-04-22: Legacy GPT model snapshots', column 'Substitute model'. "
-        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged.",
+        "Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement "
+        "unchanged.",
     },
     {
         "id": "gpt-4-0613",
@@ -98,9 +99,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-sol",
         "aliases": ["gpt-4", "gpt-4-0613-completions", "gpt-4-completions"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
-        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "fetched_at": "2026-12-03",
+        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-4-1106-preview",
@@ -111,13 +112,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-10-23",
         "replacement_id": "gpt-5.6-sol",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-04-22: Legacy GPT model snapshots'. The same page also lists this id "
         "under 'Past deprecations -- 2025-09-26: Legacy GPT model snapshots (March 2026 "
         "shutdown)': 'Access to these models was shut down on March 26, 2026.' The page "
         "contradicts itself; the later, upcoming row is carried and the earlier one is "
-        "recorded here. Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "recorded here. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged.",
     },
     {
         "id": "gpt-4-turbo",
@@ -129,9 +130,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-sol",
         "aliases": ["gpt-4-turbo-2024-04-09", "gpt-4-turbo-completions"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
-        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "fetched_at": "2026-12-03",
+        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-4.1-nano",
@@ -143,9 +144,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-luna",
         "aliases": ["gpt-4.1-nano-2025-04-14"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
-        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "fetched_at": "2026-12-03",
+        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-4o-2024-05-13",
@@ -156,10 +157,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-10-23",
         "replacement_id": "gpt-5.6-sol",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-04-22: Legacy GPT model snapshots'. This snapshot only; the page "
-        "lists no other gpt-4o snapshot for this date. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "lists no other gpt-4o snapshot for this date. Re-read 2026-11-27 and 2026-12-03 "
+        "from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-image-1",
@@ -170,11 +171,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-10-23",
         "replacement_id": "gpt-image-2.5-sunburst",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Replacement cell on the page "
         "fetched 2026-10-04: 'gpt-image-2.5-sunburst or gpt-image-2.5-flare' (the first is "
-        "carried). An image model. Re-read 2026-11-27 from the raw page: dates and "
-        "replacement unchanged.",
+        "carried). An image model. Re-read 2026-11-27 and 2026-12-03 from the raw page: "
+        "dates and replacement unchanged.",
         "modality": "image",
     },
     {
@@ -187,9 +188,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-sol",
         "aliases": ["o1"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
-        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "fetched_at": "2026-12-03",
+        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "o1-pro-2025-03-19",
@@ -201,9 +202,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-sol",
         "aliases": ["o1-pro"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Replacement cell verbatim: 'gpt-5.6-sol (reasoning.mode: pro)'. Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "o3-mini-2025-01-31",
@@ -215,9 +216,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-sol",
         "aliases": ["o3-mini"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
-        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "fetched_at": "2026-12-03",
+        "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "o4-mini-2025-04-16",
@@ -229,11 +230,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-5.6-terra",
         "aliases": ["o4-mini"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-04-22: Legacy GPT model snapshots'. Model page "
         "https://developers.openai.com/api/docs/models/o4-mini (fetched 2026-09-18) says "
         "'succeeded by GPT-5 Mini'; the deprecations page names gpt-5.6-terra, which is "
-        "carried. Re-read 2026-11-27 from the raw page: dates and replacement unchanged.",
+        "carried. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged.",
     },
     {
         "id": "gpt-image-1-mini",
@@ -244,15 +246,15 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-12-01",
         "replacement_id": "gpt-image-2.6-sunburst",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Read 2026-11-05: Section '2026-06-02: GPT Image model deprecations'. Replacement "
         "cell on the page fetched 2026-10-04: 'gpt-image-2.5-sunburst or "
         "gpt-image-2.5-flare' (the first is carried). An image model. OpenAI 'Upcoming "
         "deprecations' table (read 2026-11-22; the page now lists one table instead of "
         "dated sections): recommended replacement 'gpt-image-2.6-sunburst or "
         "gpt-image-2.6-flare' (the first is carried; gpt-image-2.5-sunburst when read "
-        "2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged.",
         "modality": "image",
     },
     {
@@ -264,15 +266,15 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-12-01",
         "replacement_id": "gpt-image-2.6-sunburst",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Read 2026-11-05: Section '2026-06-02: GPT Image model deprecations'. Replacement "
         "cell on the page fetched 2026-10-04: 'gpt-image-2.5-sunburst or "
         "gpt-image-2.5-flare' (the first is carried). An image model. OpenAI 'Upcoming "
         "deprecations' table (read 2026-11-22; the page now lists one table instead of "
         "dated sections): recommended replacement 'gpt-image-2.6-sunburst or "
         "gpt-image-2.6-flare' (the first is carried; gpt-image-2.5-sunburst when read "
-        "2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged.",
         "modality": "image",
     },
     {
@@ -284,15 +286,15 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-12-01",
         "replacement_id": "gpt-image-2.6-sunburst",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Read 2026-11-05: Section '2026-06-02: GPT Image model deprecations'. Replacement "
         "cell on the page fetched 2026-10-04: 'gpt-image-2.5-sunburst or "
         "gpt-image-2.5-flare' (the first is carried). An image model. OpenAI 'Upcoming "
         "deprecations' table (read 2026-11-22; the page now lists one table instead of "
         "dated sections): recommended replacement 'gpt-image-2.6-sunburst or "
         "gpt-image-2.6-flare' (the first is carried; gpt-image-2.5-sunburst when read "
-        "2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged.",
         "modality": "image",
     },
     {
@@ -302,10 +304,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "deprecated_at": "2026-06-11",
         "retired_at": "2026-12-11",
-        "replacement_id": "gpt-6.1-sol",
+        "replacement_id": "gpt-6.2-sol",
         "aliases": ["gpt-5"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations': 'On June "
         "11, 2026, we notified developers using older GPT-5 and o3 model snapshots of their "
         "deprecation and removal from the API on December 11, 2026.' Alias per "
@@ -314,7 +316,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecations' table (read 2026-11-22; the page now lists one table instead of "
         "dated sections): recommended replacement 'gpt-6.1-sol' (gpt-5.6-sol when read "
         "2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | gpt-5 , "
+        "gpt-5-2025-08-07 | Deprecated | gpt-6.2-sol | Jun 11, 2026'. The recommended "
+        "replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged.",
     },
     {
         "id": "gpt-5-mini-2025-08-07",
@@ -326,13 +330,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-6.1-terra",
         "aliases": ["gpt-5-mini"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per "
         "https://developers.openai.com/api/docs/models/gpt-5-mini (fetched 2026-09-18). "
         "OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one "
         "table instead of dated sections): recommended replacement 'gpt-6.1-terra' "
-        "(gpt-5.6-terra when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates "
-        "and replacement unchanged.",
+        "(gpt-5.6-terra when read 2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the "
+        "raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-5-nano-2025-08-07",
@@ -344,13 +348,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-6-luna",
         "aliases": ["gpt-5-nano"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per "
         "https://developers.openai.com/api/docs/models/gpt-5-nano (fetched 2026-09-18). "
         "OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one "
         "table instead of dated sections): recommended replacement 'gpt-6-luna' "
-        "(gpt-5.6-luna when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates "
-        "and replacement unchanged.",
+        "(gpt-5.6-luna when read 2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the "
+        "raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-5-pro-2025-10-06",
@@ -359,16 +363,20 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "deprecated_at": "2026-06-11",
         "retired_at": "2026-12-11",
-        "replacement_id": "gpt-6.1-sol",
+        "replacement_id": "gpt-6.2-sol",
         "aliases": ["gpt-5-pro"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Replacement cell read 2026-11-05: 'gpt-5.6-sol (reasoning.mode: pro)'. Alias per "
         "https://developers.openai.com/api/docs/models/gpt-5-pro (fetched 2026-09-18). "
         "OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one "
         "table instead of dated sections): recommended replacement 'gpt-6.1-sol "
         "(reasoning.mode: pro) in the Responses API' (gpt-5.6-sol when read 2026-11-05). "
-        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged.",
+        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read "
+        "2026-12-03 from the raw page: row 'Dec 11, 2026 | gpt-5-pro , gpt-5-pro-2025-10-06 "
+        "| Deprecated | gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, "
+        "2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the "
+        "dates are unchanged.",
     },
     {
         "id": "o3-2025-04-16",
@@ -377,16 +385,19 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "deprecated_at": "2026-06-11",
         "retired_at": "2026-12-11",
-        "replacement_id": "gpt-6.1-sol",
+        "replacement_id": "gpt-6.2-sol",
         "aliases": ["o3"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per "
         "https://developers.openai.com/api/docs/models/o3 (fetched 2026-09-18), which says "
         "'o3 is succeeded by GPT-5'. OpenAI 'Upcoming deprecations' table (read 2026-11-22; "
         "the page now lists one table instead of dated sections): recommended replacement "
         "'gpt-6.1-sol' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row "
+        "'Dec 11, 2026 | o3 , o3-2025-04-16 | Deprecated | gpt-6.2-sol | Jun 11, 2026'. The "
+        "recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are "
+        "unchanged.",
     },
     {
         "id": "o3-pro-2025-06-10",
@@ -395,16 +406,20 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "deprecated_at": "2026-06-11",
         "retired_at": "2026-12-11",
-        "replacement_id": "gpt-6.1-sol",
+        "replacement_id": "gpt-6.2-sol",
         "aliases": ["o3-pro"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Replacement cell read 2026-11-05: 'gpt-5.6-sol (reasoning.mode: pro)'. Alias per "
         "https://developers.openai.com/api/docs/models/o3-pro (fetched 2026-09-18). OpenAI "
         "'Upcoming deprecations' table (read 2026-11-22; the page now lists one table "
         "instead of dated sections): recommended replacement 'gpt-6.1-sol (reasoning.mode: "
         "pro) in the Responses API' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the "
+        "raw page: row 'Dec 11, 2026 | o3-pro , o3-pro-2025-06-10 | Deprecated | "
+        "gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, 2026'. The "
+        "recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are "
+        "unchanged.",
     },
     {
         "id": "gpt-5.6-sol",
@@ -463,18 +478,18 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-image-2.6-sunburst",
         "aliases": ["gpt-image-2-2026-04-21"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one "
         "table instead of dated sections): shutdown Feb 10, 2027, 'gpt-image-2, "
         "gpt-image-2-2026-04-21', Deprecated, recommended replacement "
         "'gpt-image-2.6-sunburst or gpt-image-2.6-flare' (the first is carried), notice "
         "date Nov 10, 2026. Until 2026-11-22 this entry was active. An image model. Re-read "
-        "2026-11-27 from the raw page: dates and replacement unchanged. The row's dated "
-        "snapshot gpt-image-2-2026-04-21 is carried as an alias since 2026-11-29: the "
-        "gpt-image-2 model page (https://developers.openai.com/api/docs/models/gpt-image-2, "
-        "read 2026-11-29) lists it as the snapshot behind the gpt-image-2 alias, and "
-        "OpenAI's List models endpoint (GET /v1/models, 2026-11-29) gave it shutdown_date "
-        "2027-02-10.",
+        "2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. The "
+        "row's dated snapshot gpt-image-2-2026-04-21 is carried as an alias since "
+        "2026-11-29: the gpt-image-2 model page "
+        "(https://developers.openai.com/api/docs/models/gpt-image-2, read 2026-11-29) lists "
+        "it as the snapshot behind the gpt-image-2 alias, and OpenAI's List models endpoint "
+        "(GET /v1/models, 2026-11-29) gave it shutdown_date 2027-02-10.",
         "modality": "image",
     },
     {
@@ -486,10 +501,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-08-05",
         "replacement_id": "claude-opus-4-8",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-06-05: Claude Opus 4.1 model'; note on the page: 'This model was "
-        "retired August 5, 2026.' Re-read 2026-11-27 from the raw page: dates and "
-        "replacement unchanged.",
+        "retired August 5, 2026.' Re-read 2026-11-27 and 2026-12-03 from the raw page: "
+        "dates and replacement unchanged.",
     },
     {
         "id": "claude-sonnet-4-20250514",
@@ -500,11 +515,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-06-15",
         "replacement_id": "claude-sonnet-5-5",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-04-14: Claude Sonnet 4 and Claude Opus 4 models'; 'These models were "
         "retired June 15, 2026.' The row's recommended replacement read 2026-11-05 is "
-        "claude-sonnet-5-5 (claude-sonnet-4-6 when read 2026-09-17). Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "claude-sonnet-5-5 (claude-sonnet-4-6 when read 2026-09-17). Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-opus-4-20250514",
@@ -515,10 +530,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-06-15",
         "replacement_id": "claude-opus-4-8",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-04-14: Claude Sonnet 4 and Claude Opus 4 models'; 'These models were "
-        "retired June 15, 2026.' Re-read 2026-11-27 from the raw page: dates and "
-        "replacement unchanged.",
+        "retired June 15, 2026.' Re-read 2026-11-27 and 2026-12-03 from the raw page: dates "
+        "and replacement unchanged.",
     },
     {
         "id": "claude-opus-4-8",
@@ -527,13 +542,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "active",
         "aliases": [],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: Active; tentative retirement 'Not sooner than May 28, 2027'. A "
         "floor the vendor publishes, not an announced date. Per "
         "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions "
         "(fetched 2026-09-18) a 4.6-generation id is not an alias: it is the snapshot. "
-        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 from the "
-        "raw page: dates and replacement unchanged.",
+        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-opus-4-7",
@@ -542,12 +557,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "active",
         "aliases": [],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: Active; tentative retirement 'Not sooner than April 16, 2027'. "
         "Per https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions "
         "(fetched 2026-09-18) a 4.6-generation id is not an alias: it is the snapshot. "
-        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 from the "
-        "raw page: dates and replacement unchanged.",
+        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-opus-4-6",
@@ -556,13 +571,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "active",
         "aliases": [],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: Active; tentative retirement 'Not sooner than February 5, "
         "2027'. Per "
         "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions "
         "(fetched 2026-09-18) a 4.6-generation id is not an alias: it is the snapshot. "
-        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 from the "
-        "raw page: dates and replacement unchanged.",
+        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-opus-4-5-20251101",
@@ -574,7 +589,7 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "claude-opus-5-5",
         "aliases": ["claude-opus-4-5"],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-26): Deprecated, deprecated November 23, 2026, "
         "tentative retirement date January 22, 2027. Section '2026-11-23: Claude Opus 4.5 "
         "model': retirement date January 22, 2027, recommended replacement claude-opus-5-5; "
@@ -586,7 +601,8 @@ SEED_MODELS: list[dict[str, Any]] = [
         "the same date. Until 2026-11-23 the page listed it as Active (tentative retirement "
         "'Not sooner than November 24, 2026', read 2026-11-22). Alias per "
         "https://platform.claude.com/docs/en/models/opus-4-5/overview (fetched 2026-09-18). "
-        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged.",
+        "Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement "
+        "unchanged.",
     },
     {
         "id": "claude-opus-5-5",
@@ -594,13 +610,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-opus-5",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-26): Active; tentative retirement 'Not sooner "
         "than September 22, 2027'. A floor the vendor publishes, not an announced date. "
         "Named on the same page as the recommended replacement for "
         "claude-opus-4-5-20251101. The models overview (read 2026-11-26) gives "
-        "claude-opus-5-5 as its Claude API ID and alias. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "claude-opus-5-5 as its Claude API ID and alias. Re-read 2026-11-27 and 2026-12-03 "
+        "from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-sonnet-4-6",
@@ -609,13 +625,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "active",
         "aliases": [],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: Active; tentative retirement 'Not sooner than February 17, "
         "2027'. Per "
         "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions "
         "(fetched 2026-09-18) a 4.6-generation id is not an alias: it is the snapshot. "
-        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 from the "
-        "raw page: dates and replacement unchanged.",
+        "Listed under the docs sidebar's 'Legacy models' group. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-sonnet-5-5",
@@ -623,29 +639,30 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-sonnet-5",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: Active; tentative retirement 'Not sooner than September 28, "
         "2027'. Named on the same page as the recommended replacement for "
         "claude-sonnet-4-5-20250929 and claude-sonnet-4-20250514. Its own model page was "
-        "not fetched. Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "not fetched. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged.",
     },
     {
         "id": "claude-sonnet-4-5-20250929",
         "provider": "anthropic",
         "family": "claude-sonnet-4",
-        "status": "deprecated",
+        "status": "retired",
         "deprecated_at": "2026-09-30",
         "retired_at": "2026-11-30",
         "replacement_id": "claude-sonnet-5-5",
         "aliases": ["claude-sonnet-4-5"],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
-        "notes": "Model status table: Deprecated, deprecated September 30, 2026, tentative "
-        "retirement date November 30, 2026. Section '2026-09-30: Claude Sonnet 4.5 model': "
-        "'On September 30, 2026, Anthropic notified developers using Claude Sonnet 4.5 of "
-        "its upcoming retirement on the Claude API.' Row: retirement November 30, 2026, "
-        "recommended replacement claude-sonnet-5-5. Vertex AI "
+        "fetched_at": "2026-12-03",
+        "notes": "Model status table (read 2026-11-05 to 2026-11-27): Deprecated, deprecated "
+        "September 30, 2026, tentative retirement date November 30, 2026. Section "
+        "'2026-09-30: Claude Sonnet 4.5 model': 'On September 30, 2026, Anthropic notified "
+        "developers using Claude Sonnet 4.5 of its upcoming retirement on the Claude API.' "
+        "Row: retirement November 30, 2026, recommended replacement claude-sonnet-5-5. "
+        "Vertex AI "
         "(https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deprecations/partner-models, "
         "'Last updated 2026-11-04 UTC'): 'Anthropic's Claude Sonnet 4.5 on Google Cloud is "
         "deprecated as of September 29, 2026 and will be shut down on November 30, 2026', "
@@ -653,7 +670,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retirement 'Not sooner than September 29, 2026', read 2026-09-17). Alias per "
         "https://platform.claude.com/docs/en/models/sonnet-4-5/overview (fetched "
         "2026-09-18). Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged.",
+        "unchanged. Re-read 2026-12-03 from the raw page: status table "
+        "'claude-sonnet-4-5-20250929 | Retired | September 30, 2026 | November 30, 2026'; "
+        "retirement table 'November 30, 2026 | claude-sonnet-4-5-20250929 | "
+        "claude-sonnet-5-5'.",
     },
     {
         "id": "claude-haiku-4-5",
@@ -662,13 +682,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "active",
         "aliases": ["claude-haiku-4-5-20251001"],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table row 'claude-haiku-4-5-20251001': Active; tentative retirement "
         "'Not sooner than October 15, 2026'. The vendor's policy is at least 60 days' "
         "notice before retirement. The haiku page (fetched 2026-09-18): 'claude-haiku-4-5 "
         "is a convenience alias that resolves to the pinned snapshot "
-        "claude-haiku-4-5-20251001'; status 'Active (latest)'. Re-read 2026-11-27 from the "
-        "raw page: dates and replacement unchanged.",
+        "claude-haiku-4-5-20251001'; status 'Active (latest)'. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-haiku-5-5",
@@ -676,11 +696,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-haiku-5",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-26): Active; tentative retirement 'Not sooner "
         "than October 7, 2027'. A floor the vendor publishes, not an announced date. The "
         "models overview (read 2026-11-26) gives claude-haiku-5-5 as its Claude API ID. "
-        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged.",
+        "Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement "
+        "unchanged.",
     },
     {
         "id": "gemini-omni-flash-preview",
@@ -796,12 +817,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "retired_at": "2026-12-13",
         "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Vertex AI lifecycle table (read 2026-11-22): December 13, 2026, replacement "
         "gemini-3.8-live (blank when read 2026-09-17; gemini-3.8-live is a live audio id "
         "and is not transcribed), release date December 12, 2025. The Gemini API page has "
-        "no row with this id. A live audio model. Re-read 2026-11-27 from the raw page: "
-        "dates and replacement unchanged.",
+        "no row with this id. A live audio model. Re-read 2026-11-27 and 2026-12-03 from "
+        "the raw page: dates and replacement unchanged.",
         "modality": "audio",
     },
     {
@@ -844,13 +865,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2027-01-28",
         "replacement_id": "gemini-4-hydrogen",
         "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Vertex AI lifecycle table ('Last updated 2026-11-20 UTC'): released July 21, 2026, "
         "retirement January 28, 2027, replacement gemini-4-hydrogen ('No retirement date "
         "announced' when read 2026-09-17). The Gemini API deprecations page (read "
         "2026-11-22): 'No shutdown date announced'. The earlier date, Vertex's, is carried "
-        "(see _note); `watch` counts it inside its notice window. Re-read 2026-11-27 from "
-        "the raw page: dates and replacement unchanged.",
+        "(see _note); `watch` counts it inside its notice window. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gemini-3.5-flash",
@@ -940,7 +961,7 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-6-luna",
         "aliases": ["gpt-4o"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we "
         "notified developers using certain GPT-4 series models of their deprecation and "
         "removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4o "
@@ -948,11 +969,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "'Fine-tuned versions of these models follow the same shutdown schedule as their "
         "underlying base models.' Until 2026-11-05 this entry was active, read from the "
         "gpt-4o model page, which names it the default snapshot for the gpt-4o alias on "
-        "2026-09-18. Re-read 2026-11-27 from the raw page: dates and replacement unchanged. "
-        "Read 2026-11-29: the deprecations page's row lists only dated snapshot ids, not "
-        "gpt-4o, and the page names the Models API's shutdown_date field for monitoring "
-        "shutdowns programmatically; GET /v1/models/gpt-4o returned shutdown_date "
-        "2027-01-14 for gpt-4o itself, and GET /v1/models listed the same.",
+        "2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged. Read 2026-11-29: the deprecations page's row lists only "
+        "dated snapshot ids, not gpt-4o, and the page names the Models API's shutdown_date "
+        "field for monitoring shutdowns programmatically; GET /v1/models/gpt-4o returned "
+        "shutdown_date 2027-01-14 for gpt-4o itself, and GET /v1/models listed the same.",
     },
     {
         "id": "gpt-4o-2024-11-20",
@@ -963,15 +984,15 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2027-01-14",
         "replacement_id": "gpt-6-luna",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we "
         "notified developers using certain GPT-4 series models of their deprecation and "
         "removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4o "
         "(gpt-4o-2024-08-06, gpt-4o-2024-11-20)', recommended replacement gpt-6-luna. "
         "'Fine-tuned versions of these models follow the same shutdown schedule as their "
         "underlying base models.' Until 2026-11-05 this entry was active, read from its "
-        "model page on 2026-09-18. Re-read 2026-11-27 from the raw page: dates and "
-        "replacement unchanged.",
+        "model page on 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: "
+        "dates and replacement unchanged.",
     },
     {
         "id": "gpt-4o-mini-2024-07-18",
@@ -983,7 +1004,7 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-6-luna",
         "aliases": ["gpt-4o-mini"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we "
         "notified developers using certain GPT-4 series models of their deprecation and "
         "removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4o "
@@ -991,12 +1012,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "versions of these models follow the same shutdown schedule as their underlying "
         "base models.' Until 2026-11-05 this entry was active, read from the gpt-4o-mini "
         "model page, which names it the default snapshot for the gpt-4o-mini alias on "
-        "2026-09-18. Re-read 2026-11-27 from the raw page: dates and replacement unchanged. "
-        "Read 2026-11-29: the deprecations page's row lists only the dated snapshot id, not "
-        "gpt-4o-mini, and the page names the Models API's shutdown_date field for "
-        "monitoring shutdowns programmatically; GET /v1/models/gpt-4o-mini returned "
-        "shutdown_date 2027-01-14 for gpt-4o-mini itself, and GET /v1/models listed the "
-        "same.",
+        "2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
+        "replacement unchanged. Read 2026-11-29: the deprecations page's row lists only the "
+        "dated snapshot id, not gpt-4o-mini, and the page names the Models API's "
+        "shutdown_date field for monitoring shutdowns programmatically; GET "
+        "/v1/models/gpt-4o-mini returned shutdown_date 2027-01-14 for gpt-4o-mini itself, "
+        "and GET /v1/models listed the same.",
     },
     {
         "id": "gpt-4.1-2025-04-14",
@@ -1008,7 +1029,7 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-6-luna",
         "aliases": ["gpt-4.1"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we "
         "notified developers using certain GPT-4 series models of their deprecation and "
         "removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, "
@@ -1016,11 +1037,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "versions of these models follow the same shutdown schedule as their underlying "
         "base models.' Until 2026-11-05 this entry was active, read from the gpt-4.1 model "
         "page, which names it the default snapshot for the gpt-4.1 alias on 2026-09-18. "
-        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Read "
-        "2026-11-29: the deprecations page's row lists only the dated snapshot id, not "
-        "gpt-4.1, and the page names the Models API's shutdown_date field for monitoring "
-        "shutdowns programmatically; GET /v1/models/gpt-4.1 returned shutdown_date "
-        "2027-01-14 for gpt-4.1 itself, and GET /v1/models listed the same.",
+        "Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement "
+        "unchanged. Read 2026-11-29: the deprecations page's row lists only the dated "
+        "snapshot id, not gpt-4.1, and the page names the Models API's shutdown_date field "
+        "for monitoring shutdowns programmatically; GET /v1/models/gpt-4.1 returned "
+        "shutdown_date 2027-01-14 for gpt-4.1 itself, and GET /v1/models listed the same.",
     },
     {
         "id": "gpt-4.1-mini-2025-04-14",
@@ -1032,7 +1053,7 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-6-luna",
         "aliases": ["gpt-4.1-mini"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we "
         "notified developers using certain GPT-4 series models of their deprecation and "
         "removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, "
@@ -1040,12 +1061,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "'Fine-tuned versions of these models follow the same shutdown schedule as their "
         "underlying base models.' Until 2026-11-05 this entry was active, read from the "
         "gpt-4.1-mini model page, which names it the default snapshot for the gpt-4.1-mini "
-        "alias on 2026-09-18. Re-read 2026-11-27 from the raw page: dates and replacement "
-        "unchanged. Read 2026-11-29: the deprecations page's row lists only the dated "
-        "snapshot id, not gpt-4.1-mini, and the page names the Models API's shutdown_date "
-        "field for monitoring shutdowns programmatically; GET /v1/models/gpt-4.1-mini "
-        "returned shutdown_date 2027-01-14 for gpt-4.1-mini itself, and GET /v1/models "
-        "listed the same.",
+        "alias on 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates "
+        "and replacement unchanged. Read 2026-11-29: the deprecations page's row lists only "
+        "the dated snapshot id, not gpt-4.1-mini, and the page names the Models API's "
+        "shutdown_date field for monitoring shutdowns programmatically; GET "
+        "/v1/models/gpt-4.1-mini returned shutdown_date 2027-01-14 for gpt-4.1-mini itself, "
+        "and GET /v1/models listed the same.",
     },
     {
         "id": "gpt-5.1-2025-11-13",
@@ -1054,15 +1075,18 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "deprecated_at": "2026-10-01",
         "retired_at": "2027-04-01",
-        "replacement_id": "gpt-6-sol",
+        "replacement_id": "gpt-6.2-sol",
         "aliases": ["gpt-5.1"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-10-01: GPT-5.3-Codex, GPT-5.1, GPT-5.4-Nano': 'The following models "
         "are deprecated and will be removed from the API on April 1, 2027, with six months’ "
         "notice.' Row: gpt-5.1 -> gpt-6-sol. The page names the alias; this snapshot is "
         "that alias's default per its model page fetched 2026-09-18. Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the "
+        "raw page: row 'Apr 1, 2027 | gpt-5.1 , gpt-5.1-2025-11-13 | Deprecated | "
+        "gpt-6.2-sol | Oct 1, 2026'. The recommended replacement moved from gpt-6-sol to "
+        "gpt-6.2-sol; the dates are unchanged.",
     },
     {
         "id": "gpt-5.2-2025-12-11",
@@ -1120,12 +1144,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "replacement_id": "gpt-6-luna",
         "aliases": ["gpt-5.4-nano"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2026-10-01: GPT-5.3-Codex, GPT-5.1, GPT-5.4-Nano': 'The following models "
         "are deprecated and will be removed from the API on April 1, 2027, with six months’ "
         "notice.' Row: gpt-5.4-nano -> gpt-6-luna. The page names the alias; this snapshot "
         "is that alias's default per its model page fetched 2026-09-18. Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-5.4-pro-2026-03-05",
@@ -1179,11 +1203,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2025-10-27",
         "aliases": ["o1-mini"],
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Deprecations page entry 2025-04-28, shutdown October 27, 2025. The model page "
         "(https://developers.openai.com/api/docs/models/o1-mini) says 'we recommend using "
         "the newer o3-mini model', itself retiring 2026-10-23; no replacement is carried. "
-        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged.",
+        "Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement "
+        "unchanged.",
     },
     {
         "id": "chatgpt-4o-latest",
@@ -1193,11 +1218,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2025-11-18",
         "retired_at": "2026-02-17",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Deprecations page entry 2025-11-18, shutdown February 17, 2026. Model page "
         "(https://developers.openai.com/api/docs/models/chatgpt-4o-latest): 'has been "
-        "deprecated and removed from the API'. Re-read 2026-11-27 from the raw page: dates "
-        "and replacement unchanged.",
+        "deprecated and removed from the API'. Re-read 2026-11-27 and 2026-12-03 from the "
+        "raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-5-chat-latest",
@@ -1207,10 +1232,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-04-22",
         "retired_at": "2026-07-23",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Deprecations page entry 2026-04-22, shutdown July 23, 2026. The model page still "
-        "serves and names no snapshot. Re-read 2026-11-27 from the raw page: dates and "
-        "replacement unchanged.",
+        "serves and names no snapshot. Re-read 2026-11-27 and 2026-12-03 from the raw page: "
+        "dates and replacement unchanged.",
     },
     {
         "id": "gpt-5.1-chat-latest",
@@ -1220,10 +1245,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-04-22",
         "retired_at": "2026-07-23",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Deprecations page entry 2026-04-22, shutdown July 23, 2026. Model page: 'We "
-        "recommend GPT-6 Astra for most API usage'. Re-read 2026-11-27 from the raw page: "
-        "dates and replacement unchanged.",
+        "recommend GPT-6 Astra for most API usage'. Re-read 2026-11-27 and 2026-12-03 from "
+        "the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-5.2-chat-latest",
@@ -1233,10 +1258,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-05-08",
         "retired_at": "2026-08-10",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Deprecations page entry 2026-05-08, shutdown August 10, 2026. Model page: 'This "
         "model has been deprecated. We recommend GPT-6 Astra for most API usage.' Re-read "
-        "2026-11-27 from the raw page: dates and replacement unchanged.",
+        "2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-5.3-chat-latest",
@@ -1246,10 +1271,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-05-08",
         "retired_at": "2026-08-10",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Deprecations page entry 2026-05-08, shutdown August 10, 2026. Model page: 'This "
         "model has been deprecated. We recommend GPT-6 Astra for most API usage.' Re-read "
-        "2026-11-27 from the raw page: dates and replacement unchanged.",
+        "2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-fable-5-1",
@@ -1271,11 +1296,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-fable-5",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-26): Active; tentative retirement 'Not sooner "
         "than November 9, 2027'. A floor the vendor publishes, not an announced date. The "
         "models overview (read 2026-11-26) gives claude-fable-5-2 as its Claude API ID. "
-        "Re-read 2026-11-27 from the raw page: dates and replacement unchanged.",
+        "Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement "
+        "unchanged.",
     },
     {
         "id": "claude-opus-5",
@@ -1328,10 +1354,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-09-28",
         "replacement_id": "gpt-5.6-terra",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2025-09-26: Legacy GPT model snapshots' under Upcoming deprecations: "
         "shutdown September 28, 2026. Replacement cell: gpt-5.6-terra. Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-3.5-turbo-1106",
@@ -1342,10 +1368,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-09-28",
         "replacement_id": "gpt-5.6-terra",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2025-09-26: Legacy GPT model snapshots' under Upcoming deprecations: "
         "shutdown September 28, 2026. Replacement cell: gpt-5.6-terra. Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "babbage-002",
@@ -1356,10 +1382,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-09-28",
         "replacement_id": "gpt-5.6-terra",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2025-09-26: Legacy GPT model snapshots' under Upcoming deprecations: "
         "shutdown September 28, 2026. Replacement cell: gpt-5.6-terra. Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "davinci-002",
@@ -1370,10 +1396,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-09-28",
         "replacement_id": "gpt-5.6-terra",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Section '2025-09-26: Legacy GPT model snapshots' under Upcoming deprecations: "
         "shutdown September 28, 2026. Replacement cell: gpt-5.6-terra. Re-read 2026-11-27 "
-        "from the raw page: dates and replacement unchanged.",
+        "and 2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gemini-2.0-flash",
@@ -1407,11 +1433,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-06-09",
         "replacement_id": "claude-mythos-5",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-22): Deprecated, deprecated June 9, 2026, "
         "tentative retirement date 'To be announced'. Migration to claude-mythos-5 per the "
-        "page note read 2026-09-17. Re-read 2026-11-27 from the raw page: dates and "
-        "replacement unchanged.",
+        "page note read 2026-09-17. Re-read 2026-11-27 and 2026-12-03 from the raw page: "
+        "dates and replacement unchanged.",
     },
     {
         "id": "claude-mythos-5",
@@ -1419,13 +1445,13 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-mythos",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-26): Active; tentative retirement 'Not sooner "
         "than June 9, 2027'. A floor the vendor publishes, not an announced date. Named as "
         "the migration target for claude-mythos-preview in a deprecations-page note read "
         "2026-09-17; the page read 2026-11-26 names no replacement for it. Not listed on "
-        "the models overview fetched 2026-09-18. Re-read 2026-11-27 from the raw page: "
-        "dates and replacement unchanged.",
+        "the models overview fetched 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the "
+        "raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-mythos-5-1",
@@ -1433,12 +1459,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-mythos",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-26), API model name claude-mythos-5-1: Active; "
         "tentative retirement 'Not sooner than September 1, 2027'. A floor the vendor "
         "publishes, not an announced date. The models overview (read 2026-11-26) names "
-        "Claude Mythos 5.1 but gives no API ID for it. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "Claude Mythos 5.1 but gives no API ID for it. Re-read 2026-11-27 and 2026-12-03 "
+        "from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "claude-mythos-5-2",
@@ -1446,12 +1472,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-mythos",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table (read 2026-11-26), API model name claude-mythos-5-2: Active; "
         "tentative retirement 'Not sooner than November 9, 2027'. A floor the vendor "
         "publishes, not an announced date. The models overview (read 2026-11-26) names "
-        "Claude Mythos 5.2 but gives no API ID for it. Re-read 2026-11-27 from the raw "
-        "page: dates and replacement unchanged.",
+        "Claude Mythos 5.2 but gives no API ID for it. Re-read 2026-11-27 and 2026-12-03 "
+        "from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gpt-6-sol",
@@ -1461,7 +1487,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "source_url": "https://developers.openai.com/api/docs/deprecations",
         "fetched_at": "2026-11-05",
         "notes": "Named on the deprecations page (section '2026-10-01: GPT-5.3-Codex, GPT-5.1, "
-        "GPT-5.4-Nano') as a recommended replacement; its own model page was not fetched.",
+        "GPT-5.4-Nano') as a recommended replacement; its own model page was not fetched. "
+        "Read 2026-12-03 from the raw page: the page no longer names gpt-6-sol; the rows "
+        "that named it now name gpt-6.2-sol, so fetched_at keeps the last read that named "
+        "it.",
     },
     {
         "id": "gpt-6-luna",
@@ -1505,7 +1534,22 @@ SEED_MODELS: list[dict[str, Any]] = [
         "notes": "Named in the OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now "
         "lists one table instead of dated sections) as the recommended replacement for "
         "gpt-5, gpt-5-pro, o3 and o3-pro (shutdown Dec 11, 2026). Its own model page was "
-        "not fetched.",
+        "not fetched. Read 2026-12-03 from the raw page: the page no longer names "
+        "gpt-6.1-sol; the rows that named it now name gpt-6.2-sol, so fetched_at keeps the "
+        "last read that named it.",
+    },
+    {
+        "id": "gpt-6.2-sol",
+        "provider": "openai",
+        "family": "gpt-6.2",
+        "status": "active",
+        "source_url": "https://developers.openai.com/api/docs/deprecations",
+        "fetched_at": "2026-12-03",
+        "notes": "Named in the OpenAI 'Upcoming deprecations' table (read 2026-12-03 from the raw "
+        "page) as the recommended replacement for gpt-5, o3 (shutdown Dec 11, 2026), "
+        "gpt-5.1 and gpt-5.3-codex (shutdown Apr 1, 2027; gpt-5.3-codex is not in the "
+        "registry), and, with reasoning.mode: pro in the Responses API, for gpt-5-pro and "
+        "o3-pro. Its own model page was not fetched.",
     },
     {
         "id": "gpt-6.1-terra",
@@ -1552,11 +1596,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "deprecated_at": "2026-11-05",
         "retired_at": "2027-02-01",
         "source_url": "https://developers.openai.com/api/docs/deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one "
         "table instead of dated sections): shutdown Feb 1, 2027, Deprecated, the "
-        "replacement cell names no model, notice date Nov 5, 2026. Re-read 2026-11-27 from "
-        "the raw page: dates and replacement unchanged.",
+        "replacement cell names no model, notice date Nov 5, 2026. Re-read 2026-11-27 and "
+        "2026-12-03 from the raw page: dates and replacement unchanged.",
     },
     {
         "id": "gemini-omni-1.2-flash",
@@ -1595,10 +1639,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-02-19",
         "replacement_id": "claude-sonnet-5-5",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: 'claude-3-7-sonnet-20250219 | Retired | October 28, 2025 | "
         "February 19, 2026'; retirement table: 'February 19, 2026 | "
-        "claude-3-7-sonnet-20250219 | claude-sonnet-5-5'.",
+        "claude-3-7-sonnet-20250219 | claude-sonnet-5-5'. Re-read 2026-12-03 from the raw "
+        "page: dates and replacement unchanged.",
     },
     {
         "id": "claude-3-5-haiku-20241022",
@@ -1609,10 +1654,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-02-19",
         "replacement_id": "claude-haiku-4-5",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: 'claude-3-5-haiku-20241022 | Retired | December 19, 2025 | "
         "February 19, 2026'; retirement table names claude-haiku-4-5-20251001, which the "
-        "registry carries as an alias of claude-haiku-4-5.",
+        "registry carries as an alias of claude-haiku-4-5. Re-read 2026-12-03 from the raw "
+        "page: dates and replacement unchanged.",
     },
     {
         "id": "claude-3-haiku-20240307",
@@ -1623,10 +1669,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "retired_at": "2026-04-20",
         "replacement_id": "claude-haiku-4-5",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Model status table: 'claude-3-haiku-20240307 | Retired | February 19, 2026 | April "
         "20, 2026'; retirement table names claude-haiku-4-5-20251001, which the registry "
-        "carries as an alias of claude-haiku-4-5.",
+        "carries as an alias of claude-haiku-4-5. Re-read 2026-12-03 from the raw page: "
+        "dates and replacement unchanged.",
     },
     {
         "id": "gemini-4-neon",
@@ -1634,11 +1681,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "gemini-4",
         "status": "active",
         "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Vertex AI lifecycle table ('Last updated 2026-11-24 UTC', read 2026-11-27): "
         "released November 18, 2026, 'No retirement date announced'. The Gemini API "
         "deprecations page also lists it with 'No shutdown date announced' (its Markdown "
-        "rendering, read 2026-11-27; see the registry _note on that page).",
+        "rendering, read 2026-11-27; not confirmed in a rendering browser). Re-read "
+        "2026-12-03 from the raw Vertex page: dates and replacement unchanged.",
     },
     {
         "id": "gemini-4-carbon",
@@ -1646,24 +1694,37 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "gemini-4",
         "status": "active",
         "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-        "fetched_at": "2026-11-27",
+        "fetched_at": "2026-12-03",
         "notes": "Vertex AI lifecycle table ('Last updated 2026-11-24 UTC', read 2026-11-27): "
         "released November 10, 2026, 'No retirement date announced'. The Gemini API "
-        "deprecations page also lists it with 'No shutdown date announced' (its Markdown "
-        "rendering, read 2026-11-27; see the registry _note on that page).",
+        "deprecations page also lists it with 'No shutdown date announced' (read in a "
+        "rendering browser on 2026-12-03). Re-read 2026-12-03 from the raw Vertex page: "
+        "dates and replacement unchanged.",
     },
     {
         "id": "gemini-4-argon",
         "provider": "google",
         "family": "gemini-4",
-        "status": "active",
-        "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-        "fetched_at": "2026-11-27",
-        "notes": "Vertex AI lifecycle table ('Last updated 2026-11-24 UTC', read 2026-11-27): "
-        "released October 13, 2026, 'October 13, 2027 or later'. An 'or later' date is a "
-        "floor, not an announced retirement, so none is carried. The Gemini API "
-        "deprecations page also lists it with 'No shutdown date announced' (its Markdown "
-        "rendering, read 2026-11-27; see the registry _note on that page).",
+        "status": "deprecated",
+        "retired_at": "2026-12-15",
+        "replacement_id": "gemini-4-carbon",
+        "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+        "fetched_at": "2026-12-03",
+        "notes": "Gemini API deprecations page (source_url, which redirects to "
+        "https://aistudio.google.com/docs/deprecations; the page is client-rendered, so it "
+        "was read in a rendering browser on 2026-12-03): row 'gemini-4-argon | October 13, "
+        "2026 | December 15, 2026 | gemini-4-carbon (gemini-4-argon is deprecated. "
+        "Effective December 15, 2026, API requests will automatically route to "
+        "gemini-4-carbon. Consider gemini-4-neon for faster responses.)'; callout: "
+        "'gemini-4-argon is deprecated. Effective December 15, 2026, it will no longer be "
+        "available to select in Google AI Studio. API requests to gemini-4-argon will "
+        "automatically route to gemini-4-carbon at Gemini 4 Carbon rates.' After that date "
+        "the id still answers, from a different model. The Vertex AI lifecycle table (read "
+        "2026-11-27, unchanged when re-read 2026-12-03) lists it released October 13, 2026 "
+        "with 'October 13, 2027 or later', a floor, not an announced date. The Gemini API "
+        "date is the earlier one, so it is carried (see _note); once it passes while Vertex "
+        "still lists the id as available, the entry carries Vertex's date (none announced) "
+        "and quotes this one.",
     },
 ]
 # --- END SEED ---

@@ -54,11 +54,13 @@ of OpenAI-compatible
 hosts. **Nothing in Modelpin polls provider feeds**: the registry is refreshed when a release
 ships, so it is only as current as the release you installed (`--registry <path>` points at a
 newer file). Registry re-read against OpenAI's and Anthropic's deprecation pages and Google's
-Vertex AI lifecycle table on 27 Nov 2026: 67 of its 106 entries carry that date (each entry's
-`fetched_at` gives its date). Azure OpenAI and Amazon Bedrock set their own dates, which can
-differ: o3's retirement date was 19 Nov 2026 on Azure but is 11 Dec 2026 on OpenAI; Claude
-Sonnet 4.5 retires on the Anthropic API and Vertex AI on 30 Nov 2026, but reaches end-of-life on
-Bedrock on 8 Apr 2027 in commercial regions and 27 Apr 2027 in its us-gov regions. Sources:
+Vertex AI lifecycle table, and for gemini-4-argon against Google's Gemini API deprecations page
+(the registry's other Gemini API entries keep earlier dates), on 3 Dec 2026: 67 of its 107
+entries carry that date (each entry's `fetched_at` gives its date). Azure OpenAI and Amazon
+Bedrock set their own dates, which can differ: o3's retirement date was 19 Nov 2026 on Azure and
+11 Dec 2026 on OpenAI; Claude Sonnet 4.5 retired on the Anthropic API on 30 Nov 2026, the date
+Vertex AI also gave, but reaches end-of-life on Bedrock on 8 Apr 2027 in commercial regions and
+27 Apr 2027 in its us-gov regions. Sources:
 Azure's
 [retirement schedule](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule)
 and Bedrock's
