@@ -50,6 +50,9 @@ permissions: {}
 jobs:
   model-check:
     runs-on: ubuntu-latest
+    # MP-425. OPENAI_API_KEY is an environment secret of `ci-main`, whose deployment branch rule
+    # allows `main` only: a dispatch from any other branch gets no key.
+    environment: ci-main
     permissions:
       contents: read
     steps:
