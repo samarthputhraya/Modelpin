@@ -386,7 +386,8 @@ jobs:
               print(f"ok: {ver} is new to the index")
           PY
 
-  # Builds the exact bytes that get uploaded, then re-verifies AND EXECUTES those bytes.
+  # Builds the exact bytes that get uploaded and re-verifies them; the `smoke` job below
+  # EXECUTES them. This job runs only the hash-locked toolchain and this repository's code.
   # Nothing in ci.yml ever inspected them: tests/test_packaging_contents.py builds its own wheel
   # from a sanitized COPY of the tree, and ci.yml's wheel-smoke builds a third one into
   # RUNNER_TEMP and throws it away. The asymmetry decides it -- the checks below cost about a
@@ -421,19 +422,17 @@ jobs:
           test -z "$(ls -d build dist ./*.egg-info 2>/dev/null)" || {
             echo "tree is not clean after rm"; exit 1; }
 
-          # Every version pinned exactly. `[build-system] requires = ["setuptools>=77"]` is an
-          # unbounded floor, and setuptools is not a spectator here: it is executed code that
-          # sits next to dist/ and it DECIDES THE PUBLISHED BYTES. ops/RUNBOOK.md#toolchain-
-          # pinning already caps ruff and black for exactly this reason; the thing that
-          # produces the artifact deserves the same treatment. Bump these deliberately, in
-          # their own commit, like any other pin.
-          python -m pip install --disable-pip-version-check "pip==26.2.1"
-          python -m pip install \
-            "build==1.5.0" \
-            "setuptools==84.0.0" \
-            "wheel==0.48.0" \
-            "twine==7.0.0" \
-            "pytest==9.1.1"
+          # Every package pinned by version AND hash, the whole closure included, not only the
+          # five tools named in .github/release/toolchain.in. `[build-system] requires =
+          # ["setuptools>=77"]` is an unbounded floor, and setuptools is not a spectator here:
+          # it is executed code that sits next to dist/ and it DECIDES THE PUBLISHED BYTES. So
+          # does every package it or its neighbours import, which an exact pin on the five
+          # alone left free to change. `--require-hashes` refuses any file whose hash is not in
+          # the lock. Bump deliberately, in its own pull request (the regenerate command is at
+          # the top of toolchain.txt); ci.yml's release-toolchain job proves the lock installs
+          # and builds on every pull request.
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/release/toolchain.txt
 
           # --no-isolation so the pins above ARE the build backend, instead of `build`
           # resolving a fresh setuptools from PyPI inside an isolated env where the pin cannot
@@ -539,30 +538,6 @@ jobs:
                 f"sdist {len(members)} members, top-level clean")
           PY
 
-      # The contract check above never opens a file -- it reasons about a member LIST, so a
-      # wheel missing 22 of its 25 modules passes it. Nothing else in this repo executes the
-      # bytes that ship: ci.yml's wheel-smoke runs on `push`/`pull_request` and builds its own
-      # throwaway wheel. This is the keyless, README-free subset of that job, moved to the one
-      # side of the upload where failure is still recoverable.
-      - name: Install the real wheel into a fresh venv and run it
-        env:
-          VER: ${{ needs.version-gate.outputs.version }}
-        run: |
-          python -m venv "$RUNNER_TEMP/smoke"
-          VB="$RUNNER_TEMP/smoke/bin"
-          "$VB/python" -m pip install --disable-pip-version-check --upgrade "pip==26.2.1"
-          # No -e. No ".". No [providers]. No [dev]. Exactly what `pip install modelpin` gives
-          # a stranger.
-          "$VB/python" -m pip install dist/*.whl
-          cd "$RUNNER_TEMP"   # NOT the checkout: cwd must not supply examples/, data/, or a
-                              # modelpin/ dir that shadows site-packages on sys.path[0]
-          "$VB/modelpin" version | tee v1.txt
-          "$VB/mp" version | tee v2.txt      # both console scripts; losing one is silent
-          grep -qF "modelpin $VER" v1.txt
-          grep -qF "modelpin $VER" v2.txt
-          # Surface with no CLI path into it, so it needs its own assertion.
-          "$VB/python" -P -c "from modelpin.watcher import load_registry, get_model; r = load_registry(); assert r, 'registry empty'; assert get_model('claude-opus-4-8'), 'known id missing'; print(f'registry ok: {len(r)} models')"
-
       # Checks only that the long description renders on PyPI. It is NOT the packaging contract
       # above and must never be described as one -- a wheel full of stowaways sails through it.
       # The publish action runs it again (verify-metadata defaults to true); this copy is
@@ -593,17 +568,65 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  # The contract check in `build` never opens a file -- it reasons about a member LIST, so a
+  # wheel missing 22 of its 25 modules passes it. Nothing else in this repo executes the bytes
+  # that ship: ci.yml's wheel-smoke runs on `push`/`pull_request` and builds its own throwaway
+  # wheel. This is the keyless, README-free subset of that job, on the side of the upload where
+  # failure is still recoverable.
+  # A job of its own on purpose: it installs the wheel's dependencies from PyPI UNPINNED, exactly
+  # what `pip install modelpin` gives a stranger, so it must not run where the artifact is made.
+  # In `build` that closure ran beside dist/ before the digests were recorded. Here it can fail
+  # the release but cannot change the bytes: the publish job checks them against the digests
+  # `build` recorded, and this job uploads nothing.
+  smoke:
+    needs: [version-gate, build]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.11"      # the floor, as in `build`
+
+      - name: Fetch the artifacts built above
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: dist
+          path: dist
+
+      - name: Install the real wheel into a fresh venv and run it
+        env:
+          VER: ${{ needs.version-gate.outputs.version }}
+          WHL: ${{ needs.version-gate.outputs.whl }}
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          VB="$RUNNER_TEMP/smoke/bin"
+          "$VB/python" -m pip install --disable-pip-version-check --upgrade "pip==26.2.1"
+          # No -e. No ".". No [providers]. No [dev]. Exactly what `pip install modelpin` gives
+          # a stranger.
+          "$VB/python" -m pip install "dist/$WHL"
+          cd "$RUNNER_TEMP"   # NOT the workspace: cwd must not supply a modelpin/ dir that
+                              # shadows site-packages on sys.path[0]
+          "$VB/modelpin" version | tee v1.txt
+          "$VB/mp" version | tee v2.txt      # both console scripts; losing one is silent
+          grep -qF "modelpin $VER" v1.txt
+          grep -qF "modelpin $VER" v2.txt
+          # Surface with no CLI path into it, so it needs its own assertion.
+          "$VB/python" -P -c "from modelpin.watcher import load_registry, get_model; r = load_registry(); assert r, 'registry empty'; assert get_model('claude-opus-4-8'), 'known id missing'; print(f'registry ok: {len(r)} models')"
+
   # The ONLY job with id-token: write, and the only job that runs no project code: no checkout,
   # no pip install, no build backend, no entry point of ours. A job holding this permission
   # exposes ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN to every step and every child process, so any
   # poisoned build dependency in the job above could otherwise mint a PyPI upload token without
   # ever touching dist/. That separation is the strongest mitigation available here and is the
   # whole reason build and publish are two jobs.
-  # Honest limit: this protects the CREDENTIAL, not the ARTIFACT. A compromised build job can
-  # still put a backdoored wheel into the artifact, and it will be published and attested with a
-  # perfectly valid identity. Attestations prove provenance, never correctness.
+  # Honest limit: this protects the CREDENTIAL, not the ARTIFACT. The build job now runs only
+  # the hash-locked toolchain and this repository's code, and the unpinned install moved to
+  # `smoke`, which cannot change the bytes. But a package that was already compromised when it
+  # was locked, or a compromised commit here, still yields a backdoored wheel that is published
+  # and attested with a perfectly valid identity. Attestations prove provenance, never
+  # correctness.
   publish:
-    needs: [version-gate, build]
+    needs: [version-gate, build, smoke]
     # The publish action is Linux-only and hard-fails on anything else; do not let this inherit
     # ci.yml's windows-latest habit, and never give this job a `container:`.
     runs-on: ubuntu-latest

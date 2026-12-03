@@ -76,6 +76,28 @@ jobs:
       - name: Type check (mypy)
         run: mypy modelpin --ignore-missing-imports
 
+  # The release build's lock (.github/release/*.txt) is otherwise used only on release day, by
+  # release.yml's build job. This proves on every pull request that it still installs with
+  # --require-hashes on the release's runner and Python and builds both artifacts, so a stale
+  # or broken lock is found here, not after a tag is pushed.
+  release-toolchain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.11"      # release.yml's build job uses the floor too
+
+      - name: Install the locked toolchain and build, as release.yml does
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/release/toolchain.txt
+          python -m build --no-isolation --outdir "$RUNNER_TEMP/dist"
+          twine check --strict "$RUNNER_TEMP"/dist/*
+
   # MP-01 / #28. The `test` job above installs with `-e` and runs from the checkout, which
   # removes BOTH preconditions of the bug it failed to catch: an editable install resolves
   # repo-root paths, and cwd supplies examples/ and data/. This bug class is invisible to
