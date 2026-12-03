@@ -100,7 +100,7 @@ def test_a_bad_request_is_not_retried(monkeypatch, no_backoff):
             400, json={"error": {"code": 400, "message": "bad", "status": "INVALID_ARGUMENT"}}
         )
 
-    with pytest.raises(Exception):
+    with pytest.raises(Exception):  # noqa: B017 -- pins the retry count, not the SDK's error class
         _call(_client_with_transport(monkeypatch, handler))
     assert state["n"] == 1
 
@@ -109,6 +109,6 @@ def test_without_retry_options_the_sdk_would_not_retry_at_all(monkeypatch, no_ba
     """Pins the root cause, so a later 'simplification' that drops `http_options` fails here."""
     monkeypatch.setattr(google_provider, "_HTTP_OPTIONS", None)
     handler, state = _flaky(1)
-    with pytest.raises(Exception):
+    with pytest.raises(Exception):  # noqa: B017 -- pins the retry count, not the SDK's error class
         _call(_client_with_transport(monkeypatch, handler))
     assert state["n"] == 1

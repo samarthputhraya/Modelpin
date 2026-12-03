@@ -330,7 +330,7 @@ def _scenario_row(md, scenario_id="s1"):
     header, sep, row = cells(header_line), cells(sep_line), cells(row_line)
     assert len(row) == len(header), f"row has {len(row)} cells, header has {len(header)}"
     assert len(sep) == len(header), f"separator has {len(sep)} cells, header has {len(header)}"
-    return dict(zip(header, row))
+    return dict(zip(header, row, strict=True))
 
 
 def test_report_md_table_renders_the_argument_sub_signal():

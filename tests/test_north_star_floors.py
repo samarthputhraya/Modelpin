@@ -36,7 +36,7 @@ def _runs(model: str, outputs: list[str], refused: list[bool] | None = None) -> 
     refused = refused or [False] * len(outputs)
     return [
         Trace(scenario_id="s", model_id=model, run_idx=i, final_output=o, refused=r)
-        for i, (o, r) in enumerate(zip(outputs, refused))
+        for i, (o, r) in enumerate(zip(outputs, refused, strict=True))
     ]
 
 

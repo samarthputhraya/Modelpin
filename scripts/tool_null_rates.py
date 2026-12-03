@@ -53,7 +53,7 @@ def compositions(n: int, k: int):
 def multinomial(counts: tuple[int, ...], probs: tuple[float, ...]) -> float:
     coef = factorial(sum(counts))
     pr = 1.0
-    for c, p in zip(counts, probs):
+    for c, p in zip(counts, probs, strict=False):  # as before: pairs up to the shorter
         coef //= factorial(c)
         pr *= p**c
     return coef * pr
@@ -61,7 +61,7 @@ def multinomial(counts: tuple[int, ...], probs: tuple[float, ...]) -> float:
 
 def _side(counts: tuple[int, ...]) -> list[Trace]:
     out: list[Trace] = []
-    for shape, c in zip(SHAPES, counts):
+    for shape, c in zip(SHAPES, counts, strict=False):  # counts may cover fewer shapes
         out.extend(
             Trace(
                 scenario_id="s",

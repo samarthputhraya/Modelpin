@@ -83,7 +83,11 @@ def _subset_dir(tmp_path: Path, *keep: str, name: str = "") -> Path:
     satisfied by the PATH, not by any disclosure. Two assertions in this module were passing
     for that reason. The name is now content-independent so a directory can never stand in
     for the thing under test."""
-    slug = hashlib.md5("|".join(keep).encode()).hexdigest()[:8] if keep else "none"
+    slug = (
+        hashlib.md5("|".join(keep).encode(), usedforsecurity=False).hexdigest()[:8]
+        if keep
+        else "none"
+    )
     d = tmp_path / (name or f"scen-{slug}")
     d.mkdir(parents=True, exist_ok=True)
     for sid in keep:

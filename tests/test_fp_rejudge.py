@@ -225,7 +225,9 @@ def test_rejudge_reuses_the_stored_replay_and_never_constructs_an_adapter(monkey
     _, dst_rows = fp.load_artifact(str(dst))
     assert {r["key"] for r in dst_rows} == {r["key"] for r in src_rows}
     for a, b in zip(
-        sorted(src_rows, key=lambda r: r["key"]), sorted(dst_rows, key=lambda r: r["key"])
+        sorted(src_rows, key=lambda r: r["key"]),
+        sorted(dst_rows, key=lambda r: r["key"]),
+        strict=True,
     ):
         assert a["base_traces"] == b["base_traces"], "the rejudged trial re-used the traces"
         assert a["cand_traces"] == b["cand_traces"]

@@ -216,4 +216,4 @@ if __name__ == "__main__":
         main()
     except ProviderError as exc:
         print(f"\nerror: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) from None

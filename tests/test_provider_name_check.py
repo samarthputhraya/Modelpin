@@ -41,7 +41,8 @@ def test_every_name_the_factory_serves_passes_the_check(name: str) -> None:
         get_adapter(name)
     except ValueError as exc:  # the factory's own unknown-provider error
         pytest.fail(f"get_adapter({name!r}) rejected a name the early check accepts: {exc}")
-    except Exception:  # a missing key or SDK is the adapter's business, not the name's
+    # A missing key or SDK is the adapter's business, not the name's.
+    except Exception:  # noqa: S110
         pass
 
 

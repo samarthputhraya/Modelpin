@@ -51,7 +51,7 @@ def _calls(model: str, names: list[str], qs: list[str] | None = None) -> list[Tr
             final_output="ok",
             tool_calls=[ToolCall(name=n, arguments={"q": q})],
         )
-        for i, (n, q) in enumerate(zip(names, qs))
+        for i, (n, q) in enumerate(zip(names, qs, strict=True))
     ]
 
 

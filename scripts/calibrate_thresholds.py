@@ -202,4 +202,4 @@ if __name__ == "__main__":
         main()
     except ProviderError as exc:
         print(f"\nerror: {exc}\n(network/provider issue — retry when connectivity is stable)")
-        raise SystemExit(1)
+        raise SystemExit(1) from None
