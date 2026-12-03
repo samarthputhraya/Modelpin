@@ -259,7 +259,20 @@ def _init_output(tmp_path, monkeypatch, model: str) -> str:
 
 def test_init_says_when_the_configured_model_is_retiring(tmp_path, monkeypatch):
     """MP-313. `[M] 2026-11-24` first-run audit: `init` configured `claude-sonnet-4-5`, six
-    days from retirement, and said nothing about it; the date was only in `modelpin watch`."""
+    days from retirement, and said nothing about it; the date was only in `modelpin watch`.
+
+    `[M] 2026-12-03` the registry now marks the entry retired, as Anthropic's page does, and a
+    retired status outranks the calendar. The date is pinned to 2026-11-24, so the registry is
+    pinned to that day too: the one entry this test reads is replayed as still deprecated."""
+    import modelpin.watcher as watcher
+    from modelpin.models import ModelStatus
+
+    sonnet = "claude-sonnet-4-5-20250929"
+    as_of_then = [
+        m.model_copy(update={"status": ModelStatus.deprecated}) if m.id == sonnet else m
+        for m in watcher.load_registry()
+    ]
+    monkeypatch.setattr(watcher, "load_registry", lambda path=None: as_of_then)
     out = _init_output(tmp_path, monkeypatch, "claude-sonnet-4-5")
     assert "claude-sonnet-4-5 is due to retire on 2026-11-30, in 6 days" in out, out
     assert "Record its baseline before then" in out
