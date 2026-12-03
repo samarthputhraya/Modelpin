@@ -6,6 +6,7 @@
 [![PyPI](https://img.shields.io/pypi/v/modelpin.svg)](https://pypi.org/project/modelpin/)
 [![Python](https://img.shields.io/pypi/pyversions/modelpin.svg)](https://pypi.org/project/modelpin/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/samarthputhraya/modelpin/blob/main/LICENSE)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17438/badge)](https://www.bestpractices.dev/projects/17438)
 
 Your app runs on a language model. The provider ships a new version, or retires the one you use.
 **Modelpin replays your app's real requests on the new model, tells you whether its behavior
