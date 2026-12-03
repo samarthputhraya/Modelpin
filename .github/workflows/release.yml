@@ -283,9 +283,11 @@ jobs:
           cat "$RUNNER_TEMP/checks.tsv"
           python - "$RUNNER_TEMP/checks.tsv" <<'PY'
           import sys
-          # The six contexts branch protection requires on main. Hardcoded: reading branch
+          # The six CI contexts branch protection requires on main. Hardcoded: reading branch
           # protection needs admin scope, which GITHUB_TOKEN cannot be granted. `types` joined
           # main's required checks with MP-12 (#138); this list missed it until 2026-12-03.
+          # `owner-approval` (merge-gate.yml, MP-438) is also required, but on pull requests
+          # only: it never runs on a commit on main, so it is not listed here.
           required = ["test (3.11)", "test (3.12)", "test (3.13)", "types",
                       "wheel-smoke (ubuntu-latest)", "wheel-smoke (windows-latest)"]
           latest = {}

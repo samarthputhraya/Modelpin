@@ -46,6 +46,8 @@ _PINNED_FILES = ["action.yml"] + sorted(
 @pytest.mark.parametrize("rel", _PINNED_FILES)
 def test_every_third_party_action_is_pinned_to_a_commit_sha(rel: str) -> None:
     path = _ROOT / rel
+    if "uses:" not in path.read_text(encoding="utf-8"):
+        return  # no action at all (merge-gate.yml runs one `echo`): nothing to pin
     refs = _third_party_uses(path)
     assert refs, f"found no third-party `uses:` in {rel} -- this guard is checking nothing"
     floating = [r for r in refs if not _SHA.search(r)]
