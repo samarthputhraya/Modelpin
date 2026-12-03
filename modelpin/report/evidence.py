@@ -142,5 +142,5 @@ def pick_examples(baseline: list[Trace], candidate: list[Trace]) -> tuple[Exampl
     new_shape = [t for t in candidate if _shape(t) not in seen_shapes]
     new_behavior = [t for t in candidate if _behavior(t) not in seen]
     cand = _typical(new_shape or new_behavior or candidate)
-    assert cand is not None
+    assert cand is not None  # noqa: S101 -- narrows the type for mypy; not input validation
     return Example.of(base), Example.of(cand)

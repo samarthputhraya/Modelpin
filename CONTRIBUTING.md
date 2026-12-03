@@ -33,12 +33,14 @@ convenience that could drift from it.
 ## The gate (must stay green)
 
 ```bash
-pytest            # the full offline suite — no live API calls, no key required
-ruff check .      # linter
-black .           # formatter (line length 100)
+pytest                                   # the full offline suite: no live API calls, no key required
+ruff check .                             # linter: pyflakes, pycodestyle, bugbear (B) and bandit (S) rules
+black --check .                          # formatter check (line length 100)
+mypy modelpin --ignore-missing-imports   # type checker
 ```
 
-Run these before every PR. CI enforces all three.
+Run these before every PR. CI enforces all four. A lint finding is fixed, or silenced on its own
+line with `# noqa: <code>` and a reason; the per-folder exceptions are in `pyproject.toml`.
 
 ---
 
@@ -70,18 +72,17 @@ If you're adding to or modifying `diff/`, add a golden test that exercises the c
 
 ## Commit style
 
-[Conventional commits](https://www.conventionalcommits.org/):
+Write the subject as one plain sentence saying what changed, for the person who will read the
+history later. Name the issue or backlog id in parentheses when there is one:
 
 ```
-feat: add Anthropic adapter
-fix(diff): fold Unicode apostrophe glyphs in refusal detector
-docs: clarify cross-vendor judge setup in README
-test: add golden test for tool-call subset match
+The release gate requires the types check too, and a test derives its required list from ci.yml's jobs
+The README relative-link guard now also checks the target of a badge written as an image-wrapped link (MP-441)
 ```
 
-Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
-
-Keep the subject line under 72 characters. Body is optional but useful for anything non-obvious (design choice, calibration result, edge case discovered).
+A body is optional but useful for anything non-obvious (a design choice, a calibration result, an
+edge case you found). The maintainer squash-merges pull requests, so the pull request title
+becomes the commit on `main`.
 
 ---
 
@@ -89,7 +90,8 @@ Keep the subject line under 72 characters. Body is optional but useful for anyth
 
 - [ ] `pytest` passes (all tests, offline)
 - [ ] `ruff check .` clean
-- [ ] `black .` clean (no diff)
+- [ ] `black --check .` clean (no diff)
+- [ ] `mypy modelpin --ignore-missing-imports` clean
 - [ ] New code has tests — including a golden/offline test for any diff engine change
 - [ ] No hardcoded API keys or credentials anywhere
 - [ ] If you changed a trust claim (FP rate, thresholds, verdict logic), the PR body explains the evidence

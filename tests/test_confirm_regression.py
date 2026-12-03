@@ -75,8 +75,8 @@ def test_a_non_regression_replays_nothing():
         final, traces = confirm_regression(
             first,
             [],
-            replay_more=lambda: calls.append("replay") or [],
-            rediff=lambda t: calls.append("diff") or first,
+            replay_more=lambda calls=calls: calls.append("replay") or [],
+            rediff=lambda t, calls=calls, first=first: calls.append("diff") or first,
         )
         assert final is first and traces == [] and calls == [], verdict
 

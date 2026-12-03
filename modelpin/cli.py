@@ -2597,7 +2597,7 @@ def check(
             )
         ]:
             console.print(_note)
-        raise typer.Exit(code=EXIT_UNMEASURED)
+        raise typer.Exit(code=EXIT_UNMEASURED) from None
     # [M] MP-116: an uneven baseline is scored correctly per scenario (MP-72), but it splits
     # the run into a measured half and a structurally blind half, and NOTHING said so -- the
     # posted report then led with a green clearance. Reported, not raised: `load_baseline` is
@@ -3166,7 +3166,9 @@ def _archive_path(store: Path, from_model: str, to_model: str, stamp: str | None
     # (`[Errno 2] No such file or directory`) and the run record with it. Over the limit, the
     # ids are replaced by a short digest; the report itself still names both models.
     if len(str((directory / f"{stem}-99.json").resolve())) > _MAX_ARCHIVE_PATH:
-        digest = hashlib.sha1(f"{from_model}|{to_model}".encode()).hexdigest()[:8]
+        digest = hashlib.sha1(
+            f"{from_model}|{to_model}".encode(), usedforsecurity=False
+        ).hexdigest()[:8]
         stem = f"check-{stamp}-{digest}"
     candidate = directory / f"{stem}.md"
     n = 2

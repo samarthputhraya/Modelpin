@@ -1938,8 +1938,8 @@ if __name__ == "__main__":
         main()
     except ProviderError as exc:
         print(f"\nerror: {exc}\n(network/provider issue — retry when connectivity is stable)")
-        raise SystemExit(1)
+        raise SystemExit(1) from None
     except KeyboardInterrupt:
         print("\ninterrupted. Every trial that reached a verdict is in the artifact; re-run the")
         print("same command with --resume to continue from there.")
-        raise SystemExit(130)
+        raise SystemExit(130) from None

@@ -343,7 +343,7 @@ def _scenario_files():
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
             Scenario(**data)
-        except Exception:
+        except Exception:  # noqa: S112 -- files that are not scenarios are skipped
             continue
         out[f] = data
     return out

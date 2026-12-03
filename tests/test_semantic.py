@@ -131,7 +131,7 @@ def test_the_judge_is_asked_baseline_first_candidate_second():
     judge = _StrictExcept([])
     semantic_divergence_flags(_traces(["A", "A"]), _traces(["Z"]), judge)
     assert judge.asked, "the judge was never consulted"
-    for reference, candidate in judge.asked:
+    for _reference, candidate in judge.asked:
         assert candidate == "Z" or candidate == "A", judge.asked
     assert (
         "A",

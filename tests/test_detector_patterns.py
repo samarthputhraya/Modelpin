@@ -134,7 +134,9 @@ def test_the_one_token_edit_reaches_scan_not_just_the_regex():
     assert src.count('_O_SERIES_DIGITS = "134"') == 1
     edited = types.ModuleType("detector_with_o5")
     edited.__file__ = det.__file__
-    exec(compile(src.replace('"134"', '"1345"', 1), det.__file__, "exec"), edited.__dict__)
+    exec(  # noqa: S102 -- compiles the detector with one constant edited, on purpose
+        compile(src.replace('"134"', '"1345"', 1), det.__file__, "exec"), edited.__dict__
+    )
     assert [m for m, _ in edited._models_in('MODEL = "o5-mini"')] == ["o5-mini"]
     assert det._models_in('MODEL = "o5-mini"') == []  # and today, unedited, it stays out
 
