@@ -1,0 +1,34 @@
+name: Merge gate
+
+# MP-438. Every pull request waits for the owner's approval before it can merge.
+#
+# Why: the token an unattended agent session uses (fine-grained, Contents: write) can push a
+# branch and could merge its own pull request once the required checks are green -- GitHub
+# lets Contents: write merge. This job runs in the `merge-approval` environment, whose only
+# required reviewer is the owner, and `owner-approval` is a required status check on `main`.
+# Approving the job needs the Deployments permission, which that token does not hold, so only
+# the owner, in the browser, can let a pull request through.
+#
+# The job runs no code from the pull request: no checkout, no secrets, no token permissions.
+# It runs on pull requests only, never on a commit on `main`, so release.yml's gate does not
+# list it (it checks the commit being released, which never ran this job).
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: merge-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  owner-approval:
+    name: owner-approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: merge-approval
+    permissions: {}
+    steps:
+      - name: Approved by the owner
+        run: echo "The owner approved this pull request in the merge-approval environment."
