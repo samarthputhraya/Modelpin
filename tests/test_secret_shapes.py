@@ -167,19 +167,41 @@ def test_a_multi_line_pem_is_redacted_whole_not_just_its_header() -> None:
     assert scrubbed.startswith("config dump:") and scrubbed.endswith("end")
 
 
-def _scrub_seconds(headers: int, repeats: int = 3) -> float:
-    """Best-of-`repeats` wall time to scrub `headers` unterminated PEM BEGIN lines.
+def _best_scrub_seconds(text: str, repeats: int = 3) -> float:
+    """Best-of-`repeats` wall time to scrub `text`. Every growth-ratio test below uses it.
 
     Best-of, not mean: a scheduler preemption can only ever make a sample slower, so the
     minimum is the closest estimate of the work itself that this clock can give.
+
     """
-    text = "-----BEGIN RSA PRIVATE KEY-----\n" * headers
     best = float("inf")
     for _ in range(repeats):
         t0 = time.perf_counter()
         scrub_secrets(text)
         best = min(best, time.perf_counter() - t0)
     return best
+
+
+def _best_pair_seconds(small: str, large: str, repeats: int = 5) -> tuple[float, float]:
+    """Best-of-`repeats` times for `small` and `large`, sampled INTERLEAVED.
+
+    `[M] 2026-12-03` (MP-437) the JWT and Basic-auth ratio tests timed each size ONCE and failed
+    about 1 suite run in 125: a fast sample of the small input and a slow one of the large
+    pushed a ~4x ratio past 8x (one gate failure; then 4 of 500 and 3 of 500 with each test
+    repeated on an idle machine). Best-of-3 per size, timed one size after the other, still
+    left 1 auth ratio in 1,000 at 8.2x: the clock speed can change between the two blocks.
+    Alternating the samples puts both minimums in the same stretch of time.
+    """
+    best_small = best_large = float("inf")
+    for _ in range(repeats):
+        best_small = min(best_small, _best_scrub_seconds(small, repeats=1))
+        best_large = min(best_large, _best_scrub_seconds(large, repeats=1))
+    return best_small, best_large
+
+
+def _scrub_seconds(headers: int, repeats: int = 3) -> float:
+    """Best-of-`repeats` wall time to scrub `headers` unterminated PEM BEGIN lines."""
+    return _best_scrub_seconds("-----BEGIN RSA PRIVATE KEY-----\n" * headers, repeats)
 
 
 def test_many_unterminated_pem_headers_do_not_go_quadratic() -> None:
@@ -231,21 +253,13 @@ def test_scrubbing_a_realistic_error_message_is_not_slow_enough_to_notice() -> N
     )
 
 
-def _scrub_eyj_seconds(count: int) -> float:
-    text = "eyJ" * count
-    t0 = time.perf_counter()
-    scrub_secrets(text)
-    return time.perf_counter() - t0
-
-
 def test_a_long_run_of_jwt_prefixes_does_not_go_quadratic() -> None:
     """MP-337. `[M] 2026-11-27` FP review: the first draft of the JWT pattern left its
     segments unbounded, and every `eyJ` in one long run scanned to the run's end and
     backtracked looking for the `.`: 100 KB of `eyJ` took 18.4 s, quadrupling per doubling.
     Segments are now capped and possessive. Measured as a growth RATIO, for the reason the
     PEM test above gives: 4x the input costs ~4x linear and ~16x quadratic."""
-    small = _scrub_eyj_seconds(5_000)
-    large = _scrub_eyj_seconds(20_000)
+    small, large = _best_pair_seconds("eyJ" * 5_000, "eyJ" * 20_000)
     assert small > 1e-3, f"5,000 prefixes scrubbed in {small:.6f} s -- too fast to time a ratio"
     ratio = large / small
     assert ratio < 8.0, (
@@ -269,11 +283,8 @@ def test_a_basic_auth_credential_is_removed_in_every_form_it_appears_in() -> Non
     assert scrub_secrets(prose) == prose
 
 
-def _scrub_auth_spaces_seconds(count: int) -> float:
-    text = "Authorization:" + " " * count + "x"
-    t0 = time.perf_counter()
-    scrub_secrets(text)
-    return time.perf_counter() - t0
+def _auth_spaces(count: int) -> str:
+    return "Authorization:" + " " * count + "x"
 
 
 def test_a_long_whitespace_run_after_the_header_name_does_not_go_quadratic() -> None:
@@ -281,8 +292,7 @@ def test_a_long_whitespace_run_after_the_header_name_does_not_go_quadratic() -> 
     split one long whitespace run every possible way; "Authorization:" + 8,000 spaces took
     0.37 s, quadrupling per doubling. Each run is now bounded and possessive. A growth ratio,
     for the reason the PEM test gives."""
-    small = _scrub_auth_spaces_seconds(25_000)
-    large = _scrub_auth_spaces_seconds(100_000)
+    small, large = _best_pair_seconds(_auth_spaces(25_000), _auth_spaces(100_000))
     if small < 1e-3:
         small = 1e-3  # too fast to time: the bound below is then on `large` alone
     assert (
