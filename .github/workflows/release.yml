@@ -256,9 +256,10 @@ jobs:
       #   - ancestry: proves it is on main. But with a non-squash merge, every commit of a
       #     branch becomes an ancestor of main while only the branch HEAD was ever checked.
       # Together they are a real release gate. Branch protection alone is not: it does not
-      # cover tags, and enforce_admins is false. The tag rulesets (27901107, 28192564) stop a
-      # tag being moved, not a wrong commit being tagged, so these two checks still matter.
-      - name: Gate — the tagged commit is on main AND passed the four required checks
+      # cover tags (enforce_admins is on, but it says nothing about which commit a tag names).
+      # The tag rulesets (27901107, 28192564) stop a tag being moved, not a wrong commit being
+      # tagged, so these two checks still matter.
+      - name: Gate — the tagged commit is on main AND passed the required checks
         env:
           EVENT_SHA: ${{ github.sha }}
           GH_TOKEN: ${{ github.token }}
@@ -282,9 +283,10 @@ jobs:
           cat "$RUNNER_TEMP/checks.tsv"
           python - "$RUNNER_TEMP/checks.tsv" <<'PY'
           import sys
-          # The five contexts branch protection requires on main. Hardcoded: reading branch
-          # protection needs admin scope, which GITHUB_TOKEN cannot be granted.
-          required = ["test (3.11)", "test (3.12)", "test (3.13)",
+          # The six contexts branch protection requires on main. Hardcoded: reading branch
+          # protection needs admin scope, which GITHUB_TOKEN cannot be granted. `types` joined
+          # main's required checks with MP-12 (#138); this list missed it until 2026-12-03.
+          required = ["test (3.11)", "test (3.12)", "test (3.13)", "types",
                       "wheel-smoke (ubuntu-latest)", "wheel-smoke (windows-latest)"]
           latest = {}
           for line in open(sys.argv[1], encoding="utf-8"):
@@ -637,8 +639,9 @@ jobs:
       # gate you think you have is doing nothing.
       # It is a real gate against accident and against a narrowly-scoped leaked credential --
       # the job pauses before any step runs, so nothing here executes until a human approves.
-      # It is NOT a defence against account takeover: with enforce_admins false and one
-      # maintainer, the same account approves the deployment and can edit the environment.
+      # It is NOT a defence against account takeover: with one maintainer, the same account
+      # approves the deployment and can edit the environment (enforce_admins changes nothing
+      # here).
       name: pypi
       url: https://pypi.org/p/modelpin
     permissions:

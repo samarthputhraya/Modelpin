@@ -308,3 +308,35 @@ def test_the_sdist_allowlist_covers_everything_manifest_in_ships() -> None:
         + ". The release build job will REFUSE TO PUBLISH. Re-measure the list against "
         "MANIFEST.in -- do not loosen the contract."
     )
+
+
+def test_the_release_gate_requires_every_check_main_requires() -> None:
+    """The publish gate keeps its own hardcoded list of required check names (reading branch
+    protection needs admin scope, which GITHUB_TOKEN cannot have). `[M] 2026-12-03` that list
+    still had the five checks of November after `types` became required on main (MP-12, #138),
+    so a release would have passed a commit whose type check failed. The expected names are
+    derived from ci.yml's own jobs and matrices, so a renamed job or a new matrix leg fails here.
+    `release-toolchain` is deliberately not required: it proves the lock, not the code."""
+    import ast
+
+    import yaml
+
+    root = _repo_root()
+    release = (root / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    m = re.search(r"required = (\[[^\]]*\])", release)
+    assert m, "release.yml no longer has a `required = [...]` list in its gate"
+    gate = set(ast.literal_eval(m.group(1)))
+
+    jobs = yaml.safe_load((root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))[
+        "jobs"
+    ]
+    expected = {f"test ({v})" for v in jobs["test"]["strategy"]["matrix"]["python-version"]}
+    expected.add("types")
+    expected |= {f"wheel-smoke ({os_})" for os_ in jobs["wheel-smoke"]["strategy"]["matrix"]["os"]}
+    assert (
+        gate == expected
+    ), f"release.yml's gate requires {sorted(gate)}; ci.yml produces {sorted(expected)}. " "Missing: " + ", ".join(
+        sorted(expected - gate)
+    ) + "; extra: " + ", ".join(
+        sorted(gate - expected)
+    )
