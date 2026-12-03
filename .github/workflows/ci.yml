@@ -40,10 +40,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install (with providers + dev extras)
+      # MP-429. Every package is pinned by version AND hash (.github/ci/README.md), so a test run
+      # installs only these files, not whatever PyPI serves that minute. The project itself goes
+      # in last, with --no-deps, so it cannot pull in anything the lock does not list.
+      - name: Install (with providers + dev extras, hash-locked)
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[providers,dev]"
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/ci/dev.txt
+          python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
 
       - name: Lint (ruff)
         run: ruff check .
@@ -68,10 +72,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install (with providers + dev extras)
+      - name: Install (with providers + dev extras, hash-locked)
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[providers,dev]"
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/ci/dev.txt
+          python -m pip install --disable-pip-version-check --no-deps --no-build-isolation -e .
 
       - name: Type check (mypy)
         run: mypy modelpin --ignore-missing-imports
@@ -140,7 +145,8 @@ jobs:
           # A stale egg-info makes setuptools ship files the current pyproject no longer
           # selects — a false green that has already fooled one packaging experiment.
           rm -rf build dist ./*.egg-info
-          python -m pip install --upgrade pip build
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
+          python -m pip install --disable-pip-version-check --require-hashes -r .github/ci/build.txt
           python -m build --wheel --outdir "$SMOKE_TMP/dist"
 
       # Fail HERE, not three steps later: names the packaging defect instead of letting it
@@ -177,7 +183,9 @@ jobs:
           VENV_BIN="$SMOKE_TMP/venv/bin"
           [ -d "$VENV_BIN" ] || VENV_BIN="$SMOKE_TMP/venv/Scripts"
           echo "VENV_BIN=$VENV_BIN" >> "$GITHUB_ENV"
-          "$VENV_BIN/python" -m pip install --upgrade pip
+          "$VENV_BIN/python" -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
+          # The wheel's own dependencies stay UNPINNED on purpose: this step exists to install
+          # exactly what `pip install modelpin` gives a stranger today (MP-429 keeps it so).
           # No -e. No ".". No [providers]. No [dev]. Exactly what `pip install modelpin`
           # gives a stranger — which also tests the README's "a bare install runs the
           # offline fake path with no provider SDKs" claim.
@@ -280,7 +288,7 @@ jobs:
           python -m venv "$SMOKE_TMP/customer"
           CB="$SMOKE_TMP/customer/bin"
           [ -d "$CB" ] || CB="$SMOKE_TMP/customer/Scripts"
-          "$CB/python" -m pip install --upgrade pip
+          "$CB/python" -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
           WHL=$(ls "$SMOKE_TMP"/dist/*.whl)
           # `[M] 2026-09-12` Windows-only failure. MSYS converts a Git Bash path to Windows
           # form only when it is passed to a native program as a bare path; `${WHL}[providers]`
@@ -294,5 +302,6 @@ jobs:
           python -m venv "$SMOKE_TMP/audit"
           AB="$SMOKE_TMP/audit/bin"
           [ -d "$AB" ] || AB="$SMOKE_TMP/audit/Scripts"
-          "$AB/python" -m pip install --upgrade pip pip-audit
+          "$AB/python" -m pip install --disable-pip-version-check --require-hashes -r .github/release/pip.txt
+          "$AB/python" -m pip install --disable-pip-version-check --require-hashes -r .github/ci/audit.txt
           "$AB/python" -m pip_audit -r "$SMOKE_TMP/customer-freeze.txt" --no-deps --progress-spinner off
