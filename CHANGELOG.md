@@ -39,6 +39,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   code: the check is still advisory, and can mark a scenario as a minor change but never fails
   a build on its own. The new artifact is `examples/calibration/results/arg-gate-price.json`;
   the 2026-08-25 one is beside it, dated.
+- **`modelpin watch` knows six more models.** Claude 3.7 Sonnet
+  (`claude-3-7-sonnet-20250219`), Claude 3.5 Haiku (`claude-3-5-haiku-20241022`) and Claude 3
+  Haiku (`claude-3-haiku-20240307`), all retired, and Gemini 4 Neon, Carbon and Argon
+  (`gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`). Neon and Carbon are active; Argon
+  is deprecated (see below). Each used to be reported as unknown. So did `gpt-image-2-2026-04-21`, the dated snapshot that OpenAI's
+  deprecations page lists beside `gpt-image-2`. It is now an alias of `gpt-image-2`, with the
+  same 10 Feb 2027 shutdown.
+- **The registry was re-read on 27 Nov 2026.** For 60 entries, the retirement date, the notice
+  date where the page states one, and the replacement are unchanged on the OpenAI, Anthropic
+  and Vertex AI pages. `gemini-3.7-flash` now names the Vertex AI page its retirement date
+  comes from.
+- **The registry was re-read on 3 Dec 2026.** OpenAI now names `gpt-6.2-sol` as the replacement
+  for `gpt-5`, `o3` and `gpt-5.1` (and, with `reasoning.mode: pro` in the Responses API, for
+  `gpt-5-pro` and `o3-pro`); `gpt-6.2-sol` is now in the registry. `claude-sonnet-4-5-20250929`
+  is listed as retired (30 Nov 2026). `gemini-4-argon` is deprecated on the Gemini API: from
+  15 Dec 2026 Google routes its requests to `gemini-4-carbon`; Vertex AI announces no retirement
+  date. The registry's other Gemini API entries were not re-read.
 - **The report now says when the semantic judge gave no clear verdict.** The judge reads a reply
   with no verdict as "same meaning", so a judge outage cannot fail every build. That covers an
   empty or filtered reply, a refusal, unreadable text, or a reply whose verdicts contradict
