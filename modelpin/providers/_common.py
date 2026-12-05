@@ -97,46 +97,78 @@ _APOSTROPHE_MAP: dict[int, str] = {ord(ch): "'" for ch in _APOSTROPHE_VARIANTS}
 #:   ``[\s\S]*?`` searches to the end of the text for every unterminated ``BEGIN`` header:
 #:   `[M]` 1,000 such headers took 0.354 s against 0.002 s before, quadrupling per doubling. A
 #:   real PEM key is under 4 KB; 8 KB is headroom, not a limit anyone will meet.
-_SECRET_RE = re.compile(
+_SECRET_SHAPES: tuple[str, ...] = (
     # The full PEM block first, so the key BODY is consumed with its header; the lone header
     # after it catches a block that was truncated before its END line.
-    r"-----BEGIN[A-Z ]{0,32}PRIVATE KEY-----[\s\S]{0,8192}?-----END[A-Z ]{0,32}PRIVATE KEY-----"
-    r"|-----BEGIN[A-Z ]{0,32}PRIVATE KEY-----"
-    r"|sk-[A-Za-z0-9_\-]{4,}"
-    r"|gsk_[A-Za-z0-9_\-]{10,}"
-    r"|AIza[0-9A-Za-z_\-]{10,}"
-    r"|ya29\.[A-Za-z0-9_.\-]{10,}"
-    r"|AQ\.[A-Za-z0-9_.\-]{10,}"
+    r"-----BEGIN[A-Z ]{0,32}PRIVATE KEY-----[\s\S]{0,8192}?-----END[A-Z ]{0,32}PRIVATE KEY-----",
+    r"-----BEGIN[A-Z ]{0,32}PRIVATE KEY-----",
+    r"sk-[A-Za-z0-9_\-]{4,}",
+    r"gsk_[A-Za-z0-9_\-]{10,}",
+    r"AIza[0-9A-Za-z_\-]{10,}",
+    r"ya29\.[A-Za-z0-9_.\-]{10,}",
+    r"AQ\.[A-Za-z0-9_.\-]{10,}",
     # AWS ids are always uppercase, so scoped case-sensitivity is what stops a word like
     # `asiapacificregion1234` reading as a key -- not a word boundary, which would leak an
     # id that follows `%3D`. The trailing `\b` constrains what FOLLOWS, never what precedes.
-    r"|(?-i:(?:AKIA|ASIA)[0-9A-Z]{16}\b)"
-    r"|gh[pousr]_[A-Za-z0-9]{36,}"
-    r"|github_pat_[A-Za-z0-9_]{22,}"
-    r"|AccountKey=[A-Za-z0-9+/]{20,}={0,2}"
-    r"|Bearer\s+\S+"
+    r"(?-i:(?:AKIA|ASIA)[0-9A-Z]{16}\b)",
+    r"gh[pousr]_[A-Za-z0-9]{36,}",
+    r"github_pat_[A-Za-z0-9_]{22,}",
+    r"AccountKey=[A-Za-z0-9+/]{20,}={0,2}",
+    r"Bearer\s+\S+",
     # MP-337. `[M] 2026-11-26` audit: these distinctive shapes survived scrubbing. Together
     # is a supported provider. Each body length is the vendor's format, kept long enough that
     # an identifier sharing a prefix (`hf_hub_download`, `xai-sdk`) is left alone.
-    r"|tgp_v1_[A-Za-z0-9_\-]{20,}"
-    r"|hf_[A-Za-z0-9]{30,}"
-    r"|xai-[A-Za-z0-9]{40,}"
-    r"|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"
-    r"|xox[abpors]-[A-Za-z0-9\-]{10,}"
+    r"tgp_v1_[A-Za-z0-9_\-]{20,}",
+    r"hf_[A-Za-z0-9]{30,}",
+    r"xai-[A-Za-z0-9]{40,}",
+    r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}",
+    r"xox[abpors]-[A-Za-z0-9\-]{10,}",
     # A JWT, header.payload.signature. Bounded and possessive (Python 3.11+): unbounded, each
     # `eyJ` in a long run scanned to the run's end and backtracked looking for the `.`, so
     # `[M]` 100 KB of `eyJ` took 18.4 s (FP review, 2026-11-27). A segment is never longer
     # than these caps in practice; a longer one is left unredacted rather than slow.
-    r"|eyJ[A-Za-z0-9_\-]{8,256}+\.eyJ[A-Za-z0-9_\-]{8,8192}+\.[A-Za-z0-9_\-]{8,1024}"
-    r"|1//0[A-Za-z0-9_\-]{20,}"
+    r"eyJ[A-Za-z0-9_\-]{8,256}+\.eyJ[A-Za-z0-9_\-]{8,8192}+\.[A-Za-z0-9_\-]{8,1024}",
+    r"1//0[A-Za-z0-9_\-]{20,}",
     # The header in any of the forms an error text carries it: raw (`Authorization: Basic x`),
     # a Python repr (`'Authorization': 'Basic x'`) or JSON (`"Authorization": "Basic x"`).
     # Anchored on the header name, because a bare `Basic` + word is ordinary prose. Each
     # whitespace run is bounded and possessive: two adjacent `\s*` split one long run every
     # possible way, so `[M]` "Authorization:" + 8,000 spaces took 0.37 s, x4 per doubling.
-    r"|Authorization['\"]?\s{0,16}+[:=]\s{0,16}+['\"]?\s{0,16}+Basic\s{1,16}+[A-Za-z0-9+/]{8,}={0,2}",
-    re.IGNORECASE,
+    r"Authorization['\"]?\s{0,16}+[:=]\s{0,16}+['\"]?\s{0,16}+Basic\s{1,16}+[A-Za-z0-9+/]{8,}={0,2}",
 )
+_SECRET_RE = re.compile("|".join(_SECRET_SHAPES), re.IGNORECASE)
+
+#: Each shape on its own, for `_secret_spans`. The joined pattern scans leftmost-first, so a
+#: match can swallow the PREFIX of a credential that starts inside it (SA-20): in
+#: `desk-ya29.<body>`, `sk-[A-Za-z0-9_\-]{4,}` takes `sk-ya29` and stops at the `.`, the scan
+#: resumes after it where `ya29\.` can no longer start, and the body printed. Scanning each
+#: shape alone finds that credential where it starts.
+_SECRET_EACH: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(shape, re.IGNORECASE) for shape in _SECRET_SHAPES
+)
+
+
+def _secret_spans(text: str) -> list[list[int]]:
+    """Every region of `text` that a credential shape covers, overlapping matches merged.
+
+    The joined pattern's matches (what `scrub_secrets` always redacted) plus each shape's own
+    matches, so the result covers a superset of what it covered before and never less. Spans
+    that only touch stay separate, so text with no overlap redacts exactly as before. Each
+    shape is linear on its own (the bounds and possessive runs above), so this is a constant
+    number of linear scans.
+    """
+    spans = [m.span() for m in _SECRET_RE.finditer(text)]
+    for shape in _SECRET_EACH:
+        spans.extend(m.span() for m in shape.finditer(text))
+    merged: list[list[int]] = []
+    for start, end in sorted(spans):
+        if start == end:
+            continue
+        if merged and start < merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged
 
 
 def _normalize_for_refusal(text: str) -> str:
@@ -152,7 +184,15 @@ def looks_like_refusal(text: str) -> bool:
 
 def scrub_secrets(text: str) -> str:
     """Redact key-shaped tokens so a secret can never reach the terminal or a log."""
-    return _SECRET_RE.sub("[redacted]", text or "")
+    text = text or ""
+    out: list[str] = []
+    pos = 0
+    for start, end in _secret_spans(text):
+        out.append(text[pos:start])
+        out.append("[redacted]")
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def contains_secret(text: str) -> bool:

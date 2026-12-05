@@ -53,8 +53,11 @@ _CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 
 
 def visible_controls(text: str) -> str:
-    """``text`` with each control character written out as ``\\xNN``, so it is shown, not run."""
-    return _CONTROL_CHARS.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
+    """``text`` with each control character written out as ``\\xNN``, and each bidi or
+    zero-width character as ``\\uNNNN``, so it is shown, not run or hidden (SA-22: a real
+    model's U+202E reached the console raw, where `invoice<RLO>exe.pdf` reads reversed)."""
+    shown = _CONTROL_CHARS.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
+    return _INVISIBLE.sub(lambda m: f"\\u{ord(m.group()):04x}", shown)
 
 
 def escape(text: str) -> str:
@@ -65,7 +68,17 @@ def escape(text: str) -> str:
 #: Every character that can OPEN an inline Markdown construct, plus `\\` itself -- which
 #: must be escaped too, or an attacker's pre-escaped `\\[` becomes `\\\\[`: a literal
 #: backslash followed by a live `[`. One regex pass, so nothing is ever escaped twice.
-_MD_SPECIAL = re.compile(r"([\\`*\[\]<>&!#|~@])")
+#: `<`, `>` and `&` are not in it: they become HTML entities first (``_HTML_ENTITIES``).
+_MD_SPECIAL = re.compile(r"([\\`*\[\]!#|~@])")
+
+#: SA-02. Entities, not backslash escapes, for the three characters that build HTML. A
+#: backslash escape is a MARKDOWN rule and does nothing inside a raw HTML block; an entity is
+#: inert in both, so text that reaches an HTML block by any route still cannot open a tag.
+_HTML_ENTITIES = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;"})
+
+#: MP-332. Bidirectional overrides and isolates, and zero-width characters: U+200B-U+200F,
+#: U+202A-U+202E, U+2060-U+2064, U+2066-U+2069 and U+FEFF.
+_INVISIBLE = re.compile("[​-‏‪-‮⁠-⁤⁦-⁩﻿]")
 
 
 def _md_inline(text: Any) -> str:
@@ -83,15 +96,27 @@ def _md_inline(text: Any) -> str:
     So: collapse newlines (no injected line can start a block), then backslash-escape every
     character that can open an inline construct. CommonMark permits escaping any ASCII
     punctuation and the escape is invisible once rendered, so benign text reads exactly as
-    before; `\\<` cannot open a tag, `\\[` cannot open a link, `\\&` cannot start an entity,
-    and `:` is escaped so a scheme cannot autolink. `www.` is broken separately because GFM
-    autolinks it without any punctuation this set could catch.
+    before; `\\[` cannot open a link, and `:` is escaped so a scheme cannot autolink. `<`,
+    `>` and `&` become `&lt;`, `&gt;` and `&amp;` (SA-02): those cannot open a tag or start an
+    entity in Markdown OR inside a raw HTML block, where a backslash escape is not processed.
+    `www.` is broken separately because GFM autolinks it without any punctuation this set
+    could catch.
 
     NOT for text that is already inside a code span -- escapes render literally there. Use
     ``_md_code`` for those, which returns the whole span.
     """
     s = str(text).replace("\r", "").replace("\n", " ").strip()
-    s = _MD_SPECIAL.sub(r"\\\1", s)
+    # MP-332. Bidi controls and zero-width characters reorder or hide what a reader sees, so
+    # each is written out as its code point (the backslash is escaped below and renders).
+    s = _INVISIBLE.sub(lambda m: f"\\u{ord(m.group()):04x}", s)
+    s = _MD_SPECIAL.sub(r"\\\1", s.translate(_HTML_ENTITIES))
+    # MP-332. GitHub links `@user`, `@org/team` and `#123` in the RENDERED text, where a
+    # backslash escape is already gone, so the bot's comment could ping people or cross-link
+    # issues. A word joiner after the sign keeps the text as written and breaks the link.
+    s = s.replace("\\@", "\\@\u2060").replace("\\#", "\\#\u2060")
+    # MP-332. `$...$` is math on GitHub. GitHub's own advice for a literal `$` beside one is
+    # `<span>$</span>` ([S] docs, "Writing mathematical expressions", read 2026-11-27).
+    s = s.replace("$", "<span>$</span>")
     # `_` opens or closes emphasis only at a word boundary. Flanked by alphanumerics on
     # BOTH sides it is inert in CommonMark -- `[M]` `invoice_parse`, `tool_use_failed` and
     # `a__b` all render without emphasis, while `_x_` and `__x__` do -- so escaping it there
@@ -119,6 +144,10 @@ def _md_code(text: Any, *, table: bool = False) -> str:
     it is then parsed as live Markdown.
     """
     s = str(text).replace("\r", "").replace("\n", " ").strip()
+    # SA-22. A code span stops markup, not display tricks: a bidi override or a zero-width
+    # character inside it still reorders or hides what a reader sees. Each is written out as
+    # its code point, which a code span shows literally.
+    s = _INVISIBLE.sub(lambda m: f"\\u{ord(m.group()):04x}", s)
     if table:
         s = s.replace("|", "\\|")
     longest = max((len(run) for run in re.findall(r"`+", s)), default=0)
@@ -145,6 +174,11 @@ def _md_examples(
         f"- candidate: {_md_code(pair[1].describe())}",
         "",
         "</details>",
+        # SA-02. GFM ends an HTML block that starts with `<details>` only at a BLANK line, so
+        # without this the next flagged scenario's line in the same bucket was raw HTML, where
+        # Markdown escapes do nothing: a model-authored tool name rendered as a live link or
+        # image in the comment the Action posts. It also broke honest comments' rendering.
+        "",
     ]
 
 

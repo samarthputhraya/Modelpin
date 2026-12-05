@@ -442,6 +442,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   two. A baseline whose scenarios differ in depth gets the existing warning that names each
   scenario's run count. Verdicts and exit codes are unchanged.
 
+### Security
+
+- **Model output can no longer render as HTML in the pull-request comment**
+  ([GHSA-85wh-x68j-wfx9](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-85wh-x68j-wfx9)).
+  - **The defect:** from 0.4.0, the collapsed example block under a flagged scenario ended with
+    `</details>` and no blank line after it. The next flagged scenario's line in the same section
+    was therefore parsed as raw HTML, where Markdown escapes do nothing, so a model-written tool
+    name could render as a link or an image in the comment the Action posts.
+  - **The fix:** a blank line now follows the block. Model-derived `<`, `>` and `&` are written
+    as HTML entities, which stay inert in Markdown and in HTML alike.
+  - **Ordinary comments:** the same defect made comments with two or more flagged scenarios in
+    one section show literal `**` and backslashes. They now render correctly.
+- **A key written directly after another key shape's prefix is redacted whole.** Redaction
+  scanned the key shapes as one pattern, left to right, so a match could take the first part
+  of a key that started inside it, for example `sk-` in `desk-ya29.` followed by a Google
+  token. The rest of that key then printed. This affected provider error messages, the file
+  `modelpin draft` sends, and the example runs quoted in reports. Each shape is now also
+  checked on its own, so a key that starts inside an earlier match is redacted too. Text
+  where no two shapes overlap is redacted exactly as before.
+
 ## [0.5.7] - 2026-11-26
 
 ### Changed

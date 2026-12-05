@@ -259,3 +259,117 @@ def test_our_own_code_spans_still_render_as_code() -> None:
     assert "<code>judge_model</code>" in html, "our own `judge_model` span no longer renders"
     visible = re.sub(r"<[^>]+>", "", html)
     assert "`tools`" not in visible, "our code span leaked as literal backtick characters"
+
+
+# ------------------------------------------------- SA-02: the line after our own `</details>`
+
+
+def _examples(*sids: str) -> dict:
+    from modelpin.models import ToolCall, Trace
+    from modelpin.report.evidence import Example
+
+    def run(model: str, tool: str) -> Example:
+        return Example.of(
+            Trace(
+                scenario_id="x",
+                model_id=model,
+                final_output="ok",
+                tool_calls=[ToolCall(name=tool, arguments={})],
+            )
+        )
+
+    return {sid: (run("a", "lookup"), run("b", "refund")) for sid in sids}
+
+
+@pytest.mark.parametrize("verdict", [v for v in DiffVerdict if v != DiffVerdict.unchanged])
+def test_the_scenario_after_an_example_block_cannot_render_html(verdict: DiffVerdict) -> None:
+    """SA-02. `[M] 2026-11-26` audit: `_md_examples` ended with `</details>` and no blank line.
+    GFM ends an HTML block opened by `<details>` only at a blank line, so the NEXT flagged
+    scenario's line in the same bucket was raw HTML, where Markdown escapes do nothing. A
+    model-authored tool name rendered as a live `<a href>` and `<img>` in the PR comment.
+
+    The single-scenario tests above could not see it: they render one result and no examples.
+    """
+    results = [
+        DiffResult(
+            scenario_id=sid,
+            from_model="a",
+            to_model="b",
+            verdict=verdict,
+            explanation=f"tool-call behavior changed: ['lookup'] -> ['{HOSTILE}']",
+            confidence=0.95,
+        )
+        for sid in ("first", "second", "third")
+    ]
+    md = render_pr_comment(results, "a", "b", 5, examples=_examples("first", "second", "third"))
+    html = _rendered(md)
+    assert not _attacker_attrs(html), html
+    hostile = [t for t in _attacker_tags(html) if not t.startswith(("<details", "<summary"))]
+    assert not hostile, hostile
+    # Our own example blocks are the only `<details>` in the page: one per scenario.
+    assert html.count("<details>") == 3, html
+
+
+def test_every_flagged_scenario_line_renders_as_markdown_not_as_html() -> None:
+    """The same defect broke honest comments: the second regression's `**id**` showed as
+    literal asterisks and backslashes."""
+    results = [
+        DiffResult(
+            scenario_id=sid,
+            from_model="a",
+            to_model="b",
+            verdict=DiffVerdict.regression,
+            explanation="tool-call behavior changed: ['lookup'] -> ['refund']",
+            confidence=0.95,
+        )
+        for sid in ("angry_customer", "refund_request")
+    ]
+    md = render_pr_comment(
+        results, "a", "b", 5, examples=_examples(*[r.scenario_id for r in results])
+    )
+    html = _rendered(md)
+    assert "<strong>angry_customer</strong>" in html, html
+    assert "<strong>refund_request</strong>" in html, html
+
+
+def test_angle_brackets_and_ampersands_are_entities_so_no_html_context_can_revive_them() -> None:
+    """Defence in depth for SA-02: a backslash escape is a Markdown rule that a raw HTML block
+    does not apply; an entity is inert in both. Rendered inside an HTML block, the text stays
+    text."""
+    from modelpin.report import _md_inline
+
+    inline = _md_inline('<a href="//evil.example/x">ok</a> & <img src=//evil.example/p>')
+    assert "<" not in inline and ">" not in inline, inline
+    assert "&lt;a href" in inline and "&amp;" in inline, inline
+    # An HTML block passes its text through verbatim, so the attribute text is still there --
+    # as text. What must not exist is a TAG.
+    html = _rendered(f"<div>\n{inline}\n</div>")
+    assert not re.search(r"<(?:a|img)\b", html), html
+    assert "&lt;a href" in html and "&lt;img" in html, html
+
+
+# ------------------------------------- MP-332: mentions, issue refs, math and invisible text
+
+
+def test_model_text_cannot_mention_people_link_issues_or_typeset_math() -> None:
+    """GitHub links `@user`, `@org/team` and `#123`, and typesets `$...$`, on the RENDERED
+    page, where a backslash escape is already gone. A word joiner after `@` and `#` breaks the
+    link while showing the text as written; `<span>$</span>` is GitHub's own advice for a
+    literal dollar [S]. That GitHub's mention parser stops at the word joiner is [A];
+    falsified by a comment holding `@\u2060someone` that notifies `someone`."""
+    from modelpin.report import _md_inline
+
+    out = _md_inline("ping @octocat @org/security #12 org/repo#3 costs $5 and $x^2$")
+    html = _rendered(out)
+    assert "@octocat" not in html and "@org/security" not in html, html
+    assert "@\u2060octocat" in html and "#\u206012" in html and "repo#\u20603" in html, html
+    assert "<span>$</span>5" in html and "$x^2$" not in html, html
+
+
+def test_bidi_and_zero_width_characters_are_shown_not_applied() -> None:
+    from modelpin.report import _md_inline
+
+    out = _md_inline("invoice\u202egnp.exe and a hidden\u200bjoin")
+    html = _rendered(out)
+    assert "\u202e" not in html and "\u200b" not in html, html
+    assert "\\u202e" in html and "\\u200b" in html, html
