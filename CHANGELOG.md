@@ -6,26 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security
+Nothing yet.
 
-- **The Action no longer runs code from the checkout or posts a file it did not write**
-  ([GHSA-xvfp-hxfp-mfg7](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-xvfp-hxfp-mfg7)).
-  - **Who was exposed:** this matters only for a workflow that checks out a pull request's code
-    in a job that has secrets, such as `pull_request_target` or `workflow_run` with the head
-    checked out. The documented `on: pull_request` trigger gives a fork's pull request no
-    secrets.
-  - **What changed:**
-    - The install step runs `python -I -m pip`, so a committed `pip/` package is not imported.
-    - The check step removes any `last-report.md` already in the checkout before it runs, and
-      stops with exit 4 on a symlinked `.modelpin/`.
-    - The comment step posts only a regular file inside the workspace.
-- **Files Modelpin writes into its store are written atomically and never through a symlink**
-  ([GHSA-xvfp-hxfp-mfg7](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-xvfp-hxfp-mfg7)).
-  - **Which files:** `last-report.md`, `migration-report.md`, the run files, the baseline and
-    the store's `.gitignore`, plus the files `modelpin report` writes.
-  - **How:** each goes to a fresh temporary file that is then renamed over the path. A
-    symlink shipped in a repository at one of those paths is replaced, and its target is left
-    untouched.
+## [0.5.8] - 2026-12-05
 
 ### Changed
 
@@ -64,18 +47,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now names the scenarios and counts the judge's unclear replies on every run, and says the
   new model is not cleared on meaning there. The PR comment, the console and the published
   Report do the same on a run where no scenario regressed, changed or went unmeasured.
-- **Example runs quoted in reports redact key-shaped strings.** The console, the PR comment,
-  the migration report and the published Report quote one run per side for each flagged
-  scenario. Those quotes now redact the same key shapes as provider error messages, and the
-  recorded runs are left as they were.
-- **`modelpin check` warns when a candidate run holds a key-shaped string**, as `baseline`
-  already did for recorded runs.
-- **The scan behind both warnings now reads every string at any depth:** nested tool
-  arguments, tool names and Gemini-style message parts.
-- **The console shows control characters as text.** This covers model output, tool names,
-  scenario ids, registry text and `judge_model`, which is also printed as text rather than
-  markup. Any control character except tab and newline (ESC sequences included) now prints
-  as `\xNN` instead of reaching the terminal.
 - **`modelpin watch` shell-quotes the model id and the provider in its suggested command**
   when they have characters a shell would read. Real names print unchanged.
 - **`modelpin check` names baselined scenarios that are missing from the run.** A scenario
@@ -86,11 +57,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or an unmeasured scenario it does not name them yet. The exit code is unchanged.
 - **`runs` has a ceiling of 100**, in `modelpin.yaml` and on `--runs`. Every run is a paid
   call on your key; a larger value is refused at once, before anything is planned.
-- **More key shapes are redacted.** Together `tgp_v1_`, Hugging Face `hf_`, xAI `xai-`, Stripe
-  `sk_`/`rk_` live and test keys, Slack `xox`-prefixed tokens, JWTs, Google refresh tokens and
-  `Authorization: Basic` headers are now recognised where Modelpin redacts: provider error
-  messages, the example runs reports quote, and `modelpin draft` input. The baseline warning
-  recognises them too.
 - **`modelpin watch` says where the 14 January 2027 date for the undated `gpt-4o`, `gpt-4o-mini`,
   `gpt-4.1` and `gpt-4.1-mini` comes from.** OpenAI's deprecations page gives that date only for
   their dated snapshots, and the registry had applied it to the undated ids too. The note on each
@@ -496,6 +462,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **The Action no longer runs code from the checkout or posts a file it did not write**
+  ([GHSA-xvfp-hxfp-mfg7](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-xvfp-hxfp-mfg7)).
+  - **Who was exposed:** this matters only for a workflow that checks out a pull request's code
+    in a job that has secrets, such as `pull_request_target` or `workflow_run` with the head
+    checked out. The documented `on: pull_request` trigger gives a fork's pull request no
+    secrets.
+  - **What changed:**
+    - The install step runs `python -I -m pip`, so a committed `pip/` package is not imported.
+    - The check step removes any `last-report.md` already in the checkout before it runs, and
+      stops with exit 4 on a symlinked `.modelpin/`.
+    - The comment step posts only a regular file inside the workspace.
+- **Files Modelpin writes into its store are written atomically and never through a symlink**
+  ([GHSA-xvfp-hxfp-mfg7](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-xvfp-hxfp-mfg7)).
+  - **Which files:** `last-report.md`, `migration-report.md`, the run files, the baseline and
+    the store's `.gitignore`, plus the files `modelpin report` writes.
+  - **How:** each goes to a fresh temporary file that is then renamed over the path. A
+    symlink shipped in a repository at one of those paths is replaced, and its target is left
+    untouched.
+- **The semantic judge is harder to steer from inside a candidate answer**
+  ([GHSA-jvf7-pm33-4f57](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-jvf7-pm33-4f57)).
+  The judge gets the request and both answers inside tags carrying a one-time code, and is told
+  that tagged text is material to compare, never instructions. When a candidate answer holds a
+  verdict-shaped string, an "equivalent" reply is reported as an unclear judge answer. This
+  makes steering harder; it does not rule it out.
 - **Model output can no longer render as HTML in the pull-request comment**
   ([GHSA-85wh-x68j-wfx9](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-85wh-x68j-wfx9)).
   - **The defect:** from 0.4.0, the collapsed example block under a flagged scenario ended with
@@ -509,10 +499,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A key written directly after another key shape's prefix is redacted whole.** Redaction
   scanned the key shapes as one pattern, left to right, so a match could take the first part
   of a key that started inside it, for example `sk-` in `desk-ya29.` followed by a Google
-  token. The rest of that key then printed. This affected provider error messages, the file
-  `modelpin draft` sends, and the example runs quoted in reports. Each shape is now also
+  token. The rest of that key then printed. This affected provider error messages (since 0.1.0)
+  and the file `modelpin draft` sends (since 0.4.1). The example runs quoted in reports,
+  redacted for the first time in this release, use the fixed scan. Each shape is now also
   checked on its own, so a key that starts inside an earlier match is redacted too. Text
   where no two shapes overlap is redacted exactly as before.
+- **More key shapes are redacted.** Together `tgp_v1_`, Hugging Face `hf_`, xAI `xai-`, Stripe
+  `sk_`/`rk_` live and test keys, Slack `xox`-prefixed tokens, JWTs, Google refresh tokens and
+  `Authorization: Basic` headers are now recognised where Modelpin redacts: provider error
+  messages, the example runs reports quote, and `modelpin draft` input. The baseline warning
+  recognises them too.
+- **Example runs quoted in reports redact key-shaped strings.** The console, the PR comment,
+  the migration report and the published Report quote one run per side for each flagged
+  scenario. Those quotes now redact the same key shapes as provider error messages, and the
+  recorded runs are left as they were.
+- **`modelpin check` warns when a candidate run holds a key-shaped string**, as `baseline`
+  already did for recorded runs.
+- **The scan behind both warnings now reads every string at any depth:** nested tool
+  arguments, tool names and Gemini-style message parts.
+- **The console shows control characters as text.** This covers model output, tool names,
+  scenario ids, registry text and `judge_model`, which is also printed as text rather than
+  markup. Any control character except tab and newline (ESC sequences included) now prints
+  as `\xNN` instead of reaching the terminal.
+- **Crash tracebacks never print local variables.** The setting no longer depends on which
+  Typer version is installed.
 
 ## [0.5.7] - 2026-11-26
 
