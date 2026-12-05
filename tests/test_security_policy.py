@@ -58,6 +58,15 @@ _SAMPLES = {
     "github_pat_": "github_pat_" + "a1B2c3D4e5F6g7H8i9J0a1B2",
     "AccountKey=": "AccountKey=" + "a1B2c3D4e5F6g7H8i9J0a1B2==",
     "Bearer": "Bearer " + "a1B2c3D4e5F6g7H8i9J0",
+    # MP-337 shapes, listed in SECURITY.md from 0.5.8.
+    "1//0": "1//0" + "a1B2c3D4e5F6g7H8i9J0ab",
+    "tgp_v1_": "tgp_v1_" + "a1B2c3D4e5F6g7H8i9J0",
+    "hf_": "hf_" + "a1B2c3D4e5F6g7H8i9J0a1B2c3D4e5",
+    "xai-": "xai-" + "a1B2c3D4e5F6g7H8i9J0a1B2c3D4e5F6g7H8i9J0",
+    "sk_": "sk_live_" + "a1B2c3D4e5F6g7H8",
+    "rk_": "rk_test_" + "a1B2c3D4e5F6g7H8",
+    "xox": "xoxb-" + "a1B2c3D4e5F6",
+    "Authorization: Basic": "Authorization: Basic " + "dXNlcjpwYXNzd29yZA==",
 }
 
 
