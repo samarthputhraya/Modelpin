@@ -746,9 +746,10 @@ def test_the_anthropic_judge_verdicts(text, expected):
     assert build_judge("claude-haiku-4-5", client=client).equivalent("a", "b") is expected
 
 
-def test_the_anthropic_judge_asks_the_shared_question_deterministically():
+def test_the_anthropic_judge_asks_the_shared_question_deterministically(monkeypatch):
     from modelpin.judge import _SYSTEM, _judge_prompt
 
+    monkeypatch.setattr("modelpin.judge.secrets.token_hex", lambda n: "c0de")
     client = FakeJudgeClient()
     build_judge("claude-haiku-4-5", client=client).equivalent("ref", "cand", task="t")
     assert client.request["system"] == _SYSTEM

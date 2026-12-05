@@ -211,10 +211,12 @@ def test_the_gemini_judge_puts_the_rubric_in_system_instruction():
     assert client.request["contents"][0]["role"] == "user"
 
 
-def test_every_judge_asks_the_SAME_question():
+def test_every_judge_asks_the_SAME_question(monkeypatch):
     """LOAD-BEARING. The semantic channel's calibration (`docs/fp-measurement.md`) is measured
     against one rubric; two judges asking different questions would make a cross-vendor
-    comparison of their verdicts meaningless."""
+    comparison of their verdicts meaningless. The per-call tag code is pinned so the two
+    prompts can be compared byte for byte."""
+    monkeypatch.setattr("modelpin.judge.secrets.token_hex", lambda n: "c0de")
     openai_client, google_client = FakeOpenAIClient(), FakeGoogleClient()
     build_judge("gpt-4o-mini", client=openai_client).equivalent("a", "b", task="t")
     build_judge("gemini-3.1-flash-lite", client=google_client).equivalent("a", "b", task="t")
