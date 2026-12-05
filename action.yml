@@ -96,7 +96,7 @@ runs:
       # consumers to run did not. [S] 2026-09-11 GitHub API: floating `v6` and `v6.3.0`
       # both dereference to this commit, and v6.3.0 is the newest v6 -- so pinning
       # changes nothing a consumer runs today; it stops it changing underneath them.
-      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with:
         python-version: ${{ inputs.python-version }}
 
