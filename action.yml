@@ -104,9 +104,14 @@ runs:
       shell: bash
       env:
         MP_SPEC: ${{ inputs.modelpin-spec }}
+      # `-I` on purpose. `python -m` puts the current directory -- the checked-out repository,
+      # which a pull request controls -- first on the import path, so a committed `pip/`
+      # package would run here with this step's environment, the caller's API key included.
+      # `-I` leaves the current directory (and PYTHON* variables) out of it; a relative spec
+      # such as `.[providers]` still resolves against the working directory as before.
       run: |
-        python -m pip install --upgrade pip
-        python -m pip install "$MP_SPEC"
+        python -I -m pip install --upgrade pip
+        python -I -m pip install "$MP_SPEC"
 
     - name: Record baseline (optional)
       if: ${{ inputs.baseline == 'true' }}
@@ -121,12 +126,22 @@ runs:
         MP_SCENARIOS_DIR: ${{ inputs.scenarios-dir }}
         MP_RUNS: ${{ inputs.runs }}
       run: |
+        if [ -L .modelpin ]; then
+          echo "::error::.modelpin is a symlink; Modelpin will not write a baseline through it."
+          exit 1
+        fi
         args=(--config "$MP_CONFIG")
         [ -n "$MP_PROVIDER" ] && args+=(--provider "$MP_PROVIDER")
         [ -n "$MP_FROM" ] && args+=(--model "$MP_FROM")
         [ -n "$MP_SCENARIOS_DIR" ] && args+=(--scenarios-dir "$MP_SCENARIOS_DIR")
         [ -n "$MP_RUNS" ] && args+=(--runs "$MP_RUNS")
+        # MP-330: no workflow commands from recorded text; see the check step.
+        stop="modelpin-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+        echo "::stop-commands::$stop"
         mp baseline "${args[@]}"
+        code=$?
+        echo "::$stop::"
+        exit $code
 
     - name: Run mp check
       id: check
@@ -145,15 +160,52 @@ runs:
         MP_CONFIRM: ${{ inputs.confirm }}
       run: |
         set +e
+        # MP-338. `$MP_WORKDIR` is written into `$GITHUB_OUTPUT` below, one `key=value` per
+        # line, so a line break in it would add output lines of its own (a second `code=`).
+        case "$MP_WORKDIR" in
+          *$'\n'* | *$'\r'*)
+            echo "::error::The working-directory input contains a line break; Modelpin will not run with it."
+            echo "code=4" >> "$GITHUB_OUTPUT"
+            echo "report=" >> "$GITHUB_OUTPUT"
+            exit 0
+            ;;
+        esac
+        # Only a report THIS run writes may be posted. A `last-report.md` already in the
+        # checkout -- committed, or a symlink Modelpin cannot write through -- would otherwise
+        # be posted as this run's verdict, whatever it says or points at. A symlinked store
+        # would point the removal and the report somewhere else, so it stops the run (exit 4,
+        # the code for "the run never happened").
+        if [ -L .modelpin ]; then
+          echo "::error::.modelpin is a symlink; Modelpin will not read or write through it."
+          echo "code=4" >> "$GITHUB_OUTPUT"
+          echo "report=" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        rm -f .modelpin/last-report.md
         args=(--to "$MP_TO" --match "$MP_MATCH" --config "$MP_CONFIG")
         [ -n "$MP_PROVIDER" ] && args+=(--provider "$MP_PROVIDER")
         [ "$MP_CONFIRM" = "false" ] && args+=(--no-confirm)
         [ -n "$MP_FROM" ] && args+=(--from "$MP_FROM")
         [ -n "$MP_SCENARIOS_DIR" ] && args+=(--scenarios-dir "$MP_SCENARIOS_DIR")
         [ -n "$MP_RUNS" ] && args+=(--runs "$MP_RUNS")
+        # MP-330. Model output and scenario text reach this log, and the runner reads any line
+        # starting `::` as a workflow command (a forged annotation, a mask). Commands are off
+        # while `mp check` runs, under a token nobody can predict, and back on after it.
+        stop="modelpin-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+        echo "::stop-commands::$stop"
         mp check "${args[@]}"
         code=$?
+        echo "::$stop::"
+        # MP-329. Every verdict `mp check` reaches writes the report, and the old one was
+        # removed above, so exit 1 with no report means Modelpin stopped before it had a
+        # verdict. The step below must not call that a regression. The exit code is passed
+        # on unchanged.
+        written=false
+        if [ -f .modelpin/last-report.md ] && [ ! -L .modelpin/last-report.md ]; then
+          written=true
+        fi
         echo "code=$code" >> "$GITHUB_OUTPUT"
+        echo "written=$written" >> "$GITHUB_OUTPUT"
         echo "report=$MP_WORKDIR/.modelpin/last-report.md" >> "$GITHUB_OUTPUT"
         exit 0
 
@@ -169,28 +221,79 @@ runs:
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
       env:
         REPORT_PATH: ${{ steps.check.outputs.report }}
+        MP_FROM: ${{ inputs.from }}
+        MP_TO: ${{ inputs.to }}
+        MP_WORKDIR: ${{ inputs.working-directory }}
       with:
         github-token: ${{ inputs.github-token }}
         script: |
           const fs = require('fs');
+          const nodePath = require('path');
           const marker = '<!-- modelpin-report -->';
           const path = process.env.REPORT_PATH;
-          let body;
-          if (fs.existsSync(path)) {
-            body = `${marker}\n${fs.readFileSync(path, 'utf8')}`;
+          // Post only a regular file inside the workspace. `lstat`, not `stat`: a symlink in
+          // the report's place came from the checkout, not from this run, and could name any
+          // file the runner can read -- including this step's own environment.
+          function readReport(p) {
+            if (!p) return { kind: 'missing' };
+            let st;
+            try { st = fs.lstatSync(p); } catch { return { kind: 'missing' }; }
+            if (!st.isFile()) return { kind: 'unsafe' };
+            const root = fs.realpathSync(process.env.GITHUB_WORKSPACE || process.cwd());
+            const real = fs.realpathSync(p);
+            if (real !== root && !real.startsWith(root + nodePath.sep)) return { kind: 'unsafe' };
+            return { kind: 'ok', text: fs.readFileSync(real, 'utf8') };
+          }
+          const report = readReport(path);
+          let content;
+          if (report.kind === 'ok') {
+            content = report.text;
+          } else if (report.kind === 'unsafe') {
+            content = '**Modelpin**: the report path is not a regular file inside this workspace, so it was not posted. See the job log.';
           } else {
-            body = `${marker}\n**Modelpin**: the check did not produce a report (it may have failed before diffing). See the job log.`;
+            content = '**Modelpin**: the check did not produce a report (it may have failed before diffing). See the job log.';
+          }
+          // MP-331. GitHub refuses a comment over 65,536 characters, and a refused post used to
+          // leave the previous run's report standing. Cut at a line break with room to spare,
+          // close a collapsed example the cut left open, and say where the whole report is.
+          const LIMIT = 60000;
+          if (content.length > LIMIT) {
+            const cut = content.lastIndexOf('\n', LIMIT);
+            content = content.slice(0, cut > 0 ? cut : LIMIT);
+            const open = (content.match(/<details>/g) || []).length - (content.match(/<\/details>/g) || []).length;
+            if (open > 0) content += '\n\n</details>';
+            content += '\n\n**Modelpin**: this report is longer than a pull-request comment allows, so it is cut here. The whole report is `.modelpin/last-report.md` in the job\'s workspace (the `report-path` output).';
           }
           const { owner, repo } = context.repo;
           const issue_number = context.payload.pull_request.number;
+          // MP-331. One comment per job -- the same from, to and working directory -- written
+          // by this token's own identity. Matching any comment that merely contained the marker
+          // let anyone able to comment on the pull request choose the comment the report was
+          // written into, and let one job of a matrix overwrite another job's report.
+          const runKey = `<!-- modelpin-run: ${encodeURIComponent([process.env.MP_FROM || '', process.env.MP_TO || '', process.env.MP_WORKDIR || '.'].join('|'))} -->`;
+          const sha = ((context.payload.pull_request.head || {}).sha || '').slice(0, 7);
+          const body = `${marker}\n${runKey}\n${content}` + (sha ? `\n\n<sub>Modelpin ran on ${sha}.</sub>` : '');
+          let me = 'github-actions[bot]';
+          try { me = (await github.rest.users.getAuthenticated()).data.login; } catch {}
           // Paginated: a busy pull request has more than one page of comments, and missing
           // the marker on page 2 would post a duplicate report on every run.
           const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
-          const existing = comments.find(c => c.body && c.body.includes(marker));
-          if (existing) {
-            await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-          } else {
-            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          const mine = comments.filter(c => c.user && c.user.login === me && c.body && c.body.startsWith(marker));
+          // A comment from before run keys existed is reused once, so an upgrade adds no duplicate.
+          const existing = mine.find(c => c.body.includes(runKey)) || mine.find(c => !c.body.includes('<!-- modelpin-run:'));
+          try {
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+          } catch (err) {
+            // Never leave an earlier run's report in place, where it reads as this run's result.
+            if (existing) {
+              const notice = `${marker}\n${runKey}\n**Modelpin**: this run's report could not be posted (HTTP ${err.status || 'error'}), so the earlier report that was here has been removed. See the job log.`;
+              try { await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: notice }); } catch {}
+            }
+            throw err;
           }
 
     - name: Fail on regression or an unmeasurable run
@@ -199,6 +302,7 @@ runs:
       env:
         MP_TO: ${{ inputs.to }}
         MP_CODE: ${{ steps.check.outputs.code }}
+        MP_WRITTEN: ${{ steps.check.outputs.written }}
       run: |
         # Every branch here asserts something about a real person's model migration, in
         # public, on their PR. It must never assert a measurement that was not made.
@@ -215,9 +319,16 @@ runs:
         # Exit 2 is the command-line parser's usage error, for example a `runs` input that is
         # not a number (MP-410): no verdict either, and `verdict-exit-code` documents it.
         #
+        # Exit 1 with no report written (MP-329): every verdict writes the report, so this is
+        # almost always an error before any comparison, and rarely a report that could not be
+        # written. Either way the log, not a verdict, says what happened, and this line must
+        # not claim a regression it cannot show.
+        #
         # The final `else` reports the code instead of guessing at it: a code we do not
         # recognise is exactly the case where inventing a meaning is most likely to be wrong.
-        if [ "$MP_CODE" = "3" ]; then
+        if [ "$MP_CODE" = "1" ] && [ "$MP_WRITTEN" = "false" ]; then
+          echo "::error::Modelpin exited 1 for '$MP_TO' but wrote no report, so no verdict is shown here. This is usually an error before any comparison ran. See the 'Run mp check' step's log."
+        elif [ "$MP_CODE" = "3" ]; then
           echo "::error::Modelpin could not measure at least one scenario migrating to '$MP_TO' - it is NOT cleared. See the PR comment / report."
         elif [ "$MP_CODE" = "4" ]; then
           echo "::error::Modelpin could not RUN for '$MP_TO' - a setup or configuration problem (often a missing API-key secret). No verdict was produced and nothing was measured. See this step's log for the error."

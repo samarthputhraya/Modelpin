@@ -150,6 +150,7 @@ from modelpin.storage import (
     save_baseline,
     secret_bearing_scenarios,
     stale_scenarios,
+    write_no_follow,
 )
 
 #: A behavioral diff compares run *distributions*; fewer than this can't form one.
@@ -615,7 +616,7 @@ def _write_migration_report(
     path = Path(store_dir) / MIGRATION_REPORT_FILENAME
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        write_no_follow(path, text)
     except OSError as exc:
         return f"[yellow]note:[/] could not write the migration report: {_rich_escape(str(exc))}"
     return f"[dim]Migration report for a non-engineering reader: {_rich_escape(str(path))}[/]"
@@ -1115,7 +1116,7 @@ def _publish_report(
     report_path = Path(store_dir) / "last-report.md"
     try:
         ensure_store(report_path.parent)
-        report_path.write_text(markdown, encoding="utf-8")
+        write_no_follow(report_path, markdown)
         notes.append(
             f"[dim]PR-style Markdown report written to {_rich_escape(str(report_path))}[/]"
         )
@@ -1127,7 +1128,7 @@ def _publish_report(
         return notes
     try:
         archived = _archive_path(Path(store_dir), from_model, to)
-        archived.write_text(markdown, encoding="utf-8")
+        write_no_follow(archived, markdown)
         notes.append(f"[dim]archived for citation: {_rich_escape(str(archived))}[/]")
     except OSError as exc:
         notes.append(f"[yellow]warning:[/] could not archive the report: {_rich_escape(str(exc))}")
@@ -1152,7 +1153,7 @@ def _publish_report(
             },
         }
         try:
-            record_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            write_no_follow(record_path, json.dumps(payload, indent=2))
             notes.append(f"[dim]verdicts and candidate runs: {_rich_escape(str(record_path))}[/]")
         except OSError as exc:
             notes.append(
@@ -3463,10 +3464,8 @@ def report(
     json_path = out / f"{base}.json"
     try:
         out.mkdir(parents=True, exist_ok=True)
-        md_path.write_text(render_report_md(results, meta), encoding="utf-8")
-        json_path.write_text(
-            json.dumps(to_report_sidecar(results, meta), indent=2), encoding="utf-8"
-        )
+        write_no_follow(md_path, render_report_md(results, meta))
+        write_no_follow(json_path, json.dumps(to_report_sidecar(results, meta), indent=2))
         # MP-161 sweep: `--output-dir` is user-supplied and an OSError carries a path, so
         # both are TEXT, not markup. A directory called `[wip]` otherwise vanishes from the
         # one line telling the user where their Report went.

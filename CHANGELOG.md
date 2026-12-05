@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The Action no longer runs code from the checkout or posts a file it did not write**
+  ([GHSA-xvfp-hxfp-mfg7](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-xvfp-hxfp-mfg7)).
+  - **Who was exposed:** this matters only for a workflow that checks out a pull request's code
+    in a job that has secrets, such as `pull_request_target` or `workflow_run` with the head
+    checked out. The documented `on: pull_request` trigger gives a fork's pull request no
+    secrets.
+  - **What changed:**
+    - The install step runs `python -I -m pip`, so a committed `pip/` package is not imported.
+    - The check step removes any `last-report.md` already in the checkout before it runs, and
+      stops with exit 4 on a symlinked `.modelpin/`.
+    - The comment step posts only a regular file inside the workspace.
+- **Files Modelpin writes into its store are written atomically and never through a symlink**
+  ([GHSA-xvfp-hxfp-mfg7](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-xvfp-hxfp-mfg7)).
+  - **Which files:** `last-report.md`, `migration-report.md`, the run files, the baseline and
+    the store's `.gitignore`, plus the files `modelpin report` writes.
+  - **How:** each goes to a fresh temporary file that is then renamed over the path. A
+    symlink shipped in a repository at one of those paths is replaced, and its target is left
+    untouched.
+
 ### Changed
 
 - **The argument check's published false-positive price is re-measured under the current
@@ -58,6 +79,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their dated snapshots, and the registry had applied it to the undated ids too. The note on each
   now quotes the `shutdown_date` OpenAI's Models API returned for the undated id itself on
   29 November 2026: 14 January 2027 for all four. The dates are unchanged.
+- **The Action's PR comment:**
+  - It updates only the bot's own comment for the same job (from, to, working directory), so
+    two jobs on one pull request keep two comments. A comment from an earlier version is
+    reused once.
+  - A report too long for a comment is cut to fit and says so.
+  - A post GitHub rejects replaces the earlier report with a notice, instead of leaving it in
+    place.
+  - The comment names the commit it ran on.
+- **Exit 1 with no report:** when `mp check` exits 1 without writing a report, the Action now
+  says no verdict is shown and points to the log, instead of announcing a behavioral regression.
+  The exit code is passed on unchanged.
+- **Workflow commands:** they are turned off while `mp` runs, so text in Modelpin's output
+  cannot add annotations or masks to the job log.
+- **`working-directory`:** a value with a line break stops the run with exit 4.
 
 ### Fixed
 

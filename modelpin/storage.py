@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
+import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -138,14 +140,85 @@ STORE_GITIGNORE = (
 )
 
 
+def write_no_follow(path: str | Path, text: str) -> Path:
+    """Write ``text`` to ``path`` atomically, replacing ``path`` itself even when it is a symlink.
+
+    MP-326 (SA-05). `[M] 2026-11-26` security audit: every write into the store followed
+    symlinks. A repository that ships `.modelpin/last-report.md`, `migration-report.md` or
+    `baseline-<model>.json.tmp` as a link to `../../victim.txt` had Modelpin overwrite that
+    file, outside the repository, with report text -- whoever cloned it and ran `check` or
+    `baseline` on Linux or macOS. Writing to a fresh temporary file in the same directory and
+    `os.replace`-ing it over the path renames onto the LINK, never through it, and a run that
+    dies half way leaves the old file intact. Raises ``OSError`` as a plain write would; every
+    caller already reports that.
+    """
+    path = Path(path)
+    _refuse_linked_folders(path.parent)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        # mkstemp creates the file 0600; give it the mode an ordinary write would have had.
+        os.chmod(tmp, 0o666 & ~_umask())
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+    return path
+
+
+def _is_link(p: Path) -> bool:
+    """A symlink, or a Windows junction (which `is_symlink()` does not report)."""
+    if p.is_symlink():
+        return True
+    from modelpin.detector import _is_junction  # one shared 3.11-safe junction test
+
+    return _is_junction(p)
+
+
+def _refuse_linked_folders(folder: Path) -> None:
+    """SA-21. `write_no_follow` replaces a linked FILE, but a linked FOLDER on the way to it
+    (`.modelpin/` or `.modelpin/runs/` committed as a symlink, or made a junction) still sent
+    the write outside the repository: `[M] 2026-12-01` re-test, `check-*.json` landed in an
+    outside folder through a `runs` link on WSL and through a junction on Windows. Every folder
+    between the working directory and the file must be a real folder. Folders above the
+    working directory are not judged: system links such as macOS `/tmp` are ordinary.
+    """
+    cwd = Path.cwd().absolute()
+    target = Path(folder).absolute()
+    try:
+        parts = target.relative_to(cwd).parts
+    except ValueError:
+        parts = ()  # an explicit path outside the working directory: the caller chose it
+    current = cwd
+    for part in parts:
+        current = current / part
+        if _is_link(current):
+            raise OSError(
+                f"refusing to write through {current}: it is a link, so the file would land "
+                "outside this folder. Replace the link with a real folder."
+            )
+
+
+def _umask() -> int:
+    mask = os.umask(0)
+    os.umask(mask)
+    return mask
+
+
 def ensure_store(store_dir: str | Path) -> Path:
-    """Create the store directory if needed, with its `.gitignore`. Never overwrites one."""
+    """Create the store directory if needed, with its `.gitignore`. Never overwrites one.
+
+    A `.gitignore` that is a symlink, even a dangling one, counts as present: writing through
+    it would create the link's target outside the store (MP-326).
+    """
     store = Path(store_dir)
     store.mkdir(parents=True, exist_ok=True)
     ignore = store / ".gitignore"
-    if not ignore.exists():
+    if not ignore.exists() and not ignore.is_symlink():
         try:
-            ignore.write_text(STORE_GITIGNORE, encoding="utf-8")
+            write_no_follow(ignore, STORE_GITIGNORE)
         except OSError:
             pass  # a read-only store is reported by the write that actually needs it
     return store
@@ -187,24 +260,16 @@ def save_baseline(
         payload[FINGERPRINTS_KEY] = {
             sid: fp for sid, fp in fingerprints.items() if sid in traces_by_scenario
         }
-    tmp = path.with_suffix(path.suffix + ".tmp")
     # MP-197. The atomic write needs a failure path of its own. An `OSError` here -- a
     # read-only store, a full disk, a permission change between `mkdir` and `replace` --
     # used to escape as an unhandled traceback AND leave the half-written `.tmp` behind, so
     # the next run met a stray file the user had no reason to expect and no message
     # explaining it. `[M] 2026-09-06` reproduced against an unwritable baseline path.
-    #
-    # The cleanup is best-effort and deliberately swallows its own error: if the store is
-    # unwritable, deleting from it may fail too, and a cleanup failure must not replace the
-    # real diagnosis with a less useful one.
+    # `write_no_follow` removes its own temporary file on failure (MP-326: it is a fresh,
+    # unique name, never a fixed `.tmp` path that could already exist as a symlink).
     try:
-        tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-        os.replace(tmp, path)
+        write_no_follow(path, json.dumps(payload, indent=2))
     except OSError as exc:
-        try:
-            tmp.unlink(missing_ok=True)
-        except OSError:
-            pass
         raise BaselineError(
             f"could not write the baseline to {path}: {exc}. "
             "Check the directory exists and is writable, then re-run `modelpin baseline`."

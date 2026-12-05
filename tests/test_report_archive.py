@@ -130,14 +130,15 @@ def test_a_failed_archive_write_never_costs_the_stable_report(tmp_path, monkeypa
     """LOAD-BEARING ordering. `action.yml` publishes `last-report.md`; the archive is a
     convenience. If only one can be written, it must be the one CI reads."""
     store = _baseline(tmp_path)
-    real = Path.write_text
+    # Store writes go through `write_no_follow` (MP-326), so that is where the disk fills up.
+    real = cli.write_no_follow
 
-    def explode(self, *a, **kw):
-        if cli.REPORT_ARCHIVE_DIRNAME in str(self):
+    def explode(path, text):
+        if cli.REPORT_ARCHIVE_DIRNAME in str(path):
             raise OSError("disk full")
-        return real(self, *a, **kw)
+        return real(path, text)
 
-    monkeypatch.setattr(Path, "write_text", explode)
+    monkeypatch.setattr(cli, "write_no_follow", explode)
     r = _check(store)
     assert r.exit_code == 1, r.output  # the regression verdict still stands
     assert (Path(store) / "last-report.md").exists()
