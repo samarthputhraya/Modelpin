@@ -6,7 +6,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- **Ten registry entries were re-read or added on 15 Dec 2026.** The other entries keep their
+  earlier read dates.
+  - OpenAI moved `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3` and `o3-pro` (and the
+    dated snapshots behind them) to its past deprecations, with the same 11 Dec 2026 shutdown.
+    Their entries now say retired. The replacements are unchanged. `modelpin watch` already
+    reported them as retired from 11 Dec, so their status and exit code there are unchanged.
+  - `gemini-4-argon` no longer carries a date. The Gemini API's 15 Dec 2026 date has come:
+    Google's Gemini API deprecations page says that from that day the Gemini API routes
+    requests for the id to `gemini-4-carbon`. The Vertex AI page still lists the id as
+    available, retiring "October 13, 2027 or later", a floor, not a date. The entry stays
+    deprecated, with `gemini-4-carbon` as the replacement, and quotes the 15 Dec date in its
+    notes. So `modelpin watch` reports it as deprecated with no date, where 0.5.8 reports it
+    as retired from 15 Dec; it still exits 1 on it.
+  - On the Gemini API, Modelpin's default Google path, a baseline recorded on `gemini-4-argon`
+    from 15 Dec holds `gemini-4-carbon`'s answers, if Google routes as it says. The check
+    `modelpin watch` suggests for the id would then compare `gemini-4-carbon` with itself, and
+    cannot show what changed on 15 Dec. A baseline recorded before that day holds
+    `gemini-4-argon`'s own answers; so may one recorded on Vertex AI, which still lists the id.
+  - `modelpin watch` knows two more models: `gemini-nano-banana-3` and `gemini-nano-banana-2.1`.
+    Both are image models with no retirement date announced. Each used to be reported as
+    unknown.
 
 ## [0.5.8] - 2026-12-05
 

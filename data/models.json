@@ -217,7 +217,7 @@
       "id": "gpt-5-2025-08-07",
       "provider": "openai",
       "family": "gpt-5",
-      "status": "deprecated",
+      "status": "retired",
       "deprecated_at": "2026-06-11",
       "retired_at": "2026-12-11",
       "replacement_id": "gpt-6.2-sol",
@@ -225,14 +225,14 @@
         "gpt-5"
       ],
       "source_url": "https://developers.openai.com/api/docs/deprecations",
-      "fetched_at": "2026-12-03",
-      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations': 'On June 11, 2026, we notified developers using older GPT-5 and o3 model snapshots of their deprecation and removal from the API on December 11, 2026.' Alias per https://developers.openai.com/api/docs/models/gpt-5 (fetched 2026-09-18), which also says 'We recommend using the latest GPT-6 Astra'. OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | gpt-5 , gpt-5-2025-08-07 | Deprecated | gpt-6.2-sol | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged."
+      "fetched_at": "2026-12-15",
+      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations': 'On June 11, 2026, we notified developers using older GPT-5 and o3 model snapshots of their deprecation and removal from the API on December 11, 2026.' Alias per https://developers.openai.com/api/docs/models/gpt-5 (fetched 2026-09-18), which also says 'We recommend using the latest GPT-6 Astra'. OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | gpt-5 , gpt-5-2025-08-07 | Deprecated | gpt-6.2-sol | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged. Re-read 2026-12-15 from the raw page: the row moved from 'Upcoming deprecations' to 'Past deprecations' (columns Shutdown date | Affected model or feature | Listed replacement | Notice date): 'Dec 11, 2026 | gpt-5 , gpt-5-2025-08-07 | gpt-6.2-sol | Jun 11, 2026'. Status retired; dates and replacement unchanged."
     },
     {
       "id": "gpt-5-mini-2025-08-07",
       "provider": "openai",
       "family": "gpt-5",
-      "status": "deprecated",
+      "status": "retired",
       "deprecated_at": "2026-06-11",
       "retired_at": "2026-12-11",
       "replacement_id": "gpt-6.1-terra",
@@ -240,14 +240,14 @@
         "gpt-5-mini"
       ],
       "source_url": "https://developers.openai.com/api/docs/deprecations",
-      "fetched_at": "2026-12-03",
-      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per https://developers.openai.com/api/docs/models/gpt-5-mini (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-terra' (gpt-5.6-terra when read 2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged."
+      "fetched_at": "2026-12-15",
+      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per https://developers.openai.com/api/docs/models/gpt-5-mini (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-terra' (gpt-5.6-terra when read 2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. Re-read 2026-12-15 from the raw page: the row moved from 'Upcoming deprecations' to 'Past deprecations' (columns Shutdown date | Affected model or feature | Listed replacement | Notice date): 'Dec 11, 2026 | gpt-5-mini , gpt-5-mini-2025-08-07 | gpt-6.1-terra | Jun 11, 2026'. Status retired; dates and replacement unchanged."
     },
     {
       "id": "gpt-5-nano-2025-08-07",
       "provider": "openai",
       "family": "gpt-5",
-      "status": "deprecated",
+      "status": "retired",
       "deprecated_at": "2026-06-11",
       "retired_at": "2026-12-11",
       "replacement_id": "gpt-6-luna",
@@ -255,14 +255,14 @@
         "gpt-5-nano"
       ],
       "source_url": "https://developers.openai.com/api/docs/deprecations",
-      "fetched_at": "2026-12-03",
-      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per https://developers.openai.com/api/docs/models/gpt-5-nano (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6-luna' (gpt-5.6-luna when read 2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged."
+      "fetched_at": "2026-12-15",
+      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per https://developers.openai.com/api/docs/models/gpt-5-nano (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6-luna' (gpt-5.6-luna when read 2026-11-05). Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. Re-read 2026-12-15 from the raw page: the row moved from 'Upcoming deprecations' to 'Past deprecations' (columns Shutdown date | Affected model or feature | Listed replacement | Notice date): 'Dec 11, 2026 | gpt-5-nano , gpt-5-nano-2025-08-07 | gpt-6-luna | Jun 11, 2026'. Status retired; dates and replacement unchanged."
     },
     {
       "id": "gpt-5-pro-2025-10-06",
       "provider": "openai",
       "family": "gpt-5",
-      "status": "deprecated",
+      "status": "retired",
       "deprecated_at": "2026-06-11",
       "retired_at": "2026-12-11",
       "replacement_id": "gpt-6.2-sol",
@@ -270,14 +270,14 @@
         "gpt-5-pro"
       ],
       "source_url": "https://developers.openai.com/api/docs/deprecations",
-      "fetched_at": "2026-12-03",
-      "notes": "Replacement cell read 2026-11-05: 'gpt-5.6-sol (reasoning.mode: pro)'. Alias per https://developers.openai.com/api/docs/models/gpt-5-pro (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol (reasoning.mode: pro) in the Responses API' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | gpt-5-pro , gpt-5-pro-2025-10-06 | Deprecated | gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged."
+      "fetched_at": "2026-12-15",
+      "notes": "Replacement cell read 2026-11-05: 'gpt-5.6-sol (reasoning.mode: pro)'. Alias per https://developers.openai.com/api/docs/models/gpt-5-pro (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol (reasoning.mode: pro) in the Responses API' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | gpt-5-pro , gpt-5-pro-2025-10-06 | Deprecated | gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged. Re-read 2026-12-15 from the raw page: the row moved from 'Upcoming deprecations' to 'Past deprecations' (columns Shutdown date | Affected model or feature | Listed replacement | Notice date): 'Dec 11, 2026 | gpt-5-pro , gpt-5-pro-2025-10-06 | gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, 2026'. Status retired; dates and replacement unchanged."
     },
     {
       "id": "o3-2025-04-16",
       "provider": "openai",
       "family": "o3",
-      "status": "deprecated",
+      "status": "retired",
       "deprecated_at": "2026-06-11",
       "retired_at": "2026-12-11",
       "replacement_id": "gpt-6.2-sol",
@@ -285,14 +285,14 @@
         "o3"
       ],
       "source_url": "https://developers.openai.com/api/docs/deprecations",
-      "fetched_at": "2026-12-03",
-      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per https://developers.openai.com/api/docs/models/o3 (fetched 2026-09-18), which says 'o3 is succeeded by GPT-5'. OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | o3 , o3-2025-04-16 | Deprecated | gpt-6.2-sol | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged."
+      "fetched_at": "2026-12-15",
+      "notes": "Read 2026-11-05: Section '2026-06-11: GPT-5 and o3 model deprecations'. Alias per https://developers.openai.com/api/docs/models/o3 (fetched 2026-09-18), which says 'o3 is succeeded by GPT-5'. OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | o3 , o3-2025-04-16 | Deprecated | gpt-6.2-sol | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged. Re-read 2026-12-15 from the raw page: the row moved from 'Upcoming deprecations' to 'Past deprecations' (columns Shutdown date | Affected model or feature | Listed replacement | Notice date): 'Dec 11, 2026 | o3 , o3-2025-04-16 | gpt-6.2-sol | Jun 11, 2026'. Status retired; dates and replacement unchanged."
     },
     {
       "id": "o3-pro-2025-06-10",
       "provider": "openai",
       "family": "o3",
-      "status": "deprecated",
+      "status": "retired",
       "deprecated_at": "2026-06-11",
       "retired_at": "2026-12-11",
       "replacement_id": "gpt-6.2-sol",
@@ -300,8 +300,8 @@
         "o3-pro"
       ],
       "source_url": "https://developers.openai.com/api/docs/deprecations",
-      "fetched_at": "2026-12-03",
-      "notes": "Replacement cell read 2026-11-05: 'gpt-5.6-sol (reasoning.mode: pro)'. Alias per https://developers.openai.com/api/docs/models/o3-pro (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol (reasoning.mode: pro) in the Responses API' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | o3-pro , o3-pro-2025-06-10 | Deprecated | gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged."
+      "fetched_at": "2026-12-15",
+      "notes": "Replacement cell read 2026-11-05: 'gpt-5.6-sol (reasoning.mode: pro)'. Alias per https://developers.openai.com/api/docs/models/o3-pro (fetched 2026-09-18). OpenAI 'Upcoming deprecations' table (read 2026-11-22; the page now lists one table instead of dated sections): recommended replacement 'gpt-6.1-sol (reasoning.mode: pro) in the Responses API' (gpt-5.6-sol when read 2026-11-05). Re-read 2026-11-27 from the raw page: dates and replacement unchanged. Re-read 2026-12-03 from the raw page: row 'Dec 11, 2026 | o3-pro , o3-pro-2025-06-10 | Deprecated | gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, 2026'. The recommended replacement moved from gpt-6.1-sol to gpt-6.2-sol; the dates are unchanged. Re-read 2026-12-15 from the raw page: the row moved from 'Upcoming deprecations' to 'Past deprecations' (columns Shutdown date | Affected model or feature | Listed replacement | Notice date): 'Dec 11, 2026 | o3-pro , o3-pro-2025-06-10 | gpt-6.2-sol ( reasoning.mode: pro ) in the Responses API | Jun 11, 2026'. Status retired; dates and replacement unchanged."
     },
     {
       "id": "gpt-5.6-sol",
@@ -565,8 +565,8 @@
       "status": "deprecated",
       "retired_at": "2026-12-13",
       "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-      "fetched_at": "2026-12-03",
-      "notes": "Vertex AI lifecycle table (read 2026-11-22): December 13, 2026, replacement gemini-3.8-live (blank when read 2026-09-17; gemini-3.8-live is a live audio id and is not transcribed), release date December 12, 2025. The Gemini API page has no row with this id. A live audio model. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged.",
+      "fetched_at": "2026-12-15",
+      "notes": "Vertex AI lifecycle table (read 2026-11-22): December 13, 2026, replacement gemini-3.8-live (blank when read 2026-09-17; gemini-3.8-live is a live audio id and is not transcribed), release date December 12, 2025. The Gemini API page has no row with this id. A live audio model. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. Re-read 2026-12-15 ('Last updated 2026-12-14 UTC'): still in the current Gemini models table with December 13, 2026 and replacement gemini-3.8-live; that date has passed.",
       "modality": "audio"
     },
     {
@@ -649,7 +649,7 @@
       "replacement_id": "gemini-omni-1.2-flash",
       "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
       "fetched_at": "2026-11-22",
-      "notes": "Gemini API deprecations page (source_url, which redirects to https://aistudio.google.com/docs/deprecations; read 2026-11-22), Gemini Omni Flash models: released August 27, 2026, shutdown December 3, 2026, replacement gemini-omni-1.2-flash ('Effective December 3, 2026, the endpoint is automatically routing API requests to gemini-omni-1.2-flash'). Until 2026-11-22 this entry was active, read from the Gemini API models page on 2026-09-17."
+      "notes": "Gemini API deprecations page (source_url, which redirects to https://aistudio.google.com/docs/deprecations; read 2026-11-22), Gemini Omni Flash models: released August 27, 2026, shutdown December 3, 2026, replacement gemini-omni-1.2-flash ('Effective December 3, 2026, the endpoint is automatically routing API requests to gemini-omni-1.2-flash'). Until 2026-11-22 this entry was active, read from the Gemini API models page on 2026-09-17. Re-read 2026-12-15: the page's Markdown rendering (https://ai.google.dev/gemini-api/docs/deprecations.md.txt) now lists it under 'Deprecated models' with shutdown December 10, 2026 ('Effective December 10, 2026, API requests to gemini-omni-1.1-flash route to gemini-omni-1.2-flash'). The rendering browser did not load the page that day, so the later date is not confirmed as a person sees it and the carried date is unchanged (ops RUNBOOK 2026-11-26). Both dates have passed."
     },
     {
       "id": "gpt-4o-2024-08-06",
@@ -1236,15 +1236,34 @@
       "notes": "Vertex AI lifecycle table ('Last updated 2026-11-24 UTC', read 2026-11-27): released November 10, 2026, 'No retirement date announced'. The Gemini API deprecations page also lists it with 'No shutdown date announced' (read in a rendering browser on 2026-12-03). Re-read 2026-12-03 from the raw Vertex page: dates and replacement unchanged."
     },
     {
+      "id": "gemini-nano-banana-3",
+      "provider": "google",
+      "family": "gemini-nano-banana",
+      "status": "active",
+      "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
+      "fetched_at": "2026-12-15",
+      "notes": "Vertex AI lifecycle table ('Last updated 2026-12-14 UTC', read 2026-12-15), 'Models available for shorter availability periods': released December 8, 2026, 'No retirement date announced'. The Gemini API deprecations page's Markdown rendering (read the same day; not confirmed in a rendering browser) lists it in its Nano Banana models table with 'No shutdown date announced'. An image model, carried with a modality because it shares a table with chat ids (see _note), so no chat check is suggested for it.",
+      "modality": "image"
+    },
+    {
+      "id": "gemini-nano-banana-2.1",
+      "provider": "google",
+      "family": "gemini-nano-banana",
+      "status": "active",
+      "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
+      "fetched_at": "2026-12-15",
+      "notes": "Vertex AI lifecycle table ('Last updated 2026-12-14 UTC', read 2026-12-15), 'Models available for shorter availability periods': released October 6, 2026, 'No retirement date announced'. The Gemini API deprecations page's Markdown rendering (read the same day; not confirmed in a rendering browser) lists it in its Nano Banana models table with 'No shutdown date announced'. An image model, carried with a modality because it shares a table with chat ids (see _note), so no chat check is suggested for it.",
+      "modality": "image"
+    },
+    {
       "id": "gemini-4-argon",
       "provider": "google",
       "family": "gemini-4",
       "status": "deprecated",
-      "retired_at": "2026-12-15",
       "replacement_id": "gemini-4-carbon",
-      "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
-      "fetched_at": "2026-12-03",
-      "notes": "Gemini API deprecations page (source_url, which redirects to https://aistudio.google.com/docs/deprecations; the page is client-rendered, so it was read in a rendering browser on 2026-12-03): row 'gemini-4-argon | October 13, 2026 | December 15, 2026 | gemini-4-carbon (gemini-4-argon is deprecated. Effective December 15, 2026, API requests will automatically route to gemini-4-carbon. Consider gemini-4-neon for faster responses.)'; callout: 'gemini-4-argon is deprecated. Effective December 15, 2026, it will no longer be available to select in Google AI Studio. API requests to gemini-4-argon will automatically route to gemini-4-carbon at Gemini 4 Carbon rates.' After that date the id still answers, from a different model. The Vertex AI lifecycle table (read 2026-11-27, unchanged when re-read 2026-12-03) lists it released October 13, 2026 with 'October 13, 2027 or later', a floor, not an announced date. The Gemini API date is the earlier one, so it is carried (see _note); once it passes while Vertex still lists the id as available, the entry carries Vertex's date (none announced) and quotes this one."
+      "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
+      "fetched_at": "2026-12-15",
+      "notes": "Vertex AI lifecycle table ('Last updated 2026-12-14 UTC', read 2026-12-15) still lists it among the available Gemini models: released October 13, 2026, retirement 'October 13, 2027 or later', a floor, not an announced date, so no date is carried. The Gemini API deprecations page (https://ai.google.dev/gemini-api/docs/deprecations, which redirects to https://aistudio.google.com/docs/deprecations; read in a rendering browser on 2026-12-03) gave shutdown December 15, 2026 and replacement gemini-4-carbon: row 'gemini-4-argon | October 13, 2026 | December 15, 2026 | gemini-4-carbon (gemini-4-argon is deprecated. Effective December 15, 2026, API requests will automatically route to gemini-4-carbon. Consider gemini-4-neon for faster responses.)'; callout: 'gemini-4-argon is deprecated. Effective December 15, 2026, it will no longer be available to select in Google AI Studio. API requests to gemini-4-argon will automatically route to gemini-4-carbon at Gemini 4 Carbon rates.' Its Markdown rendering, re-read 2026-12-15, carries the same row and callout. That date came on 2026-12-15 while Vertex still lists the id as available, so it is quoted, not carried (see _note). Google's page says that from that date the Gemini API answers requests for the id from gemini-4-carbon, which is carried as the replacement; if so, a baseline recorded on gemini-4-argon through the Gemini API from that date records gemini-4-carbon's answers (not yet checked with a live call; MP-439)."
     }
   ]
 }
