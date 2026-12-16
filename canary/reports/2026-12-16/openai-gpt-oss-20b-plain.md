@@ -30,7 +30,7 @@ This check detected no difference in: `cancel_subscription`, `classify_sentiment
 
 | | |
 |---|---|
-| Date | 2026-12-16 01:33 UTC |
+| Date | 2026-12-16 16:18 UTC |
 | Model in use | `openai/gpt-oss-20b` |
 | Model moving to | `openai/gpt-oss-20b` |
 | Provider | groq |
@@ -39,7 +39,7 @@ This check detected no difference in: `cancel_subscription`, `classify_sentiment
 | Recorded runs of `openai/gpt-oss-20b` compared | 40 |
 | Runs of `openai/gpt-oss-20b` made by this check | 40, including re-runs made to check a flagged change |
 | Judge (compares meaning) | none ran |
-| Tokens used by `openai/gpt-oss-20b` | 10,447 in, 4,251 out |
+| Tokens used by `openai/gpt-oss-20b` | 10,445 in, 4,248 out |
 | Tool-call comparison | `strict` |
 | Modelpin | 0.5.8 |
 

@@ -4935,7 +4935,8 @@
       "baseline_date": "2026-10-04",
       "baseline_recorded_today": false,
       "counts": {
-        "unchanged": 8
+        "changed_minor": 1,
+        "unchanged": 7
       },
       "date": "2026-12-16",
       "exit_code": 0,
@@ -4952,16 +4953,16 @@
       "baseline_date": "2026-10-04",
       "baseline_recorded_today": false,
       "counts": {
-        "unchanged": 8
+        "unchanged": 6
       },
       "date": "2026-12-16",
-      "exit_code": 0,
+      "exit_code": 3,
       "model": "qwen/qwen3.8-27b",
       "modelpin_version": "0.5.8",
       "plain_report": "canary/reports/2026-12-16/qwen-qwen3.8-27b-plain.md",
       "provider": "groq",
       "report": "canary/reports/2026-12-16/qwen-qwen3.8-27b.md",
-      "result": "no change",
+      "result": "could not measure",
       "runs": 5,
       "suite": "examples/suite"
     }
