@@ -46,20 +46,23 @@ lasts only until then.
 
 `modelpin watch` crosses the models your config names (and, with `--scan`, the ones in your
 source) with a registry shipped inside each release, and tells you which of the ones **it knows**
-are retiring, when, the successor the vendor names, and the exact check to run next. Every entry
-in that registry carries the vendor page it was read from and the day it was read; a model the
-registry has never heard of is reported as unknown, never as clear. The registry is transcribed
+are retiring, when, the successor the vendor names (the first one, where it names more than one),
+and the exact check to run next. Every entry in that registry carries the vendor page it was read
+from and the day it was read; a model the registry has never heard of is reported as unknown,
+never as clear. The registry is transcribed
 from OpenAI, Anthropic and Google's own deprecation and model pages, not from the catalogues
 of OpenAI-compatible
 hosts. **Nothing in Modelpin polls provider feeds**: the registry is refreshed when a release
 ships, so it is only as current as the release you installed (`--registry <path>` points at a
 newer file). Registry re-read on 3 Dec 2026 against OpenAI's and Anthropic's deprecation pages
 and Google's Vertex AI lifecycle table, and for gemini-4-argon against Google's Gemini API
-deprecations page (the registry's other Gemini API entries keep earlier dates). Six OpenAI
+deprecations page (on 3 Dec the registry's other Gemini API entries kept earlier dates). Six OpenAI
 entries whose rows had moved, two Google entries whose dates had come, and two new Google image
-ids were re-read or added on 15 Dec 2026: 10 of its 109 entries carry that date (each entry's
-`fetched_at` gives its date). Other entries whose dates have passed, such as `gemini-2.5-pro`,
-keep earlier read dates. Azure OpenAI and Amazon
+ids were re-read or added on 15 Dec 2026. Four entries whose dates or replacements had moved,
+three whose notes needed bringing up to date, and three new models were re-read or added on
+22 Dec 2026: 10 of its 112 entries carry that date (each entry's `fetched_at` gives its date).
+Other entries whose dates have passed, such as `gemini-2.5-pro`, keep earlier read dates. Azure
+OpenAI and Amazon
 Bedrock set their own dates, which can differ: o3's retirement date was 19 Nov 2026 on Azure and
 11 Dec 2026 on OpenAI; Claude Sonnet 4.5 retired on the Anthropic API on 30 Nov 2026, the date
 Vertex AI also gave, but reaches end-of-life on Bedrock on 8 Apr 2027 in commercial regions and
