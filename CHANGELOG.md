@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `modelpin watch` knows two more models: `gemini-nano-banana-3` and `gemini-nano-banana-2.1`.
     Both are image models with no retirement date announced. Each used to be reported as
     unknown.
+- **The Homepage link on PyPI now points at https://modelpin.app/**, the project's site. It
+  pointed at the GitHub repository, which stays the Repository link.
 
 ### Fixed
 
