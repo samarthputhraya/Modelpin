@@ -62,6 +62,26 @@ def test_a_credential_glued_after_another_prefix_is_redacted_whole(label: str) -
         assert contains_secret(context)
 
 
+@pytest.mark.parametrize("label", sorted(GLUED))
+def test_a_credential_glued_after_another_prefix_is_redacted_whole_in_prose(label: str) -> None:
+    """The same cases through the prose scrubber that quotes model output (MP-357).
+    `[M] 2026-12-15` review: the first MP-357 version scanned the joined pattern alone,
+    so all six printed whole, in 24 of 24 contexts. The warning for these cases is the strict
+    `contains_secret`, which the test above already holds."""
+    from modelpin.providers._common import scrub_prose_secrets
+
+    text, body = GLUED[label]
+    for context in (
+        text,
+        f"provider error: {text} (see docs)",
+        f'{{"detail": "{text}"}}',
+        f"Sure, here it is: {text} - keep it safe.",
+    ):
+        out = scrub_prose_secrets(context)
+        assert body not in out, f"{label}: the credential body survived: {out!r}"
+        assert contains_secret(context), f"{label}: no warning for {context!r}"
+
+
 def test_text_with_no_overlapping_shapes_redacts_exactly_as_before() -> None:
     """The union adds coverage only where shapes overlap; elsewhere the output is unchanged,
     including two credentials that merely touch (two markers, as before)."""
