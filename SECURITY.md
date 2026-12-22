@@ -13,8 +13,9 @@ can mislead the people who rely on its verdict. Thank you for helping keep it sa
 Only the latest release gets fixes. A fix ships as a new patch release, and the Action's `v1`
 tag moves to it. Release tags (`vX.Y.Z`, such as `v0.5.3`) are protected by a repository rule
 against moving or deleting them, so a bad release is fixed with a new version. A release tag
-pins the Action's own steps; to pin the Modelpin version the Action installs, also set
-`modelpin-spec` (for example `modelpin[providers]==0.5.8`).
+pins the Action's own steps and, from `v0.5.9`, the Modelpin version it installs, though not
+Modelpin's dependencies. With an older tag, also set `modelpin-spec` to that release (for example
+`modelpin[providers]==0.5.8` with `v0.5.8`).
 
 ## Reporting a vulnerability
 
