@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.5.9] - 2026-12-24
+
 ### Changed
 
 - **Ten registry entries were re-read or added on 22 Dec 2026.** The other entries keep their
@@ -39,8 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     date, once posted, gives at least 45 days to migrate; its Vertex AI model page says it is
     available to verified enterprise customers in select regions. Each used to be reported as
     unknown.
-  - The notes on `claude-opus-5-5` and `claude-sonnet-5-5` now say which older ids still name
-    them as a replacement. Their status is unchanged.
+  - The notes on `claude-opus-5-5` and `claude-sonnet-5-5` now say what changed: Anthropic's
+    page names `claude-opus-5-6` ahead of the first for Claude Opus 4.5, and
+    `claude-sonnet-5-6` instead of the second for Claude Sonnet 4.5. Their status is unchanged.
 - **Ten registry entries were re-read or added on 15 Dec 2026.** The other entries keep their
   earlier read dates.
   - OpenAI moved `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3` and `o3-pro` (and the
@@ -84,16 +89,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Bearer`. So an answer saying "risk-free" or "the bearer of the invoice" was quoted as
   "ri[redacted]" and "the [redacted] the invoice". In quoted runs, two forms now read as
   words: a word of four or more letters ending in `sk`, then a hyphen, a common word from a
-  fixed list, and any further hyphen-joined words of letters ("risk-free", "desk-side",
-  "task-based"), and `Bearer` before a common word from a fixed list ("of", "token",
-  "bonds"). Every other key-shaped string the scrubber recognised before is still redacted,
-  including a short or lowercase one such as `sk-1234` or `Bearer changeme`, one right after an
-  escape sequence, and one glued after one of those words. A key with no recognisable prefix,
-  such as a bare hex key, is still not recognised. One new gap: a key that itself has one of
-  those forms, letters only, right after a word (`sk-free-pass` in `thesk-free-pass`), is
-  quoted as written. Provider error messages keep the strict rule. The key warning from
-  `baseline` and `check` is unchanged, so it still names a run that says "risk-free", and that
-  gap too.
+  fixed list, and any further hyphen-joined words, each lowercase or with only its first
+  letter capitalised ("risk-free", "desk-side", "task-based"; a further word that ends in `sk`
+  before another hyphen has to meet the same rule), and `Bearer` before a common word from a
+  fixed list ("of", "token", "bonds"). The first form counts only at the start of the text or
+  after a space or common ASCII punctuation, so "risk-free" in curly quotes or after an em dash
+  is still cut. Every other key-shaped string the scrubber recognised
+  before is still redacted, including a short or lowercase one such as `sk-1234` or
+  `Bearer changeme`, one right after an escape sequence, and one glued after one of those
+  words. A key with no recognisable prefix, such as a bare hex key, is still not recognised.
+  One new gap: a key that itself has one of those forms, letters only, right after a word
+  (`sk-free-pass` in `thesk-free-pass`), is quoted as written. Provider error messages keep the
+  strict rule. The key warning from `baseline` and `check` is unchanged, so it still names a run
+  that says "risk-free", and that gap too.
 
 ## [0.5.8] - 2026-12-05
 
@@ -2352,7 +2360,9 @@ not the exit code.
   opinion-framed Markdown + JSON report.
 - BYO-key throughout, with key-shaped-secret scrubbing on all output.
 
-[Unreleased]: https://github.com/samarthputhraya/modelpin/compare/v0.5.7...HEAD
+[Unreleased]: https://github.com/samarthputhraya/modelpin/compare/v0.5.9...HEAD
+[0.5.9]: https://github.com/samarthputhraya/modelpin/compare/v0.5.8...v0.5.9
+[0.5.8]: https://github.com/samarthputhraya/modelpin/compare/v0.5.7...v0.5.8
 [0.5.7]: https://github.com/samarthputhraya/modelpin/compare/v0.5.6...v0.5.7
 [0.5.6]: https://github.com/samarthputhraya/modelpin/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/samarthputhraya/modelpin/compare/v0.5.4...v0.5.5
