@@ -609,10 +609,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "deprecated_at": "2026-11-23",
         "retired_at": "2027-01-22",
-        "replacement_id": "claude-opus-5-5",
+        "replacement_id": "claude-opus-5-6",
         "aliases": ["claude-opus-4-5"],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-12-03",
+        "fetched_at": "2026-12-22",
         "notes": "Model status table (read 2026-11-26): Deprecated, deprecated November 23, 2026, "
         "tentative retirement date January 22, 2027. Section '2026-11-23: Claude Opus 4.5 "
         "model': retirement date January 22, 2027, recommended replacement claude-opus-5-5; "
@@ -625,7 +625,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "'Not sooner than November 24, 2026', read 2026-11-22). Alias per "
         "https://platform.claude.com/docs/en/models/opus-4-5/overview (fetched 2026-09-18). "
         "Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement "
-        "unchanged.",
+        "unchanged. Re-read 2026-12-22 from the raw page: dates unchanged ('Deprecated | "
+        "November 23, 2026 | January 22, 2027'); retirement table 'January 22, 2027 | "
+        "claude-opus-4-5-20251101 | claude-opus-5-6 or claude-opus-5-5'. The page now names "
+        "two replacements, the newer first; the first-named, claude-opus-5-6, is carried, "
+        "as for other rows that name more than one.",
     },
     {
         "id": "claude-opus-5-5",
@@ -633,13 +637,29 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-opus-5",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-12-03",
+        "fetched_at": "2026-12-22",
         "notes": "Model status table (read 2026-11-26): Active; tentative retirement 'Not sooner "
         "than September 22, 2027'. A floor the vendor publishes, not an announced date. "
         "Named on the same page as the recommended replacement for "
         "claude-opus-4-5-20251101. The models overview (read 2026-11-26) gives "
         "claude-opus-5-5 as its Claude API ID and alias. Re-read 2026-11-27 and 2026-12-03 "
-        "from the raw page: dates and replacement unchanged.",
+        "from the raw page: dates and replacement unchanged. Re-read 2026-12-22 from the "
+        "raw page: dates unchanged. It is now the second of the two replacements the page "
+        "names for claude-opus-4-5-20251101 ('claude-opus-5-6 or claude-opus-5-5').",
+    },
+    {
+        "id": "claude-opus-5-6",
+        "provider": "anthropic",
+        "family": "claude-opus-5",
+        "status": "active",
+        "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "fetched_at": "2026-12-22",
+        "notes": "Model status table (read 2026-12-22 from the raw page): Active; tentative "
+        "retirement 'Not sooner than December 21, 2027'. A floor the vendor publishes, not "
+        "an announced date. Named on the same page as the first of two replacements it "
+        "names for claude-opus-4-5-20251101. The models overview "
+        "(https://platform.claude.com/docs/en/about-claude/models/overview, read "
+        "2026-12-22) gives claude-opus-5-6 as both its Claude API ID and its alias.",
     },
     {
         "id": "claude-sonnet-4-6",
@@ -662,12 +682,29 @@ SEED_MODELS: list[dict[str, Any]] = [
         "family": "claude-sonnet-5",
         "status": "active",
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-12-03",
+        "fetched_at": "2026-12-22",
         "notes": "Model status table: Active; tentative retirement 'Not sooner than September 28, "
         "2027'. Named on the same page as the recommended replacement for "
         "claude-sonnet-4-5-20250929 and claude-sonnet-4-20250514. Its own model page was "
         "not fetched. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and "
-        "replacement unchanged.",
+        "replacement unchanged. Re-read 2026-12-22 from the raw page: dates unchanged. The "
+        "page now names claude-sonnet-5-6, not claude-sonnet-5-5, as the replacement for "
+        "claude-sonnet-4-5-20250929; it still names claude-sonnet-5-5 for "
+        "claude-sonnet-4-20250514.",
+    },
+    {
+        "id": "claude-sonnet-5-6",
+        "provider": "anthropic",
+        "family": "claude-sonnet-5",
+        "status": "active",
+        "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        "fetched_at": "2026-12-22",
+        "notes": "Model status table (read 2026-12-22 from the raw page): Active; tentative "
+        "retirement 'Not sooner than December 21, 2027'. A floor the vendor publishes, not "
+        "an announced date. Named on the same page as the recommended replacement for "
+        "claude-sonnet-4-5-20250929. The models overview "
+        "(https://platform.claude.com/docs/en/about-claude/models/overview, read "
+        "2026-12-22) gives claude-sonnet-5-6 as both its Claude API ID and its alias.",
     },
     {
         "id": "claude-sonnet-4-5-20250929",
@@ -676,10 +713,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "retired",
         "deprecated_at": "2026-09-30",
         "retired_at": "2026-11-30",
-        "replacement_id": "claude-sonnet-5-5",
+        "replacement_id": "claude-sonnet-5-6",
         "aliases": ["claude-sonnet-4-5"],
         "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-        "fetched_at": "2026-12-03",
+        "fetched_at": "2026-12-22",
         "notes": "Model status table (read 2026-11-05 to 2026-11-27): Deprecated, deprecated "
         "September 30, 2026, tentative retirement date November 30, 2026. Section "
         "'2026-09-30: Claude Sonnet 4.5 model': 'On September 30, 2026, Anthropic notified "
@@ -696,7 +733,11 @@ SEED_MODELS: list[dict[str, Any]] = [
         "unchanged. Re-read 2026-12-03 from the raw page: status table "
         "'claude-sonnet-4-5-20250929 | Retired | September 30, 2026 | November 30, 2026'; "
         "retirement table 'November 30, 2026 | claude-sonnet-4-5-20250929 | "
-        "claude-sonnet-5-5'.",
+        "claude-sonnet-5-5'. Re-read 2026-12-22 from the raw page: status table unchanged; "
+        "retirement table 'November 30, 2026 | claude-sonnet-4-5-20250929 | "
+        "claude-sonnet-5-6'. The recommended replacement is now claude-sonnet-5-6, where "
+        "the page named claude-sonnet-5-5 when read on 2026-12-03 and 2026-12-15, so "
+        "claude-sonnet-5-6 is carried.",
     },
     {
         "id": "claude-haiku-4-5",
@@ -838,16 +879,21 @@ SEED_MODELS: list[dict[str, Any]] = [
         "provider": "google",
         "family": "gemini-2.5",
         "status": "deprecated",
-        "retired_at": "2026-12-13",
+        "retired_at": "2027-03-31",
         "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-        "fetched_at": "2026-12-15",
+        "fetched_at": "2026-12-22",
         "notes": "Vertex AI lifecycle table (read 2026-11-22): December 13, 2026, replacement "
         "gemini-3.8-live (blank when read 2026-09-17; gemini-3.8-live is a live audio id "
         "and is not transcribed), release date December 12, 2025. The Gemini API page has "
         "no row with this id. A live audio model. Re-read 2026-11-27 and 2026-12-03 from "
         "the raw page: dates and replacement unchanged. Re-read 2026-12-15 ('Last updated "
         "2026-12-14 UTC'): still in the current Gemini models table with December 13, 2026 "
-        "and replacement gemini-3.8-live; that date has passed.",
+        "and replacement gemini-3.8-live; that date has passed. Re-read 2026-12-22 from the "
+        "raw page (source_url, which now redirects to "
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions; 'Last updated "
+        "2026-12-21 UTC'): the row now reads 'gemini-live-2.5-flash-native-audio | December "
+        "12, 2025 | March 31, 2027 | gemini-3.8-live', in the same Gemini models table. The "
+        "December 13, 2026 date is no longer listed, so March 31, 2027 is carried.",
         "modality": "audio",
     },
     {
@@ -965,10 +1011,10 @@ SEED_MODELS: list[dict[str, Any]] = [
         "provider": "google",
         "family": "gemini-omni",
         "status": "deprecated",
-        "retired_at": "2026-12-03",
+        "retired_at": "2026-12-10",
         "replacement_id": "gemini-omni-1.2-flash",
         "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
-        "fetched_at": "2026-11-22",
+        "fetched_at": "2026-12-22",
         "notes": "Gemini API deprecations page (source_url, which redirects to "
         "https://aistudio.google.com/docs/deprecations; read 2026-11-22), Gemini Omni Flash "
         "models: released August 27, 2026, shutdown December 3, 2026, replacement "
@@ -981,7 +1027,12 @@ SEED_MODELS: list[dict[str, Any]] = [
         "API requests to gemini-omni-1.1-flash route to gemini-omni-1.2-flash'). The "
         "rendering browser did not load the page that day, so the later date is not "
         "confirmed as a person sees it and the carried date is unchanged (ops RUNBOOK "
-        "2026-11-26). Both dates have passed.",
+        "2026-11-26). Both dates have passed. Re-read 2026-12-22 in a rendering browser: "
+        "the row reads 'gemini-omni-1.1-flash | August 27, 2026 | December 10, 2026 | "
+        "gemini-omni-1.2-flash (gemini-omni-1.1-flash is no longer available in Google AI "
+        "Studio. Effective December 10, 2026, API requests to gemini-omni-1.1-flash route "
+        "to gemini-omni-1.2-flash.)', confirming the later date as a person sees it, so "
+        "December 10, 2026 is carried.",
     },
     {
         "id": "gpt-4o-2024-08-06",
@@ -1734,6 +1785,26 @@ SEED_MODELS: list[dict[str, Any]] = [
         "dates and replacement unchanged.",
     },
     {
+        "id": "gemini-helium",
+        "provider": "google",
+        "family": "gemini-4",
+        "status": "active",
+        "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
+        "fetched_at": "2026-12-22",
+        "notes": "Vertex AI lifecycle table (source_url, which now redirects to "
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions; 'Last updated "
+        "2026-12-21 UTC', read 2026-12-22 from the raw page), 'Models available for shorter "
+        "availability periods': released December 18, 2026, 'No retirement date announced'. "
+        "The Gemini API deprecations page "
+        "(https://ai.google.dev/gemini-api/docs/deprecations, which redirects to "
+        "https://aistudio.google.com/docs/deprecations; read in a rendering browser on "
+        "2026-12-22) lists it under 'Gemini 4 models', the basis for its family, with "
+        "release December 18, 2026 and 'No shutdown date announced'. Its Vertex model page "
+        "(https://docs.cloud.google.com/gemini/platform/models/gemini/helium, read the same "
+        "day) gives model ID gemini-helium, text input and output, and says it 'is "
+        "available to verified enterprise customers in select regions'.",
+    },
+    {
         "id": "gemini-nano-banana-3",
         "provider": "google",
         "family": "gemini-nano-banana",
@@ -1772,7 +1843,7 @@ SEED_MODELS: list[dict[str, Any]] = [
         "status": "deprecated",
         "replacement_id": "gemini-4-carbon",
         "source_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
-        "fetched_at": "2026-12-15",
+        "fetched_at": "2026-12-22",
         "notes": "Vertex AI lifecycle table ('Last updated 2026-12-14 UTC', read 2026-12-15) still "
         "lists it among the available Gemini models: released October 13, 2026, retirement "
         "'October 13, 2027 or later', a floor, not an announced date, so no date is "
@@ -1792,7 +1863,14 @@ SEED_MODELS: list[dict[str, Any]] = [
         "that date the Gemini API answers requests for the id from gemini-4-carbon, which "
         "is carried as the replacement; if so, a baseline recorded on gemini-4-argon "
         "through the Gemini API from that date records gemini-4-carbon's answers (not yet "
-        "checked with a live call; MP-439).",
+        "checked with a live call; MP-439). Re-read 2026-12-22: the Vertex row is unchanged "
+        "('Last updated 2026-12-21 UTC', raw page; source_url now redirects to "
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions). The Gemini "
+        "API page, read in a rendering browser that day, keeps December 15, 2026 and "
+        "gemini-4-carbon but now limits the routing to existing projects: callout "
+        "'Effective December 15, 2026, API requests to gemini-4-argon from existing "
+        "projects automatically route to gemini-4-carbon at Gemini Carbon rates. New "
+        "projects cannot call gemini-4-argon.'",
     },
 ]
 # --- END SEED ---

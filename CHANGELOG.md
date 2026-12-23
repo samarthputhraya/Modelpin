@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Ten registry entries were re-read or added on 22 Dec 2026.** The other entries keep their
+  earlier read dates.
+  - `gemini-live-2.5-flash-native-audio` retires on 31 Mar 2027, not 13 Dec 2026: Google's
+    Vertex AI lifecycle table moved the date. `modelpin watch` reports it as deprecated,
+    retiring on that day, where 0.5.8 reports it as retired since 13 Dec; it still exits 1 on
+    it. It is an audio model, so no check is suggested for it.
+  - Anthropic now names `claude-sonnet-5-6` as the replacement for `claude-sonnet-4-5-20250929`,
+    and "claude-opus-5-6 or claude-opus-5-5" for `claude-opus-4-5-20251101`, which retires on
+    22 Jan 2027. The registry carries `claude-sonnet-5-6` and `claude-opus-5-6`, the first one
+    named, so for these ids and their aliases (`claude-sonnet-4-5`, `claude-opus-4-5`) the
+    check `modelpin watch` suggests, and the replacement `modelpin init` names, are now the 5.6
+    models. To compare with Claude Opus 5.5 instead, record a baseline
+    (`modelpin baseline --model claude-opus-4-5`) and run
+    `modelpin check --from claude-opus-4-5 --to claude-opus-5-5`.
+  - `gemini-omni-1.1-flash` carries 10 Dec 2026, the date Google's Gemini API page gives, in
+    place of 3 Dec. The later date was first seen on 15 Dec in the page's Markdown rendering
+    and is now confirmed on the page as a browser shows it. Both dates have passed, so
+    `modelpin watch` reports it as retired either way; only the date it prints changes.
+  - Google's Gemini API page now says the routing of `gemini-4-argon` requests to
+    `gemini-4-carbon` applies to existing projects, and that new projects cannot call
+    `gemini-4-argon`. So the note under the 15 Dec re-read below, about baselines
+    recorded from that day, applies to existing projects; on a new project,
+    Google's page says the id cannot be called at all. The entry's status, date and
+    replacement are unchanged; its notes quote the new wording.
+  - `modelpin watch` knows three more models, each with no retirement date announced:
+    `claude-opus-5-6` and `claude-sonnet-5-6` (Anthropic's page gives each "Not sooner than
+    December 21, 2027", a floor, not a date) and `gemini-helium`. Vertex AI lists
+    `gemini-helium` among its models available for shorter periods, where it says a retirement
+    date, once posted, gives at least 45 days to migrate; its Vertex AI model page says it is
+    available to verified enterprise customers in select regions. Each used to be reported as
+    unknown.
+  - The notes on `claude-opus-5-5` and `claude-sonnet-5-5` now say which older ids still name
+    them as a replacement. Their status is unchanged.
 - **Ten registry entries were re-read or added on 15 Dec 2026.** The other entries keep their
   earlier read dates.
   - OpenAI moved `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3` and `o3-pro` (and the
