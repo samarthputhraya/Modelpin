@@ -468,8 +468,9 @@ def test_the_readme_publishes_no_relative_links():
 
 #: Hosts a `[project.urls]` value may point at. Deliberately tiny: every entry must be somewhere
 #: that demonstrably exists today. Adding a host here is a claim that it resolves -- make it
-#: deliberately, and only after checking.
-_LIVE_URL_HOSTS = ("https://github.com/", "https://pypi.org/")
+#: deliberately, and only after checking. `[M] 2026-12-15` MP-416: `https://modelpin.app/`
+#: answered 200 with the title "Modelpin: model-migration checks for teams shipping LLM apps".
+_LIVE_URL_HOSTS = ("https://github.com/", "https://pypi.org/", "https://modelpin.app/")
 
 
 def test_every_published_project_url_points_somewhere_that_exists():

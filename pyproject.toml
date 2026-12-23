@@ -53,7 +53,7 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/samarthputhraya/modelpin"
+Homepage = "https://modelpin.app/"
 Repository = "https://github.com/samarthputhraya/modelpin"
 Issues = "https://github.com/samarthputhraya/modelpin/issues"
 Changelog = "https://github.com/samarthputhraya/modelpin/blob/main/CHANGELOG.md"
