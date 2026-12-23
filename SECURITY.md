@@ -51,12 +51,17 @@ its severity warrants. We credit reporters in the release notes unless you prefe
   private-key blocks, and `Bearer` and `Authorization: Basic` headers. `modelpin draft` removes
   the same shapes from your file before sending it to the model. The example runs that the
   console (so the CI log), reports and the pull-request comment quote, shortened, have them
-  redacted too. Tool names in a verdict's explanation line are not redacted; they are quoted
-  as the model sent them. A key with no recognisable prefix, such as a bare hex key, is not
-  recognised. Where they are recorded, model outputs and tool-call arguments are not scrubbed:
+  redacted too, with two forms read as words there: a word of four or more letters ending in
+  "sk", then a hyphen, a common word from a fixed list and any further hyphen-joined words of
+  letters ("risk-free", "desk-side"), and `Bearer` before a common word from a fixed list
+  ("of", "token"). A key written in one of those forms, letters only, right after a word (such
+  as "thesk-free-pass"), is quoted as written there too. Tool names in a verdict's
+  explanation line are not redacted; they are quoted as the model sent them. A key with no
+  recognisable prefix, such as a bare hex key, is not recognised. Where they are recorded,
+  model outputs and tool-call arguments are not scrubbed:
   baselines and run files keep them verbatim. Keep secrets out of scenario prompts, fixtures and tool results.
   `modelpin baseline` and `modelpin check` warn when a run holds a key-shaped string in any
-  output, tool name or tool argument, at any depth.
+  output, tool name or tool argument, at any depth, including the two forms quoted as words.
 - **A committed baseline publishes model outputs.** A baseline (`.modelpin/baseline-*.json`)
   written by Modelpin 0.3.1 or later holds each recorded run's output and tool calls, with their
   arguments, but not the prompts. One written by an earlier version also holds the prompts until

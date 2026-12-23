@@ -322,7 +322,9 @@ Modelpin always uses **your** credentials, read from the environment. It never s
 ships a key. Provider error messages, and the example runs that reports and the PR comment
 quote, are scrubbed of key-shaped strings with a recognisable prefix (`sk-`, `gsk_`, `AIza`,
 `ya29.`, AWS, GitHub, PEM and others); a key with no distinctive prefix, such as a bare hex
-key, is not recognised. Baselines and run files keep model output as recorded, so keep
+key, is not recognised. In quoted runs, a few ordinary phrases such as "risk-free" are left as
+written; [SECURITY.md](https://github.com/samarthputhraya/modelpin/blob/main/SECURITY.md) gives
+the exact rule and its one gap. Baselines and run files keep model output as recorded, so keep
 secrets out of scenario prompts and tool results.
 
 | Provider (`providers:` / `--provider`) | Credentials | Notes |

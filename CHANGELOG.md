@@ -45,6 +45,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the provider SDKs, are still not pinned. A `modelpin-spec` you set is used exactly as before.
   This only applies to Action refs that include this fix: older tags such as `v0.5.3` keep
   installing the newest Modelpin unless you set `modelpin-spec`.
+- **Quoted model output keeps more ordinary words that key redaction used to cut.** The key
+  scrubber that runs over the example runs quoted in the console, the PR comment and the
+  reports redacted any `sk-` with four or more characters after it, and any word after
+  `Bearer`. So an answer saying "risk-free" or "the bearer of the invoice" was quoted as
+  "ri[redacted]" and "the [redacted] the invoice". In quoted runs, two forms now read as
+  words: a word of four or more letters ending in `sk`, then a hyphen, a common word from a
+  fixed list, and any further hyphen-joined words of letters ("risk-free", "desk-side",
+  "task-based"), and `Bearer` before a common word from a fixed list ("of", "token",
+  "bonds"). Every other key-shaped string the scrubber recognised before is still redacted,
+  including a short or lowercase one such as `sk-1234` or `Bearer changeme`, one right after an
+  escape sequence, and one glued after one of those words. A key with no recognisable prefix,
+  such as a bare hex key, is still not recognised. One new gap: a key that itself has one of
+  those forms, letters only, right after a word (`sk-free-pass` in `thesk-free-pass`), is
+  quoted as written. Provider error messages keep the strict rule. The key warning from
+  `baseline` and `check` is unchanged, so it still names a run that says "risk-free", and that
+  gap too.
 
 ## [0.5.8] - 2026-12-05
 

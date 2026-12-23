@@ -30,6 +30,7 @@ kept -- as accepted, documented, and pinned -- rather than traded for a leak.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 
 import pytest
 
@@ -167,7 +168,9 @@ def test_a_multi_line_pem_is_redacted_whole_not_just_its_header() -> None:
     assert scrubbed.startswith("config dump:") and scrubbed.endswith("end")
 
 
-def _best_scrub_seconds(text: str, repeats: int = 3) -> float:
+def _best_scrub_seconds(
+    text: str, repeats: int = 3, scrub: Callable[[str], str] = scrub_secrets
+) -> float:
     """Best-of-`repeats` wall time to scrub `text`. Every growth-ratio test below uses it.
 
     Best-of, not mean: a scheduler preemption can only ever make a sample slower, so the
@@ -177,12 +180,14 @@ def _best_scrub_seconds(text: str, repeats: int = 3) -> float:
     best = float("inf")
     for _ in range(repeats):
         t0 = time.perf_counter()
-        scrub_secrets(text)
+        scrub(text)
         best = min(best, time.perf_counter() - t0)
     return best
 
 
-def _best_pair_seconds(small: str, large: str, repeats: int = 5) -> tuple[float, float]:
+def _best_pair_seconds(
+    small: str, large: str, repeats: int = 5, scrub: Callable[[str], str] = scrub_secrets
+) -> tuple[float, float]:
     """Best-of-`repeats` times for `small` and `large`, sampled INTERLEAVED.
 
     `[M] 2026-12-03` (MP-437) the JWT and Basic-auth ratio tests timed each size ONCE and failed
@@ -194,8 +199,8 @@ def _best_pair_seconds(small: str, large: str, repeats: int = 5) -> tuple[float,
     """
     best_small = best_large = float("inf")
     for _ in range(repeats):
-        best_small = min(best_small, _best_scrub_seconds(small, repeats=1))
-        best_large = min(best_large, _best_scrub_seconds(large, repeats=1))
+        best_small = min(best_small, _best_scrub_seconds(small, repeats=1, scrub=scrub))
+        best_large = min(best_large, _best_scrub_seconds(large, repeats=1, scrub=scrub))
     return best_small, best_large
 
 
@@ -298,3 +303,191 @@ def test_a_long_whitespace_run_after_the_header_name_does_not_go_quadratic() -> 
     assert (
         large / small < 8.0
     ), f"4x the spaces cost {large / small:.1f}x ({small:.4f} -> {large:.4f} s)"
+
+
+# ------------------------------------------------------------------- MP-357: prose contexts
+#
+# `[M] 2026-11-30` model output quoted in the PR comment read "Paying it now is ri[redacted],
+# and the de[redacted] can mail a copy to the [redacted] the invoice". Quoted model output and
+# scenario text go through `scrub_prose_secrets`, which uses the SAME spans and leaves a prose
+# lookalike as written. These tests hold both halves: every credential shape above is still
+# redacted in prose, and the prose is not. The `baseline` and `check` warning keeps the strict
+# rule, so it still fires on the prose too.
+
+from modelpin.models import Trace  # noqa: E402
+from modelpin.providers._common import scrub_prose_secrets  # noqa: E402
+from modelpin.storage import secret_bearing_scenarios  # noqa: E402
+
+
+def _warns(text: str) -> bool:
+    """Whether `baseline` and `check` warn about a run whose output is `text`."""
+    run = Trace(scenario_id="s", model_id="m", final_output=text)
+    return bool(secret_bearing_scenarios({"s": [run]}))
+
+
+PROSE = (
+    "Paying it now is risk-free, and the desk-side team can mail it.",
+    "The risk-adjusted-return-on-capital figure is in the appendix.",
+    "Please hand it to the bearer of the invoice.",
+    "Bearer bonds were common then.",
+    "We use risk-free-retry semantics.",
+)
+
+
+@pytest.mark.parametrize("label", sorted(REDACTED))
+def test_a_credential_shape_is_redacted_in_prose_too(label: str) -> None:
+    secret = REDACTED[label]
+    text = f"Sure! Here is the value you asked for: {secret} - keep it safe."
+    scrubbed = scrub_prose_secrets(text)
+    assert secret not in scrubbed, f"{label} survived the prose scrubber: {scrubbed!r}"
+    assert _warns(text), f"no warning for {label}"
+
+
+@pytest.mark.parametrize("label", sorted(ESCAPED))
+def test_an_escaped_key_is_redacted_in_prose_too(label: str) -> None:
+    text, secret = ESCAPED[label]
+    assert secret not in scrub_prose_secrets(text)
+    assert _warns(text), f"no warning for {label}"
+
+
+@pytest.mark.parametrize("sentence", PROSE)
+def test_prose_that_only_looks_like_a_prefix_is_quoted_as_written(
+    sentence: str,
+) -> None:
+    assert scrub_prose_secrets(sentence) == sentence
+
+
+def test_a_key_glued_to_a_prose_lookalike_is_still_redacted() -> None:
+    """A prose match can never swallow a key and wave it through: its body would then hold
+    the key's digits and capitals, so it reads as a credential."""
+    for text in (
+        "risk-free-" + _OPENAI,
+        "risk-free " + _OPENAI,
+        "the bearer of " + _OPENAI,
+        "Bearer " + "A1b2C3d4E5f6G7h8I9j0",
+    ):
+        scrubbed = scrub_prose_secrets(text)
+        assert "A1b2C3d4E5f6G7h8" not in scrubbed, scrubbed
+
+
+#: `[M] 2026-12-15` reviews of the two earlier MP-357 versions: each of these printed in full,
+#: because a short or lowercase body read as prose, an escape left a letter before the key, or
+#: the key's own `sk-` sat inside a prose-shaped match. Short and lowercase keys are real:
+#: LiteLLM's master key must start with `sk-` and its docs show `sk-1234` `[A]`. Each case is
+#: (text, the part that must not survive).
+NOT_PROSE = {
+    "short sk- key": ("key sk-1234 here", "sk-1234"),
+    "short sk- test key": ("use sk-test1234 for it", "sk-test1234"),
+    "short sk- alnum key": ("sk-abc123", "sk-abc123"),
+    "lowercase-only sk- key": ("token sk-" + "a" * 48, "a" * 48),
+    "lowercase sk-proj- key": ("sk-proj-abcdefghijklmnop-qrstuvwx", "abcdefghijklmnop"),
+    "proxy master key": ("LITELLM_MASTER_KEY=sk-1234", "sk-1234"),
+    "letters-only key after =": ("key=sk-letmein", "letmein"),
+    "letters-only key after a quote": ('{"key": "sk-letmein"}', "letmein"),
+    "letters-only key after repr newline": (repr("line\nsk-letmein"), "letmein"),
+    "letters-only key after URL '='": ("api_key%3Dsk-letmein", "letmein"),
+    "letters-only key after unicode escape": ("note\\u000ask-letmein", "letmein"),
+    "letters-only key after an entity with no ';'": ("a&nbspsk-letmein", "letmein"),
+    "letters-only key after &amp with no ';'": ("a&ampsk-letmein", "letmein"),
+    "letters-only key after a hex entity": ("a&#xask-letmein", "letmein"),
+    "letters-only key after quoted-printable": ("a=0Ask-letmein", "letmein"),
+    "letters-only key glued to a word": ("the key is thesk-letmein", "letmein"),
+    "ANSI erase-line, then a lowercase key": (
+        "Your key:\x1b[K" + "sk-" + "a" * 48,
+        "a" * 48,
+    ),
+    "ANSI erase-line, then a listed word": ("\x1b[Ksk-free-letmein", "letmein"),
+    "progress-bar redraw, then a key": ("\r\x1b[Ksk-letmein", "letmein"),
+    "repr'd ANSI erase-line": (repr("x\x1b[Ksk-letmein"), "letmein"),
+    "ANSI charset and reset": ("\x1b(B\x1b[msk-letmein", "letmein"),
+    "caret-notation escape": ("^[[Ksk-letmein", "letmein"),
+    "PowerShell newline escape": ("key:`nsk-letmein", "letmein"),
+    "Creole line break": ("key~nsk-letmein", "letmein"),
+    "entity with no ';', then a listed word": ("a&nbspsk-free-letmein", "letmein"),
+    "key swallowed by risk-free-": (
+        "risk-free-sk-proj-abcdefghijklmnop-qrstuvwx",
+        "abcdefghijklmnop",
+    ),
+    "key swallowed by task-": ("task-sk-letmein", "letmein"),
+    "key chained after risk-free-": ("risk-free-thesk-letmein", "letmein"),
+    "key chained after task-based-": ("task-based-mysk-changeme", "changeme"),
+    # The word after the inner `sk-` is on the list here: only the length of what stands before
+    # that hyphen ("sk", then one letter and "sk") says it is a key and not a word.
+    "listed-word key after risk-free-": ("risk-free-sk-free-pass", "free-pass"),
+    "listed-word key after risk-free- and one letter": (
+        "risk-free-nsk-free-pass",
+        "free-pass",
+    ),
+    "sk-proj- key chained after desk-side-": (
+        "desk-side-thesk-proj-abcdefghijklmnop",
+        "abcdefghijklmnop",
+    ),
+    "short Bearer token": ("Authorization: Bearer abc123def456", "abc123def456"),
+    "short Bearer token, 9 characters": (
+        "Authorization: Bearer s3cr3tT0k",
+        "s3cr3tT0k",
+    ),
+    "lowercase Bearer token": ("Bearer " + "a" * 40, "a" * 40),
+    "word Bearer token": ("curl -H 'Authorization: Bearer changeme'", "changeme"),
+    "word Bearer token at the end": ("Bearer changeme", "changeme"),
+}
+
+
+@pytest.mark.parametrize("label", sorted(NOT_PROSE))
+def test_a_short_or_lowercase_key_is_never_read_as_prose(label: str) -> None:
+    text, secret = NOT_PROSE[label]
+    scrubbed = scrub_prose_secrets(text)
+    assert secret not in scrubbed, f"{label} printed: {scrubbed!r}"
+    assert _warns(text), f"{label} raised no warning"
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    (
+        'He called it "risk-free" (desk-side, too).',
+        "**Risk-Free** returns; a [task-based] plan.",
+        "- risk-free\n- desk-side",
+        "Send a Bearer token, then hand it to the bearer.",
+        "A risk-free-task-based plan.",
+    ),
+)
+def test_prose_in_quotes_brackets_and_markdown_is_quoted_as_written(
+    sentence: str,
+) -> None:
+    assert scrub_prose_secrets(sentence) == sentence
+
+
+def test_a_long_chain_of_prose_lookalikes_does_not_go_quadratic() -> None:
+    """`[M] 2026-12-23` the check for an inner `sk-` split the rest of the match again at every
+    one it met: 64 KB of `risk-free-risk-free-...` took 1.7 s, quadrupling per doubling, where
+    the strict scrubber takes 7 ms. A growth ratio, for the reason the PEM test gives.
+
+    The chain ends in a word, not a hyphen: a trailing hyphen is not prose, so the match would
+    be refused before the check this test is about."""
+    small_text, large_text = (
+        "risk-free-" * 2_000 + "risk-free",
+        "risk-free-" * 8_000 + "risk-free",
+    )
+    assert scrub_prose_secrets(small_text) == small_text, "the chain must read as prose"
+    small, large = _best_pair_seconds(small_text, large_text, repeats=3, scrub=scrub_prose_secrets)
+    small = max(small, 1e-3)  # too fast to time: the bound below is then on `large` alone
+    assert (
+        large / small < 8.0
+    ), f"4x the chain cost {large / small:.1f}x ({small:.4f} -> {large:.4f} s)"
+
+
+def test_the_check_warning_keeps_the_strict_rule() -> None:
+    """`baseline` and `check` still warn on a prose lookalike, exactly where `contains_secret`
+    does. `[M]` 2026-12-15 review: a warning that read prose the way the quotes do lost the
+    warning for keys `main` warns on (after `ESC[K`, inside `risk-free-sk-...`). Loosening it
+    needs its own measurement, not this change."""
+    for sentence in PROSE:
+        assert _warns(sentence) == contains_secret(sentence), sentence
+    assert _warns(PROSE[0]) and _warns(PROSE[2])
+    assert _warns("key sk-1234")
+
+
+def test_error_text_keeps_the_strict_scrubber() -> None:
+    """Provider error messages are not prose: there an over-redaction is the accepted price."""
+    for word in ACCEPTED_OVER_REDACTION:
+        assert scrub_secrets(f"see {word}") != f"see {word}"
