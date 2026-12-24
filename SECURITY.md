@@ -82,6 +82,15 @@ its severity warrants. We credit reporters in the release notes unless you prefe
   temporary file that is renamed over the path, so a store write never goes through a symlink
   ([GHSA-xvfp-hxfp-mfg7](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-xvfp-hxfp-mfg7),
   fixed in 0.5.8).
+- **`modelpin draft` writes outside the working directory only when you pass
+  `--scenarios-dir`.** It writes its drafts the way store files are written, never through a
+  link under the draft's own name. Before the model call it refuses a linked folder on the
+  way to `.drafts/`, or a `scenarios_dir` from `modelpin.yaml` that resolves outside the working
+  directory
+  ([GHSA-fxhr-3rf8-p387](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-fxhr-3rf8-p387),
+  fixed in 0.5.9). The link check does not cover every absolute path: if you pass
+  `--scenarios-dir` an absolute path, a link at that folder, at the `.drafts/` folder inside it,
+  or on the way to them may be followed.
 - **The pull-request comment escapes model text.** Model-derived text is escaped (HTML
   entities for `<`, `>` and `&`, backslash escapes for Markdown, code spans for quoted runs), so
   it cannot render as Markdown or HTML, mention users or teams, link issues, typeset math, or

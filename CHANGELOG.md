@@ -103,6 +103,35 @@ Nothing yet.
   strict rule. The key warning from `baseline` and `check` is unchanged, so it still names a run
   that says "risk-free", and that gap too.
 
+### Security
+
+- **Unless you pass `--scenarios-dir`, `modelpin draft` no longer writes outside the working
+  directory, not even through a link**
+  ([GHSA-fxhr-3rf8-p387](https://github.com/samarthputhraya/modelpin/security/advisories/GHSA-fxhr-3rf8-p387)).
+  - **Who was exposed:** someone who ran `modelpin draft` from 0.4.1 to 0.5.8 in a repository
+    another person prepared. `check`, `baseline`, `watch` and the GitHub Action never call
+    `draft`.
+  - **The defect:** the drafts could land outside the repository. A symlink in
+    `scenarios/.drafts/` under the name a draft would get, pointing at a file that did not
+    exist yet, sent that draft to the link's target, whatever its file name, in any existing
+    folder you can write to (measured on Linux; macOS runs the same code). A symlink to an
+    existing file was skipped. A `.drafts/` or `scenarios/` folder, or any folder on the
+    path to it, that was a symlink or a Windows junction sent every draft into the folder it
+    points to. So did a `scenarios_dir` in the repository's `modelpin.yaml` that points outside
+    it, such as `../elsewhere`. A draft is Modelpin's scenario JSON: the system prompt and tool
+    names found in the file you named, text the model wrote (tool definitions, a user message,
+    tool results, notes), and the path of that file as you typed it. `draft` created new files,
+    and the folders to hold them. It never overwrote an existing file.
+  - **The fix:** drafts are now written the way store files have been written since 0.5.8
+    (GHSA-xvfp-hxfp-mfg7), never through a link under the draft's own name, and a file name
+    that a symlink or a Windows junction holds is never picked. A linked folder on the way to
+    `.drafts/`, or a `scenarios_dir` from `modelpin.yaml` that resolves outside the working
+    directory, is refused before the model call, with exit 4. `--scenarios-dir` can still name
+    a folder outside the working directory. Given as a relative path, a link on the way to it
+    is refused. The link check does not cover every absolute path: if you pass
+    `--scenarios-dir` an absolute path, a link at that folder, at the `.drafts/` folder inside
+    it, or on the way to them may be followed.
+
 ## [0.5.8] - 2026-12-05
 
 ### Changed

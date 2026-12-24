@@ -30,6 +30,7 @@ from typing import Any
 from modelpin.models import Scenario
 from modelpin.providers._common import contains_secret, scrub_secrets
 from modelpin.providers.base import ProviderAdapter, ProviderError
+from modelpin.storage import _refuse_linked_folders, write_no_follow
 
 DRAFTS_DIRNAME = ".drafts"
 #: Largest source file sent. A prompt module is small; past this it is a bundle or a dataset.
@@ -172,12 +173,23 @@ def _unique_id(sid: str, taken: set[str], out_dir: Path) -> str:
     while (
         candidate in taken
         or f"{candidate}.json" in _RESERVED_FILES
-        or (out_dir / f"{candidate}.json").exists()
-        or (out_dir.parent / f"{candidate}.json").exists()
+        or _occupied(out_dir / f"{candidate}.json")
+        or _occupied(out_dir.parent / f"{candidate}.json")
     ):
         candidate = f"{sid}_{n}"
         n += 1
     return candidate
+
+
+def _occupied(path: Path) -> bool:
+    """A file is there, or a link is, even one whose target is missing (`exists()` follows the
+    link and calls a dangling one free). MP-445: a name a link holds is never picked, so a
+    draft never replaces a link someone committed. A Windows junction counts as a link:
+    `[M] 2026-12-15` claims review, a dangling junction named `refund.json` was picked and the
+    write failed after the paid call."""
+    from modelpin.storage import _is_link
+
+    return path.exists() or _is_link(path)
 
 
 def _slug(value: str) -> str:
@@ -213,6 +225,11 @@ def draft_scenarios(
         )
     result = DraftResult(redacted_secrets=contains_secret(raw))
     source = scrub_secrets(raw)
+    out_dir = scenarios_dir / DRAFTS_DIRNAME
+    # MP-445. Drafts are written the way store files are (SA-05, SA-21): never through a link.
+    # `[M] 2026-12-05` a `.drafts/` folder that was a link (or a link inside it) sent the draft
+    # files outside the repository on Linux. Checked before the paid call, so a refusal is free.
+    _refuse_linked_folders(out_dir)
 
     trace = adapter.run(request_scenario(source_path.name, source, count), model_id)
     reply = _last_json_object(trace.final_output or "")
@@ -252,7 +269,6 @@ def draft_scenarios(
     tools = list(by_name.values())
     result.name_only_tools = [n for n, t in by_name.items() if isinstance(t, str)]
 
-    out_dir = scenarios_dir / DRAFTS_DIRNAME
     out_dir.mkdir(parents=True, exist_ok=True)
     taken = _taken_ids(scenarios_dir, out_dir)
     for item in reply["scenarios"][:count]:
@@ -298,6 +314,6 @@ def draft_scenarios(
         }
         Scenario.model_validate({k: v for k, v in doc.items() if not k.startswith("_")})
         path = out_dir / f"{sid}.json"  # free: `_unique_id` checked it
-        path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_no_follow(path, json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
         result.written.append(path)
     return result

@@ -2250,6 +2250,26 @@ def draft(
         _fail("`draft` needs a live model; the offline `fake` provider cannot write scenarios.")
     adapter = _adapter(prov, None)
     target = Path(scenarios_dir or cfg.scenarios_dir)
+    if scenarios_dir is None:
+        # MP-445, as MP-335 did for `init`: a modelpin.yaml someone else wrote can point
+        # scenarios_dir anywhere, so drafts from the config's folder are written only inside
+        # this directory. A folder passed with `--scenarios-dir` may be outside it. Just below,
+        # a link on the way to its `.drafts/` is refused when the path is inside this
+        # directory or relative to it; an absolute path outside it is the user's choice.
+        root_real = os.path.normcase(os.path.realpath(Path.cwd()))
+        drafts_real = os.path.normcase(os.path.realpath(target / DRAFTS_DIRNAME))
+        if not drafts_real.startswith(root_real.rstrip(os.sep) + os.sep):
+            _fail(
+                f"the drafts folder {target / DRAFTS_DIRNAME} (scenarios_dir in {config_path}) "
+                "is outside this directory, and `modelpin draft` writes only inside it. Point "
+                "scenarios_dir at a folder here, or pass --scenarios-dir."
+            )
+    from modelpin.storage import _refuse_linked_folders
+
+    try:  # before the "1 paid call" line, so a refusal never announces a call it will not make
+        _refuse_linked_folders(target / DRAFTS_DIRNAME)
+    except OSError as exc:
+        _fail(str(exc))
     size = path.stat().st_size
     console.print(
         f"[dim]sending {_rich_escape(str(path))} ({size:,} bytes) to "
@@ -2259,7 +2279,7 @@ def draft(
     _preflight_or_fail(adapter, prov)
     try:
         result = draft_scenarios(path, target, adapter, model_id, count=count)
-    except (ProviderError, ValueError) as exc:
+    except (ProviderError, ValueError, OSError) as exc:  # OSError: a refused link (MP-445)
         _fail(str(exc))
     except NotImplementedError:
         _fail(_unimplemented_msg(prov))
