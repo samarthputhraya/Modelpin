@@ -102,7 +102,7 @@ Python 3.11 or newer.
 
 ```bash
 pip install "modelpin[providers]"      # or: pipx install "modelpin[providers]"
-modelpin version                        # -> modelpin 0.5.8
+modelpin version                        # -> modelpin 0.5.9
 ```
 
 The `providers` extra installs the OpenAI, Anthropic and Google SDKs. Plain `pip install modelpin`
@@ -327,7 +327,7 @@ quote, are scrubbed of key-shaped strings with a recognisable prefix (`sk-`, `gs
 `ya29.`, AWS, GitHub, PEM and others); a key with no distinctive prefix, such as a bare hex
 key, is not recognised. In quoted runs, a few ordinary phrases such as "risk-free" are left as
 written; [SECURITY.md](https://github.com/samarthputhraya/modelpin/blob/main/SECURITY.md) gives
-the exact rule and its one gap. Baselines and run files keep model output as recorded, so keep
+the rule and its one gap. Baselines and run files keep model output as recorded, so keep
 secrets out of scenario prompts and tool results.
 
 | Provider (`providers:` / `--provider`) | Credentials | Notes |
@@ -393,7 +393,7 @@ current model, once.
 | `modelpin init [dir]` | Write `modelpin.yaml` and a starter scenario, configured from the models your code calls. `--demo` writes the offline sandbox; `--agent-example` adds a tool-calling agent scenario. Never overwrites. |
 | `modelpin scan [path]` | List the model ids a repository (or a single file) uses, and where. |
 | `modelpin watch` | Which of the models in `modelpin.yaml` (its `models:` and `judge_model`; with `--scan`, the ids in your source; your recorded baselines are listed but never alarmed on) are retiring, when, the successor the vendor names, and the exact `check` command; every date carries its source page and fetch date. Exit `0` all clear, `1` a model is inside its notice window (a vendor deprecation, or a shutdown date within 90 days) or already retired, `3` a model is unknown to the registry (not a clearance; ids served by OpenAI-compatible hosts are unknown by design, since the registry reads the three labs' own pages), `4` nothing declared, or the config or registry could not be read. Under `providers: [fake]` (the offline demo) neither `models:` nor `judge_model` sets the exit code, so the demo exits `0` even with nothing declared; ids found by `--scan` still do. `--json` for scripts; `--registry <path>` to use a different `data/models.json` in place of the shipped one. Never touches the network. |
-| `modelpin draft <file>` | Draft scenarios from one file of your app into `scenarios/.drafts/` for review (one model call). `--count`, `--model`, `--provider`. |
+| `modelpin draft <file>` | Draft scenarios from one file of your app into `scenarios/.drafts/` for review (one model call). `--count`, `--model`, `--provider`, `--config`, `--scenarios-dir`. |
 | `modelpin baseline` | Run every scenario N times on your current model and save the results. |
 | `modelpin check --to <model>` | Replay on a candidate, compare with the baseline, print verdicts, write the report, exit `0`/`1`/`3`/`4` (`2` for a usage error). |
 | `modelpin report --to <new> --from <old> --suite-dir <dir>` | Replay a scenario suite on two models and write a reproducible, publishable Markdown report plus a JSON sidecar under `reports/`. Exits 0 whatever it finds; exits 4 if it cannot start or no scenario completes. |
