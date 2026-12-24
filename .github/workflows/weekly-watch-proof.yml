@@ -1,0 +1,64 @@
+# Proof run, not for merge. It shows that the two-step weekly watch recipe
+# (set up Python, `pip install modelpin`, `modelpin watch`) behaves on a GitHub-hosted
+# runner as it does locally: exit 0 when every listed id is active, 1 when one has a
+# date, 3 when one is unknown to the registry, 4 when nothing is declared.
+#
+# The actions are the commits `actions/checkout@v7` and `actions/setup-python@v7`
+# resolve to on 25 Dec 2026; this repository requires full-SHA pins.
+name: weekly-watch recipe proof
+
+on:
+  push:
+    branches: [campaign/weekly-watch-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  recipe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: all-active
+            ids: "claude-sonnet-5-5 gpt-6-luna"
+            expect: 0
+          - case: one-dated
+            ids: "claude-sonnet-5-5 gpt-4o"
+            expect: 1
+          - case: one-unknown
+            ids: "claude-sonnet-5-5 deepseek-chat"
+            expect: 3
+          - case: nothing-declared
+            ids: ""
+            expect: 4
+    name: ${{ matrix.case }} (expect exit ${{ matrix.expect }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install modelpin
+      - run: modelpin version
+      - name: Write the list of ids
+        env:
+          IDS: ${{ matrix.ids }}
+        run: |
+          mkdir fixture
+          if [ -n "$IDS" ]; then
+            { echo "models:"; for id in $IDS; do echo "  - $id"; done; } > fixture/modelpin.yaml
+            cat fixture/modelpin.yaml
+          fi
+      - name: modelpin watch
+        working-directory: fixture
+        env:
+          EXPECT: ${{ matrix.expect }}
+        run: |
+          set +e
+          modelpin watch
+          code=$?
+          echo "modelpin watch exited $code; expected $EXPECT"
+          test "$code" -eq "$EXPECT"
