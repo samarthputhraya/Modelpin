@@ -372,15 +372,34 @@ def test_init_lists_no_baseline_or_check_step_for_a_model_that_is_not_chat(
 ):
     """MP-483. `[M] 2026-12-26` first-run audit: three lines under a note that said no baseline
     or check applies to `gpt-4o-mini-tts`, "Next:" listed `modelpin baseline` and `modelpin
-    check`. `watch` stays a step: it is the command that does apply."""
+    check` as steps, after asking for scenarios and an API key that only those two use. `watch`
+    is the step that applies; the rest is one sentence for an app that also calls a chat model,
+    and it says to put that id FIRST, because `baseline` reads the first id under `models:`."""
     _replayed_as_deprecated(monkeypatch, model)
     out = _init_output(tmp_path, monkeypatch, model, today=(2026, 12, 26))
-    steps = out.split("Next:")[1]
-    assert "modelpin baseline" not in steps and "modelpin check" not in steps, out
-    assert f"No baseline or check is suggested for {model}" in steps, out
+    steps = out.split("Next:")[1].split("No API key yet?")[0]
+    assert " 1. modelpin watch" in steps, out
+    assert f" 2. Nothing else for {model}: Modelpin compares chat behaviour" in steps, out
+    assert " 3. " not in steps, out
     assert f"this is an {kind} model" in steps
-    assert "add it under `models:` in modelpin.yaml" in steps
-    assert "modelpin watch" in steps
+    assert "put that id first under `models:` in modelpin.yaml" in steps
+    assert "then run `modelpin baseline` and `modelpin check --to <model>`." in steps
+    assert "API_KEY" not in steps and "copy the starter file" not in steps, out
+
+
+def test_scenarios_already_there_do_not_bring_baseline_back_for_a_model_that_is_not_chat(
+    tmp_path, monkeypatch
+):
+    """MP-483. With scenarios already in the folder, the first step used to say "`modelpin
+    baseline` replays all of them on your own key", for an id nothing replays."""
+    scenarios = tmp_path / "scenarios"
+    scenarios.mkdir()
+    (scenarios / "one.json").write_text(_SAMPLE_SCENARIO, encoding="utf-8")
+    _replayed_as_deprecated(monkeypatch, "gpt-4o-mini-tts")
+    out = _init_output(tmp_path, monkeypatch, "gpt-4o-mini-tts", today=(2026, 12, 26))
+    steps = out.split("Next:")[1].split("No API key yet?")[0]
+    assert "replays all of them" not in steps, out
+    assert " 1. modelpin watch" in steps and " 3. " not in steps, out
 
 
 def test_the_modality_lookup_answers_only_for_a_known_model_that_is_not_chat():

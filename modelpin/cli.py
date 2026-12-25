@@ -2187,19 +2187,27 @@ def init(
         # not know, such as a Vertex `@` id) by design, and nothing said that is an answer.
         # Said only when it applies to the models just written.
         remark = _rich_escape(_watch_remark(setup.model, setup.judge_model)) if setup else ""
-        steps.append(
+        watch_step = (
             "[bold]modelpin watch[/]               # which of your models are retiring, and when"
             + remark
         )
-        # MP-483: for an audio or image model the two steps below contradicted the note above
-        # them, and `baseline` would replay chat scenarios on a model that is not chat.
+        steps.append(watch_step)
+        # MP-483: for an audio or image model, `watch` is the one step that applies. The
+        # others (scenarios, the SDK, a key, `baseline`, `check`) are work for a chat model,
+        # and listing them contradicted the note above. A chat id added SECOND would not help
+        # either: `baseline` and `check` take the first id under `models:`.
         modality = _modality_if_not_chat(setup.model) if setup is not None else None
         if setup is not None and modality is not None:
-            steps.append(
-                f"No baseline or check is suggested for {_rich_escape(setup.model)}: Modelpin "
-                f"compares chat behaviour, and this is an {modality} model. If your app also "
-                "calls a chat model, add it under `models:` in modelpin.yaml."
-            )
+            steps = [
+                watch_step,
+                (
+                    f"Nothing else for {_rich_escape(setup.model)}: Modelpin compares chat "
+                    f"behaviour, and this is an {modality} model. If your app also calls a chat "
+                    "model, put that id first under `models:` in modelpin.yaml, put a few real "
+                    "cases in scenarios/, then run `modelpin baseline` and "
+                    "`modelpin check --to <model>`."
+                ),
+            ]
         else:
             steps.append(
                 "[bold]modelpin baseline[/]            # record how your current model behaves"

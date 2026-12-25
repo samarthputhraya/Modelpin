@@ -28,7 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it is listed in `modelpin.yaml`. The source scan (`modelpin scan`, `watch --scan` and
   `modelpin init`) finds 13 of the 26 and not the other 13, which do not start with `gpt-` and
   a digit: `tts-1`, `tts-1-hd`, `whisper-1`, `gpt-live-1`, and the ids that start
-  `gpt-realtime` or `gpt-audio`. List those by hand.
+  `gpt-realtime` or `gpt-audio`. List those by hand. `modelpin init` writes only one id into
+  `modelpin.yaml`, so list the others you use too. `modelpin watch --scan` finds those the scan
+  matches, not the 13 above.
 - All of them but `gpt-5.3-codex` are marked as audio models, so `modelpin watch` prints the
   date and the replacement OpenAI names and suggests no check. For the text-to-speech ids,
   OpenAI says the replacement cannot run on `/v1/audio/speech`; `modelpin watch` prints that
@@ -50,11 +52,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   baseline before then: after that date nobody can", while `modelpin watch` said no check is
   suggested for the same id. For a model that is not chat the note now gives the date and,
   where the registry carries one, the replacement, and says no baseline or check is suggested
-  for it. The "Next" list under it no longer shows `modelpin baseline` and `modelpin check`
-  for such a model; it says to add a chat model under `models:` if the app also calls one.
-  `init` still writes the audio or image id into `modelpin.yaml`, where `modelpin watch` reads
-  it, and the comment above it there still mentions `baseline`. No exit code or file format
-  changes.
+  for it. When `init` writes `modelpin.yaml` itself for such a model, the "Next" list is now two
+  steps: `modelpin watch`, and one sentence for an app that also calls a chat model (put that
+  id first under `models:`, add scenarios, then run `modelpin baseline` and `modelpin check`).
+  It used to ask for scenarios and an API key and list `baseline` and `check`. Two cases are
+  unchanged: if `modelpin.yaml` already exists, `init` does not look at its models and can
+  still list both steps, and a second `init` in the same folder still says `modelpin baseline`
+  replays your scenarios. `init` still writes the audio or image id into `modelpin.yaml`, where
+  `modelpin watch` reads it, and the comment above it there still mentions `baseline`. No exit
+  code or file format changes.
 - The comment in `examples/github-workflow.yml` said Modelpin does not watch provider
   deprecation pages. It now says what `modelpin watch` does: it reads retirement dates from the
   registry shipped in each release, and nothing polls the vendors.
