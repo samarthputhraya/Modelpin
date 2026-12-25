@@ -383,6 +383,8 @@ def test_init_lists_no_baseline_or_check_step_for_a_model_that_is_not_chat(
     assert " 3. " not in steps, out
     assert f"this is an {kind} model" in steps
     assert "put that id first under `models:` in modelpin.yaml" in steps
+    # baseline and check replay on providers[0]: a chat id from another vendor needs both moved
+    assert "(and its vendor first under `providers:`, if that differs)" in steps
     assert "then run `modelpin baseline` and `modelpin check --to <model>`." in steps
     assert "API_KEY" not in steps and "copy the starter file" not in steps, out
 

@@ -2203,9 +2203,9 @@ def init(
                 (
                     f"Nothing else for {_rich_escape(setup.model)}: Modelpin compares chat "
                     f"behaviour, and this is an {modality} model. If your app also calls a chat "
-                    "model, put that id first under `models:` in modelpin.yaml, put a few real "
-                    "cases in scenarios/, then run `modelpin baseline` and "
-                    "`modelpin check --to <model>`."
+                    "model, put that id first under `models:` in modelpin.yaml (and its vendor "
+                    "first under `providers:`, if that differs), put a few real cases in "
+                    "scenarios/, then run `modelpin baseline` and `modelpin check --to <model>`."
                 ),
             ]
         else:
