@@ -243,12 +243,12 @@ def test_the_openai_and_anthropic_defaults_are_ones_the_registry_tracks():
             assert get_model(model) is not None, f"{model!r} is not in the registry"
 
 
-def _init_output(tmp_path, monkeypatch, model: str) -> str:
+def _init_output(tmp_path, monkeypatch, model: str, today: tuple = (2026, 11, 24)) -> str:
     import datetime as dt
 
     import modelpin.watcher as watcher
 
-    monkeypatch.setattr(watcher, "_today", lambda: dt.date(2026, 11, 24))
+    monkeypatch.setattr(watcher, "_today", lambda: dt.date(*today))
     for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     (tmp_path / "app.py").write_text(f'client.create(model="{model}")' + chr(10), encoding="utf-8")
@@ -294,6 +294,50 @@ def test_init_says_nothing_about_retirement_for_a_current_model(tmp_path, monkey
     out = _init_output(tmp_path, monkeypatch, "claude-sonnet-5-5")
     assert "retire" not in out.split("Next:")[0] and "shut down" not in out, out
     assert "modelpin watch" in out.split("Next:")[1]
+
+
+@pytest.mark.parametrize(
+    ("model", "kind", "retires"),
+    [
+        ("gemini-live-2.5-flash-native-audio", "audio", "2027-03-31"),
+        ("gemini-2.5-flash-image", "image", "2027-03-15"),
+        ("gpt-4o-mini-tts", "audio", "2027-01-06"),
+    ],
+)
+def test_init_gives_no_baseline_advice_for_a_model_that_is_not_chat(
+    tmp_path, monkeypatch, model, kind, retires
+):
+    """MP-456. `[M] 2026-12-22` and `[M] 2026-12-26`: `init` on an app that calls an audio or
+    image model printed "Record its baseline before then: after that date nobody can", while
+    `modelpin watch` on the same id said "no check is suggested". Nothing replays a model that
+    is not chat, so the note keeps the date and says why no baseline applies."""
+    out = _init_output(tmp_path, monkeypatch, model, today=(2026, 12, 26))
+    note = out.split("Next:")[0]
+    assert f"{model} is due to retire on {retires}" in note, out
+    assert "Record its baseline" not in note, note
+    assert f"{model} is an {kind} model, so there is no baseline or check to run" in note
+
+
+def test_the_note_for_a_shut_down_image_model_does_not_talk_about_baselines():
+    """MP-456, the retired branch. `init`'s scan does not find `gpt-image-1` in source, so this
+    reads the note itself."""
+    from modelpin.cli import _retirement_note
+
+    note = _retirement_note("gpt-image-1")
+    assert note is not None
+    assert "gpt-image-1 was shut down on 2026-10-23." in note, note
+    assert "baseline can no longer be recorded" not in note
+    assert "gpt-image-1 is an image model, so there is no baseline or check to run" in note
+
+
+def test_the_note_for_a_chat_model_still_gives_the_baseline_advice(tmp_path, monkeypatch):
+    """Control for MP-456: a chat model with a date ahead keeps the advice, and is not told
+    that it has no check."""
+    out = _init_output(tmp_path, monkeypatch, "gpt-4o-mini", today=(2026, 12, 26))
+    note = out.split("Next:")[0]
+    assert "gpt-4o-mini is due to retire on 2027-01-14, in 19 days" in note, out
+    assert "Record its baseline before then: after that date nobody can." in note
+    assert "no baseline or check to run" not in note
 
 
 def test_the_credential_hint_names_every_variable_the_adapter_reads():

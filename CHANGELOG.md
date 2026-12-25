@@ -26,16 +26,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on 1 Apr; `gpt-realtime-2` and `gpt-live-1` on 1 Jun; and the 7 dated snapshots the page
   lists beside them. Each used to be reported as unknown.
 - All of them but `gpt-5.3-codex` are marked as audio models, so `modelpin watch` prints the
-  date and the replacement OpenAI names and suggests no check. The registry also gains the six
-  replacements the page names for them, as active (`gpt-realtime-2.1-mini`, `gpt-realtime-2.1`,
-  `gpt-audio-1.5`, `gpt-live-transcribe`, `gpt-transcribe`, `gpt-live-1.1`); where the page
-  names two, the first is carried. The registry has 138 entries, 26 of them new. No existing
-  entry's status, dates or replacement changed; the note on `gpt-6.2-sol`, which said
-  `gpt-5.3-codex` was not in the registry, now says it has its own entry. The registry's scope
-  note now says these ids are carried.
+  date and the replacement OpenAI names and suggests no check. For the text-to-speech ids,
+  OpenAI says the replacement cannot run on `/v1/audio/speech`; `modelpin watch` prints that
+  note. The registry also gains, as active, the six replacements the page names that had no
+  entry (`gpt-realtime-2.1-mini`, `gpt-realtime-2.1`, `gpt-audio-1.5`, `gpt-live-transcribe`,
+  `gpt-transcribe`, `gpt-live-1.1`). The other two it names are
+  `gpt-4o-mini-transcribe-2025-12-15`, one of the 26 ids above, and `gpt-6.2-sol`, already in
+  the registry. Where the page names two for one id, `replacement_id` carries the first. The
+  registry has 138 entries: the 112 it had, 20 for these 26 ids (six are aliases), and the six
+  replacements. No existing entry's status, dates or replacement changed; the note on
+  `gpt-6.2-sol`, which said `gpt-5.3-codex` was not in the registry, now says it has its own
+  entry. The registry's scope note now says which of these ids are carried, and that the same
+  has not yet been done for Google's tables.
 
 ### Fixed
 
+- **`modelpin init` no longer tells you to record a baseline for an audio or image model.** When
+  the model it configured was retiring, its note said "Record its baseline before then: after
+  that date nobody can", while `modelpin watch` said no check is suggested for the same id. For
+  a model that is not chat the note now gives the date and the replacement and says there is no
+  baseline or check to run for it. `init` still writes that id into `modelpin.yaml`, and its
+  "Next" steps still list `baseline` and `check`. No exit code or file format changes.
 - The comment in `examples/github-workflow.yml` said Modelpin does not watch provider
   deprecation pages. It now says what `modelpin watch` does: it reads retirement dates from the
   registry shipped in each release, and nothing polls the vendors.

@@ -1840,6 +1840,11 @@ def _retirement_note(model_id: str) -> Optional[str]:
     else, so the one fact that makes a baseline urgent -- it can only be recorded while the
     model still answers -- reached only users who already knew to run `modelpin watch`. Reads
     the same registry `watch` does, so the two never disagree; None for a model it doesn't know.
+
+    MP-456. `[M] 2026-12-26` the two did disagree: for an audio or image model the note said
+    "Record its baseline before then" while `watch` said no check is suggested, and nothing
+    replays a model that is not chat. For those the note keeps the date and the replacement,
+    drops the baseline advice and gives `watch`'s reason.
     """
     from modelpin.models import ModelStatus
     from modelpin.watcher import days_remaining, effective_status, get_model
@@ -1853,16 +1858,17 @@ def _retirement_note(model_id: str) -> Optional[str]:
     status = effective_status(entry)
     if status is ModelStatus.active:
         return None
+    is_chat = entry.modality == "chat"
     if status is ModelStatus.retired:
         when = f" on {entry.retired_at}" if entry.retired_at else ""
-        head = f"{model_id} was shut down{when}, so a baseline can no longer be recorded on it."
+        head = f"{model_id} was shut down{when}"
+        head += ", so a baseline can no longer be recorded on it." if is_chat else "."
     elif entry.retired_at is not None:
         days = days_remaining(entry)
         in_days = "today" if days == 0 else f"in {days} day{'' if days == 1 else 's'}"
-        head = (
-            f"{model_id} is due to retire on {entry.retired_at}, {in_days}. Record its "
-            "baseline before then: after that date nobody can."
-        )
+        head = f"{model_id} is due to retire on {entry.retired_at}, {in_days}."
+        if is_chat:
+            head += " Record its baseline before then: after that date nobody can."
     else:
         head = f"{model_id} is deprecated; no shutdown date is announced yet."
     successor = (
@@ -1870,7 +1876,15 @@ def _retirement_note(model_id: str) -> Optional[str]:
         if entry.replacement_id
         else ""
     )
-    return f"{head}{successor} `modelpin watch` shows the date and the vendor's page."
+    not_chat = (
+        ""
+        if is_chat
+        else (
+            f" Modelpin compares chat behaviour; {model_id} is an {entry.modality} model, "
+            "so there is no baseline or check to run for it."
+        )
+    )
+    return f"{head}{successor}{not_chat} `modelpin watch` shows the date and the vendor's page."
 
 
 def _retired_successor(model_id: str) -> Optional[str]:
