@@ -1842,9 +1842,9 @@ def _retirement_note(model_id: str) -> Optional[str]:
     the same registry `watch` does, so the two never disagree; None for a model it doesn't know.
 
     MP-456. `[M] 2026-12-26` the two did disagree: for an audio or image model the note said
-    "Record its baseline before then" while `watch` said no check is suggested, and nothing
-    replays a model that is not chat. For those the note keeps the date and the replacement,
-    drops the baseline advice and gives `watch`'s reason.
+    "Record its baseline before then" while `watch` said no check is suggested. For those the
+    note keeps the date and the replacement, drops the baseline advice and gives `watch`'s
+    reason in `watch`'s words ("suggested": `baseline` itself does not look at `modality`).
     """
     from modelpin.models import ModelStatus
     from modelpin.watcher import days_remaining, effective_status, get_model
@@ -1881,10 +1881,30 @@ def _retirement_note(model_id: str) -> Optional[str]:
         if is_chat
         else (
             f" Modelpin compares chat behaviour; {model_id} is an {entry.modality} model, "
-            "so there is no baseline or check to run for it."
+            "so no baseline or check is suggested for it."
         )
     )
     return f"{head}{successor}{not_chat} `modelpin watch` shows the date and the vendor's page."
+
+
+def _modality_if_not_chat(model_id: str) -> Optional[str]:
+    """The registry's `modality` for a model that is not chat ("audio" or "image"), else None.
+
+    MP-483. `[M] 2026-12-26` first-run audit: `init` on an app that calls `gpt-4o-mini-tts`
+    printed a note saying no baseline or check applies, and three lines below it listed
+    `modelpin baseline` and `modelpin check` as the next steps. None for a chat model, for one
+    the registry does not know, and when the registry cannot be read: in each of those the
+    usual steps stay.
+    """
+    from modelpin.watcher import get_model
+
+    try:
+        entry = get_model(model_id)
+    except RegistryError:
+        return None
+    if entry is None or entry.modality == "chat":
+        return None
+    return entry.modality
 
 
 def _retired_successor(model_id: str) -> Optional[str]:
@@ -2171,10 +2191,22 @@ def init(
             "[bold]modelpin watch[/]               # which of your models are retiring, and when"
             + remark
         )
-        steps.append(
-            "[bold]modelpin baseline[/]            # record how your current model behaves"
-        )
-        steps.append("[bold]modelpin check --to <model>[/]  # replay on a candidate and compare")
+        # MP-483: for an audio or image model the two steps below contradicted the note above
+        # them, and `baseline` would replay chat scenarios on a model that is not chat.
+        modality = _modality_if_not_chat(setup.model) if setup is not None else None
+        if setup is not None and modality is not None:
+            steps.append(
+                f"No baseline or check is suggested for {_rich_escape(setup.model)}: Modelpin "
+                f"compares chat behaviour, and this is an {modality} model. If your app also "
+                "calls a chat model, add it under `models:` in modelpin.yaml."
+            )
+        else:
+            steps.append(
+                "[bold]modelpin baseline[/]            # record how your current model behaves"
+            )
+            steps.append(
+                "[bold]modelpin check --to <model>[/]  # replay on a candidate and compare"
+            )
         console.print("\nNext:")
         for number, step in enumerate(steps, start=1):
             console.print(f"  {number}. {step}")
