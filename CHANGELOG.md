@@ -14,6 +14,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of its shutdown date, retired, or unknown to the registry. This repository runs the same job
   on the example list (`.github/workflows/model-watch.yml`). No change to the package's code.
 
+### Changed
+
+- **`modelpin watch` knows 26 more OpenAI ids with shutdown dates, read on 25 Dec 2026 from the
+  upcoming table on OpenAI's deprecations page.** Text-to-speech on 6 Jan 2027 (`tts-1`,
+  `tts-1-hd`, `gpt-4o-mini-tts`); realtime and audio on 20 Jan (`gpt-realtime`,
+  `gpt-realtime-mini`, `gpt-audio`, `gpt-audio-mini`, `gpt-4o-realtime`, `gpt-4o-mini-realtime`,
+  `gpt-4o-audio`, `gpt-4o-mini-audio`), with one transcription snapshot
+  (`gpt-4o-mini-transcribe-2025-03-20`); transcription on 26 Feb (`whisper-1`,
+  `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe-diarize`); `gpt-5.3-codex`
+  on 1 Apr; `gpt-realtime-2` and `gpt-live-1` on 1 Jun; and the 7 dated snapshots the page
+  lists beside them. Each used to be reported as unknown.
+- All of them but `gpt-5.3-codex` are marked as audio models, so `modelpin watch` prints the
+  date and the replacement OpenAI names and suggests no check. The registry also gains the six
+  replacements the page names for them, as active (`gpt-realtime-2.1-mini`, `gpt-realtime-2.1`,
+  `gpt-audio-1.5`, `gpt-live-transcribe`, `gpt-transcribe`, `gpt-live-1.1`); where the page
+  names two, the first is carried. The registry has 138 entries, 26 of them new, and no
+  existing entry changed. Its scope note now says these ids are carried.
+
 ### Fixed
 
 - The comment in `examples/github-workflow.yml` said Modelpin does not watch provider

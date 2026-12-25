@@ -60,7 +60,10 @@ deprecations page (on 3 Dec the registry's other Gemini API entries kept earlier
 entries whose rows had moved, two Google entries whose dates had come, and two new Google image
 ids were re-read or added on 15 Dec 2026. Four entries whose dates or replacements had moved,
 three whose notes needed bringing up to date, and three new models were re-read or added on
-22 Dec 2026: 10 of its 112 entries carry that date (each entry's `fetched_at` gives its date).
+22 Dec 2026. Twenty entries for OpenAI ids that OpenAI's deprecations page lists with shutdown
+dates from 6 Jan to 1 Jun 2027 (text-to-speech, transcription, realtime and audio ids, and
+`gpt-5.3-codex`), and six for the replacements that page names for them, were added
+on 25 Dec 2026: 26 of its 138 entries carry that date (each entry's `fetched_at` gives its date).
 Other entries whose dates have passed, such as `gemini-2.5-pro`, keep earlier read dates. Azure
 OpenAI and Amazon
 Bedrock set their own dates, which can differ: o3's retirement date was 19 Nov 2026 on Azure and
@@ -337,11 +340,15 @@ What it does not do:
 
 - It learns a new date only from a newer Modelpin release. Nothing polls the vendors;
   `pip install modelpin` installs the latest release on each run.
-- The registry does not hold every id OpenAI, Anthropic and Google serve. It has no embedding,
-  transcription, text-to-speech or fine-tuned ids and no OpenAI realtime or audio ids, and some
-  other current ids are missing too (`gpt-5.3-codex`, for example). An id served by another host
-  (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids are matched exactly, so a misspelt id,
-  one in another case (`GPT-6-Luna`) or one with a prefix (`openai/gpt-4o`,
+- The registry does not hold every id OpenAI, Anthropic and Google serve. It has no embedding
+  or fine-tuned ids. Of text-to-speech, transcription, realtime and audio ids it holds, from
+  0.5.10, only the 25 that OpenAI's deprecations page listed on 25 Dec 2026 with a shutdown
+  date still to come, the 6 replacements that page names for them, and one Google audio id.
+  For these `modelpin watch` suggests no check, because Modelpin compares chat behaviour, and
+  `--scan` does not find 19 of them in source (`tts-1`, `whisper-1` and `gpt-realtime`, for
+  example), so put them on the list. Some other current ids are missing too. An id served by
+  another host (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids are matched exactly, so
+  a misspelt id, one in another case (`GPT-6-Luna`) or one with a prefix (`openai/gpt-4o`,
   `models/gemini-2.5-flash`) is unknown too. An unknown id fails the job, so check the spelling
   first. If the registry does not hold the id, take it off the list and follow its vendor's page
   yourself: this job no longer watches it. If it is your `judge_model`, keep it in
