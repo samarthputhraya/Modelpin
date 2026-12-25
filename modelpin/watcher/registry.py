@@ -1634,9 +1634,9 @@ SEED_MODELS: list[dict[str, Any]] = [
         "fetched_at": "2026-12-03",
         "notes": "Named in the OpenAI 'Upcoming deprecations' table (read 2026-12-03 from the raw "
         "page) as the recommended replacement for gpt-5, o3 (shutdown Dec 11, 2026), "
-        "gpt-5.1 and gpt-5.3-codex (shutdown Apr 1, 2027; gpt-5.3-codex is not in the "
-        "registry), and, with reasoning.mode: pro in the Responses API, for gpt-5-pro and "
-        "o3-pro. Its own model page was not fetched.",
+        "gpt-5.1 and gpt-5.3-codex (shutdown Apr 1, 2027; gpt-5.3-codex has its own entry "
+        "since 2026-12-25), and, with reasoning.mode: pro in the Responses API, for "
+        "gpt-5-pro and o3-pro. Its own model page was not fetched.",
     },
     {
         "id": "gpt-6.1-terra",

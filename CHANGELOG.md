@@ -29,8 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   date and the replacement OpenAI names and suggests no check. The registry also gains the six
   replacements the page names for them, as active (`gpt-realtime-2.1-mini`, `gpt-realtime-2.1`,
   `gpt-audio-1.5`, `gpt-live-transcribe`, `gpt-transcribe`, `gpt-live-1.1`); where the page
-  names two, the first is carried. The registry has 138 entries, 26 of them new, and no
-  existing entry changed. Its scope note now says these ids are carried.
+  names two, the first is carried. The registry has 138 entries, 26 of them new. No existing
+  entry's status, dates or replacement changed; the note on `gpt-6.2-sol`, which said
+  `gpt-5.3-codex` was not in the registry, now says it has its own entry. The registry's scope
+  note now says these ids are carried.
 
 ### Fixed
 
