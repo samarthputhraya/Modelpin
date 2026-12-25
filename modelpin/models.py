@@ -68,8 +68,9 @@ class Model(BaseModel):
     means clear. Dates are the vendor's own, never inferred. ``deprecated_at`` is the
     announcement (the notice window opens); ``retired_at`` is the shutdown (access is
     removed). ``aliases`` are the other names the vendor lists for the same snapshot, so
-    ``gpt-4`` finds the ``gpt-4-0613`` row. ``modality`` says what the model produces, so no
-    chat check is ever suggested for an image model. Every field here is one ``modelpin watch``
+    ``gpt-4`` finds the ``gpt-4-0613`` row. ``modality`` is ``chat`` for a model a chat check
+    can replay, else ``image`` or ``audio`` (transcription ids included), so no chat check is
+    ever suggested for an image or audio model. Every field here is one ``modelpin watch``
     or ``modelpin check`` reads; no comparative field (price, context window, benchmark) belongs on
     this type, because the registry catalogues lifecycle, never quality (ADR-0009).
     """

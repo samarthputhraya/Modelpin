@@ -47,7 +47,7 @@ lasts only until then.
 `modelpin watch` crosses the models your config names (and, with `--scan`, the ones in your
 source) with a registry shipped inside each release, and tells you which of the ones **it knows**
 are retiring, when, the successor the vendor names (the first one, where it names more than one),
-and the exact check to run next. Every entry in that registry carries the vendor page it was read
+and, for a chat model, the exact check to run next. Every entry in that registry carries the vendor page it was read
 from and the day it was read; a model the registry has never heard of is reported as unknown,
 never as clear. The registry is transcribed
 from OpenAI, Anthropic and Google's own deprecation and model pages, not from the catalogues
@@ -62,8 +62,9 @@ ids were re-read or added on 15 Dec 2026. Four entries whose dates or replacemen
 three whose notes needed bringing up to date, and three new models were re-read or added on
 22 Dec 2026. Twenty entries for OpenAI ids that OpenAI's deprecations page lists with shutdown
 dates from 6 Jan to 1 Jun 2027 (text-to-speech, transcription, realtime and audio ids, and
-`gpt-5.3-codex`), and six for the replacements that page names for them, were added
-on 25 Dec 2026: 26 of its 138 entries carry that date (each entry's `fetched_at` gives its date).
+`gpt-5.3-codex`), and six for replacements that page names for them and the registry did not
+yet hold, were added on 25 Dec 2026: 26 of its 138 entries carry that date (each entry's
+`fetched_at` gives its date).
 Other entries whose dates have passed, such as `gemini-2.5-pro`, keep earlier read dates. Azure
 OpenAI and Amazon
 Bedrock set their own dates, which can differ: o3's retirement date was 19 Nov 2026 on Azure and
@@ -341,12 +342,14 @@ What it does not do:
 - It learns a new date only from a newer Modelpin release. Nothing polls the vendors;
   `pip install modelpin` installs the latest release on each run.
 - The registry does not hold every id OpenAI, Anthropic and Google serve. It has no embedding
-  or fine-tuned ids. Of text-to-speech, transcription, realtime and audio ids it holds, from
-  0.5.10, only the 25 that OpenAI's deprecations page listed on 25 Dec 2026 with a shutdown
-  date still to come, the 6 replacements that page names for them, and one Google audio id.
-  For these `modelpin watch` suggests no check, because Modelpin compares chat behaviour, and
-  `--scan` does not find 19 of them in source (`tts-1`, `whisper-1` and `gpt-realtime`, for
-  example), so put them on the list. Some other current ids are missing too. An id served by
+  or fine-tuned ids. Of text-to-speech, transcription, realtime and audio ids, as of
+  25 Dec 2026 it holds only 32: the 25 that OpenAI's deprecations page listed that day with a
+  shutdown date still to come, 6 more ids that page names as replacements for them, and one
+  Google audio id. The 31 OpenAI ones ship in releases after 0.5.9; 0.5.9 reports them as
+  unknown, which fails the job. For these 32 `modelpin watch` suggests no check, because
+  Modelpin compares chat behaviour, and `--scan` does not find 19 of them in source (`tts-1`,
+  `whisper-1` and `gpt-realtime`, for example), so put them on the list. Some other current ids
+  are missing too. An id served by
   another host (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids are matched exactly, so
   a misspelt id, one in another case (`GPT-6-Luna`) or one with a prefix (`openai/gpt-4o`,
   `models/gemini-2.5-flash`) is unknown too. An unknown id fails the job, so check the spelling
@@ -486,7 +489,7 @@ current model, once.
 |---|---|
 | `modelpin init [dir]` | Write `modelpin.yaml` and a starter scenario, configured from the models your code calls. `--demo` writes the offline sandbox; `--agent-example` adds a tool-calling agent scenario. Never overwrites. |
 | `modelpin scan [path]` | List the model ids a repository (or a single file) uses, and where. |
-| `modelpin watch` | Which of the models in `modelpin.yaml` (its `models:` and `judge_model`; with `--scan`, the ids in your source; your recorded baselines are listed but never alarmed on) are retiring, when, the successor the vendor names, and the exact `check` command; every date carries its source page and fetch date. Exit `0` all clear, `1` a model is inside its notice window (a vendor deprecation, or a shutdown date within 90 days) or already retired, `3` a model is unknown to the registry (not a clearance; ids served by OpenAI-compatible hosts are unknown by design, since the registry reads the three labs' own pages), `4` nothing declared, or the config or registry could not be read. Under `providers: [fake]` (the offline demo) neither `models:` nor `judge_model` sets the exit code, so the demo exits `0` even with nothing declared; ids found by `--scan` still do. `--json` for scripts; `--registry <path>` to use a different `data/models.json` in place of the shipped one. Never touches the network. |
+| `modelpin watch` | Which of the models in `modelpin.yaml` (its `models:` and `judge_model`; with `--scan`, the ids in your source; your recorded baselines are listed but never alarmed on) are retiring, when, the successor the vendor names, and, for a chat model, the exact `check` command; every date carries its source page and fetch date. Exit `0` all clear, `1` a model is inside its notice window (a vendor deprecation, or a shutdown date within 90 days) or already retired, `3` a model is unknown to the registry (not a clearance; ids served by OpenAI-compatible hosts are unknown by design, since the registry reads the three labs' own pages), `4` nothing declared, or the config or registry could not be read. Under `providers: [fake]` (the offline demo) neither `models:` nor `judge_model` sets the exit code, so the demo exits `0` even with nothing declared; ids found by `--scan` still do. `--json` for scripts; `--registry <path>` to use a different `data/models.json` in place of the shipped one. Never touches the network. |
 | `modelpin draft <file>` | Draft scenarios from one file of your app into `scenarios/.drafts/` for review (one model call). `--count`, `--model`, `--provider`, `--config`, `--scenarios-dir`. |
 | `modelpin baseline` | Run every scenario N times on your current model and save the results. |
 | `modelpin check --to <model>` | Replay on a candidate, compare with the baseline, print verdicts, write the report, exit `0`/`1`/`3`/`4` (`2` for a usage error). |
