@@ -1,0 +1,7 @@
+# The model ids your app calls. `modelpin watch` reads this list; the workflow that runs it
+# every week is model-watch.yml, beside this file. Replace these two with your own.
+#
+# Both were active, with no retirement date, in the registry of Modelpin 0.5.9.
+models:
+  - gpt-6-luna
+  - claude-sonnet-5-6

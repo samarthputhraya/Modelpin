@@ -6,7 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **A weekly `modelpin watch` job in two files, with no API key.** The README has a new section,
+  "Watch retirement dates every week", and `examples/weekly-watch/` holds the `modelpin.yaml`
+  and the workflow to copy. The job fails when a listed model id is deprecated, within 90 days
+  of its shutdown date, retired, or unknown to the registry. This repository runs the same job
+  on the example list (`.github/workflows/model-watch.yml`). No change to the package's code.
+
+### Fixed
+
+- The comment in `examples/github-workflow.yml` said Modelpin does not watch provider
+  deprecation pages. It now says what `modelpin watch` does: it reads retirement dates from the
+  registry shipped in each release, and nothing polls the vendors.
 
 ## [0.5.9] - 2026-12-24
 

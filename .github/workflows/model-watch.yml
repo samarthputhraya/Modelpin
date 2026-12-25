@@ -1,0 +1,34 @@
+# The weekly watch from the README ("Watch retirement dates every week"), run here on the
+# example list in examples/weekly-watch/. It installs the released package from PyPI, as a
+# user's copy of the example does, so a release that breaks the recipe turns this job red on
+# its next run.
+# No secrets, a read-only token, no project code from this checkout: only the example's
+# modelpin.yaml is read.
+
+name: Model retirement watch
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    if: github.repository == 'samarthputhraya/Modelpin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: examples/weekly-watch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install modelpin
+      - run: modelpin watch
