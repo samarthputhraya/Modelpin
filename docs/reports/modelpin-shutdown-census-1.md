@@ -73,18 +73,18 @@ own words. None of them contradicts an answer on this page.
 
 ---
 
-## Sixty repositories, read one at a time
+## Sixty repositories, read one at a time by an AI model
 
 The census in the next section counts strings, and a string is not a request. So 60 of the 210
 repositories that the census flags under its stricter rules were drawn at random (seed
-20261226). In each, the matching lines and the code around them were read at the commit the
-census had scanned (a few callers and one library on their default branch), to answer one
-question: **when this code sends a request to OpenAI's own API and the user has named no
+20261226). **An AI model read them, not a person, and no person has re-read a label.** In each,
+the matching lines and the code around them were read at the commit the census had scanned (a
+few callers and one library on their default branch), once, to answer one question: **when this code sends a request to OpenAI's own API and the user has named no
 model, is the id it sends one of the nine?** The written definition of label A said "when the
 user changes nothing"; as it was applied, the user may first have to pick OpenAI as the
 provider.
 
-`[M]` Each repository got one label
+`[M]` The AI model gave each repository one label
 ([`repo_check_60.tsv`](data/shutdown-census-2026-12-25/repo_check_60.tsv)):
 
 | Label | What it means | Repositories | Of 60 | 95% interval |
@@ -102,14 +102,14 @@ replacement from 210, so these intervals are a little wider than they need to be
 `[M]` For the 28 labelled A, three more things were recorded about the request that uses that
 default:
 
-- **Tools.** 10 of the 28 can send function tools with it (36%, interval 19% to 56%). In 1 of
+- **Tools.** The labels record 10 of the 28 as able to send function tools with it (36%, interval 19% to 56%). In 1 of
   the 10 that needs a mode the user switches on; in 2 the caller or the prompt file has to
-  supply the tools; in 3 the request is built inside a dependency that was not read, so Chat
-  Completions is inferred `[A]`; in 1 the line that fills `tools` was not located in one of the
+  supply the tools; in 3 the request is built inside a dependency that this check did not
+  read, so in the labels Chat Completions is inferred `[A]`; in 1 the line that fills `tools` was not located in one of the
   callers, and the yes rests on two agents in the same repository and on a code comment `[A]`.
 - **`reasoning_effort`.** None of the 28 sets it for that request (0 of 28, interval 0% to
   12%). At least 5 of the 28 pass one through when the caller or a config file supplies it.
-- **A notice already there.** 11 of the 28 already had an issue or pull request about the
+- **A notice already there.** On 25 December 2026, 11 of the 28 already had an issue or pull request about the
   shutdown, created on or after 14 October 2026 (39%, interval 22% to 59%). In 2 of the 11,
   one of those notices is an issue we filed ourselves; in the other 9, every notice found came
   from someone else. In the other 17 the search found none.
@@ -158,11 +158,11 @@ Of the 28, 15 are applications, 9 are libraries or SDKs, and 4 are something els
 
 ## The census: 800 repositories
 
-> On 25 December 2026 we read 800 public GitHub repositories: the most-starred of at most 60 MB
-> that carry one of five LLM-related topics and were pushed to in the last 30 days. In 222 of them
+> On 25 December 2026 our script scanned 800 public GitHub repositories: the most-starred of at
+> most 60 MB that carry one of five LLM-related topics and were pushed to in the last 30 days. In 222 of them
 > (28%), at least one source file names a model id that OpenAI lists for shutdown on 14 January
-> 2027. Naming an id is not calling it. In a random sample of 40 of those lines, 4 set an id the
-> code sends (95% interval 3% to 24%) and 23 were not a call at all.
+> 2027. Naming an id is not calling it. In a random sample of 40 of those lines,
+> labelled by an AI model, 4 set an id the code sends (95% interval 3% to 24%) and 23 were not a call at all.
 
 `[M]` Found with the detector in Modelpin 0.5.9. No model was called to find the matches. An AI
 model labelled the 40 lines below and the 60 repositories above; no other judge was used. What
@@ -209,7 +209,7 @@ also quotes runs it does not count, and says so. Each item says what we saw and 
    `gpt-4o` and `gpt-4.1`: that finds all nine, and some ids that are not among them. It
    misses a name spelled another way, such as an SDK enum like `Gpt4oMini`. Then ask of each
    match what the census could not: is this a value the code sends? In our sample of 40
-   matching lines, 4 were.
+   matching lines, labelled by an AI model, 4 were.
 2. **`max_tokens`.** If a request to `gpt-6-luna` on Chat Completions carries `max_tokens`,
    look for the 400 above: 2 of 2 requests on 29 November 2026. The error names the fix,
    `max_completion_tokens`, and 1 request with it returned 200.
@@ -289,8 +289,9 @@ the long version.
   page on 25 December 2026.
 - **No model was called to find the matches.** The census reads files and matches strings. An AI
   model labelled the 40 lines and the 60 repositories, as said above; no other judge was used.
-  Suite hash, run count, judge model and thresholds, which our other Reports carry, do not apply
-  here: nothing was replayed.
+  This page does not name that model, so the labelling cannot be repeated exactly. Suite hash,
+  run count and thresholds, which our other Reports carry, do not apply here: nothing was
+  replayed.
 
 ### The requests of 29 November 2026
 
@@ -386,12 +387,12 @@ This list is what we found on 26 December 2026, not a log of that day: there may
 
 ### About the requests
 
-- **`temperature` at the default reasoning effort is not recorded.** This page counts 40
+- **`temperature` at the default reasoning effort is not among the requests counted here.** This page counts 40
   requests to `gpt-6-luna` with `temperature` 0.7 that returned 200, and every one of them
   also set `reasoning_effort: "none"`. The only request counted here that sent `temperature`
   with no `reasoning_effort` also carried `max_tokens` and was refused for that, which says
-  nothing about `temperature`. So this page says nothing about what `temperature` does at the
-  default effort.
+  nothing about `temperature`. We sent requests that test it on 26 December 2026; they are not
+  counted on this page.
 - **They are 27 days old, and few.** On this page each 400 rests on 1 or 2 requests sent on
   29 November 2026. OpenAI can change what its API accepts on any day. We did not send them
   again for this page.

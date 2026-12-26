@@ -148,8 +148,8 @@ never "in a source file" whatever its folder.
 
 ### 4.2 What the pilot changed
 
-The pilot was ranks 1 to 25. They were classified first with the planned rules alone, then
-read by eye: every 14 January match in `source`, the folder names holding them, and every
+The pilot was ranks 1 to 25. They were classified first with the planned rules alone. Then
+an AI model read every 14 January match in `source`, the folder names holding them, and every
 source file holding a dated id. What that showed, by kind of file:
 
 - `benchmarks/` and `eval/` folders are measurement harnesses, not the application. Now
@@ -166,7 +166,7 @@ source file holding a dated id. What that showed, by kind of file:
 
 The other additions in the table were not seen in the 25 and were added because the
 convention has one meaning. **The rules were frozen after the pilot**, before the other 775
-repositories were read. After the rules changed, the pilot's matches were not read by eye a
+repositories were read. After the rules changed, the pilot's matches were not read a
 second time, and the other 775 repositories were never reviewed path by path.
 
 ### 4.3 The four kinds of line kept out of the strict count
@@ -271,7 +271,7 @@ Where A and B were both arguable, the rule was to choose B. For an A repository 
 things were recorded about the request that uses that default: whether it sends function tools
 on Chat Completions, and whether the code sets `reasoning_effort` for it. And one thing about
 the repository: whether it has an issue or pull request, open or closed, created on or after
-14 October 2026, about the shutdown of these ids or about moving off them. That was found by
+14 October 2026, about the shutdown of these ids or about moving off them. That was found on 25 December 2026 by
 searching its issues and pull requests for `gpt-4o`, `gpt-4.1` and `deprecat`; discussions
 were not searched.
 
@@ -441,7 +441,7 @@ number therefore says nothing about rank, and no table carries a key that joins 
 The 40 lines and the 60 repositories were drawn, with the seeds given above, from lists in star
 order. A row's place in its draw would therefore give its place in the star order, and someone
 who runs the census again would be close to its name. So no file here holds such a place:
-neither hand-read table is in the order of its draw, and the script takes what the reading
+neither table of labels is in the order of its draw, and the script takes what the reading
 notes say about single rows, which is keyed by place, from a private file. The batch column
 says one thing about the draw: the 60 were dealt into the three batches in turn, so it gives a
 repository's place in the draw modulo 3, and nothing more.

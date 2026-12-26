@@ -30,6 +30,9 @@ any folder that is not an extracted tree:
 `--scratch` may also come from the environment variable CENSUS_SCRATCH. Tarballs and extracted
 trees live only there, one new empty folder per repository, deleted after the scan.
 
+`handcheck` is only a command name: in the run of 2026-12-25 an AI model wrote the labels, not a
+person.
+
 The tables this writes name repositories, files and lines of other people's code. The copies
 published beside this file have those columns removed; see METHODS.md.
 
