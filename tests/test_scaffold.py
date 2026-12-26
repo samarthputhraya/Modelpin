@@ -243,12 +243,12 @@ def test_the_openai_and_anthropic_defaults_are_ones_the_registry_tracks():
             assert get_model(model) is not None, f"{model!r} is not in the registry"
 
 
-def _init_output(tmp_path, monkeypatch, model: str) -> str:
+def _init_output(tmp_path, monkeypatch, model: str, today: tuple = (2026, 11, 24)) -> str:
     import datetime as dt
 
     import modelpin.watcher as watcher
 
-    monkeypatch.setattr(watcher, "_today", lambda: dt.date(2026, 11, 24))
+    monkeypatch.setattr(watcher, "_today", lambda: dt.date(*today))
     for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     (tmp_path / "app.py").write_text(f'client.create(model="{model}")' + chr(10), encoding="utf-8")
@@ -294,6 +294,210 @@ def test_init_says_nothing_about_retirement_for_a_current_model(tmp_path, monkey
     out = _init_output(tmp_path, monkeypatch, "claude-sonnet-5-5")
     assert "retire" not in out.split("Next:")[0] and "shut down" not in out, out
     assert "modelpin watch" in out.split("Next:")[1]
+
+
+@pytest.mark.parametrize(
+    ("model", "kind", "retires"),
+    [
+        ("gemini-live-2.5-flash-native-audio", "audio", "2027-03-31"),
+        ("gemini-2.5-flash-image", "image", "2027-03-15"),
+        ("gpt-4o-mini-tts", "audio", "2027-01-06"),
+    ],
+)
+def test_init_gives_no_baseline_advice_for_a_model_that_is_not_chat(
+    tmp_path, monkeypatch, model, kind, retires
+):
+    """MP-456. `[M] 2026-12-22` and `[M] 2026-12-26`: `init` on an app that calls an audio or
+    image model printed "Record its baseline before then: after that date nobody can", while
+    `modelpin watch` on the same id said "no check is suggested". Nothing replays a model that
+    is not chat, so the note keeps the date and says why no baseline applies."""
+    _replayed_as_deprecated(monkeypatch, model)
+    out = _init_output(tmp_path, monkeypatch, model, today=(2026, 12, 26))
+    note = out.split("Next:")[0]
+    assert f"{model} is due to retire on {retires}" in note, out
+    assert "Record its baseline" not in note, note
+    assert f"{model} is an {kind} model, so no baseline or check is suggested for it" in note
+
+
+def _replayed_as_deprecated(monkeypatch, model: str) -> None:
+    """Pin one registry row to "deprecated", as `_init_output` pins the day.
+
+    A row the registry marks retired outranks the calendar, so a test that reads a live row
+    with its shutdown date ahead of the pinned day breaks on the release that marks the row
+    retired. It happened to `claude-sonnet-4-5` (see the first test above)."""
+    import modelpin.watcher as watcher
+
+    rows = [
+        (
+            m.model_copy(update={"status": ModelStatus.deprecated})
+            if model in (m.id, *m.aliases)
+            else m
+        )
+        for m in watcher.load_registry()
+    ]
+    monkeypatch.setattr(watcher, "load_registry", lambda path=None: rows)
+
+
+def test_the_note_for_a_shut_down_image_model_does_not_talk_about_baselines():
+    """MP-456, the retired branch. `init`'s scan does not find `gpt-image-1` in source, so this
+    reads the note itself."""
+    from modelpin.cli import _retirement_note
+
+    note = _retirement_note("gpt-image-1")
+    assert note is not None
+    assert "gpt-image-1 was shut down on 2026-10-23." in note, note
+    assert "baseline can no longer be recorded" not in note
+    assert "gpt-image-1 is an image model, so no baseline or check is suggested for it" in note
+
+
+def test_the_note_for_a_chat_model_still_gives_the_baseline_advice(tmp_path, monkeypatch):
+    """Control for MP-456: a chat model with a date ahead keeps the advice, and is not told
+    that it has no check."""
+    _replayed_as_deprecated(monkeypatch, "gpt-4o-mini")
+    out = _init_output(tmp_path, monkeypatch, "gpt-4o-mini", today=(2026, 12, 26))
+    note = out.split("Next:")[0]
+    assert "gpt-4o-mini is due to retire on 2027-01-14, in 19 days" in note, out
+    assert "Record its baseline before then: after that date nobody can." in note
+    assert "no baseline or check is suggested" not in out
+    steps = out.split("Next:")[1]
+    assert "modelpin baseline" in steps and "modelpin check --to <model>" in steps, out
+
+
+@pytest.mark.parametrize(
+    ("model", "kind"),
+    [("gpt-4o-mini-tts", "audio"), ("gemini-2.5-flash-image", "image")],
+)
+def test_init_lists_no_baseline_or_check_step_for_a_model_that_is_not_chat(
+    tmp_path, monkeypatch, model, kind
+):
+    """MP-483. `[M] 2026-12-26` first-run audit: three lines under a note that said no baseline
+    or check applies to `gpt-4o-mini-tts`, "Next:" listed `modelpin baseline` and `modelpin
+    check` as steps, after asking for scenarios and an API key that only those two use. `watch`
+    is the step that applies; the rest is one sentence for an app that also calls a chat model,
+    and it says to put that id FIRST, because `baseline` reads the first id under `models:`."""
+    _replayed_as_deprecated(monkeypatch, model)
+    out = _init_output(tmp_path, monkeypatch, model, today=(2026, 12, 26))
+    steps = out.split("Next:")[1].split("No API key yet?")[0]
+    assert " 1. modelpin watch" in steps, out
+    assert f" 2. Nothing else for {model}: Modelpin compares chat behaviour" in steps, out
+    assert " 3. " not in steps, out
+    assert f"this is an {kind} model" in steps
+    assert "put that id first under `models:` in modelpin.yaml" in steps
+    # baseline and check replay on providers[0]: a chat id from another vendor needs both moved
+    assert "(and its vendor first under `providers:`, if that differs)" in steps
+    assert "then run `modelpin baseline` and `modelpin check --to <model>`." in steps
+    assert "API_KEY" not in steps and "copy the starter file" not in steps, out
+
+
+def test_scenarios_already_there_do_not_bring_baseline_back_for_a_model_that_is_not_chat(
+    tmp_path, monkeypatch
+):
+    """MP-483. With scenarios already in the folder, the first step used to say "`modelpin
+    baseline` replays all of them on your own key", for an id nothing replays."""
+    scenarios = tmp_path / "scenarios"
+    scenarios.mkdir()
+    (scenarios / "one.json").write_text(_SAMPLE_SCENARIO, encoding="utf-8")
+    _replayed_as_deprecated(monkeypatch, "gpt-4o-mini-tts")
+    out = _init_output(tmp_path, monkeypatch, "gpt-4o-mini-tts", today=(2026, 12, 26))
+    steps = out.split("Next:")[1].split("No API key yet?")[0]
+    assert "replays all of them" not in steps, out
+    assert " 1. modelpin watch" in steps and " 3. " not in steps, out
+
+
+def test_the_modality_lookup_answers_only_for_a_known_model_that_is_not_chat():
+    """MP-483. An active audio id gets the same "Next:" list as a retiring one, and a chat
+    model or an id the registry does not know keeps the usual steps."""
+    from modelpin.cli import _modality_if_not_chat
+
+    assert _modality_if_not_chat("gpt-audio-1.5") == "audio"
+    assert effective_status(get_model("gpt-audio-1.5")) is ModelStatus.active
+    assert _modality_if_not_chat("gemini-2.5-flash-image") == "image"
+    assert _modality_if_not_chat("gpt-4o-mini") is None
+    assert _modality_if_not_chat("no-such-model-1") is None
+
+
+def _note_for(monkeypatch, **fields):
+    """The note for one made-up row, so no vendor's registry change can move these tests."""
+    import datetime as dt
+
+    import modelpin.watcher as watcher
+    from modelpin.cli import _retirement_note
+
+    retired_at = fields.pop("retired_at")
+    row = get_model("gpt-4o-mini").model_copy(
+        update={
+            "id": "m-2026-01-01",
+            "aliases": ["m"],
+            "deprecated_at": None,
+            "retired_at": dt.date(*retired_at) if retired_at else None,
+            **fields,
+        }
+    )
+    monkeypatch.setattr(watcher, "load_registry", lambda path=None: [row])
+    monkeypatch.setattr(watcher, "_today", lambda: dt.date(2026, 12, 26))
+    return _retirement_note("m")
+
+
+@pytest.mark.parametrize("retired_at", [None, (2027, 12, 26)])
+def test_a_current_model_gets_no_retirement_note(monkeypatch, retired_at):
+    """A model the registry calls active gets no note, with or without a far-off date. Without
+    this, dropping the early return told users of a current model that it "is deprecated; no
+    shutdown date is announced yet", and the control above, which looks for "retire" and "shut
+    down", did not see it."""
+    note = _note_for(
+        monkeypatch, status=ModelStatus.active, retired_at=retired_at, replacement_id=None
+    )
+    assert note is None
+
+
+@pytest.mark.parametrize(
+    ("status", "modality", "retired_at", "successor", "expected"),
+    [
+        (
+            ModelStatus.deprecated,
+            "chat",
+            (2026, 12, 27),
+            None,
+            "m is due to retire on 2026-12-27, in 1 day. Record its baseline before then: "
+            "after that date nobody can.",
+        ),
+        (
+            ModelStatus.deprecated,
+            "chat",
+            None,
+            "n",
+            "m is deprecated; no shutdown date is announced yet. The replacement its vendor "
+            "names is n.",
+        ),
+        (
+            ModelStatus.deprecated,
+            "audio",
+            None,
+            None,
+            "m is deprecated; no shutdown date is announced yet. Modelpin compares chat "
+            "behaviour; m is an audio model, so no baseline or check is suggested for it.",
+        ),
+        (
+            ModelStatus.retired,
+            "chat",
+            (2026, 10, 23),
+            "n",
+            "m was shut down on 2026-10-23, so a baseline can no longer be recorded on it. "
+            "The replacement its vendor names is n.",
+        ),
+    ],
+)
+def test_the_whole_retirement_note(monkeypatch, status, modality, retired_at, successor, expected):
+    """Each branch of the note, word for word, on a made-up row: one day left (singular), no
+    date announced, no replacement named, and a model that is already gone."""
+    note = _note_for(
+        monkeypatch,
+        status=status,
+        modality=modality,
+        retired_at=retired_at,
+        replacement_id=successor,
+    )
+    assert note == f"{expected} `modelpin watch` shows the date and the vendor's page."
 
 
 def test_the_credential_hint_names_every_variable_the_adapter_reads():

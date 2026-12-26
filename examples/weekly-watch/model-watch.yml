@@ -24,9 +24,16 @@
 #   - It learns a new date only from a newer Modelpin release. Nothing polls the vendors.
 #     `pip install modelpin` installs the latest release on each run.
 #   - The registry is transcribed from OpenAI's, Anthropic's and Google's own pages, and it does
-#     not hold every id they serve. It has no embedding, transcription, text-to-speech or
-#     fine-tuned ids and no OpenAI realtime or audio ids, and some other current ids are missing
-#     too. An id served by another host (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids
+#     not hold every id they serve. It has no embedding or fine-tuned ids. Of text-to-speech,
+#     transcription, realtime and audio ids, as of 25 Dec 2026 it holds only 32: the 25 that
+#     OpenAI's deprecations page listed that day with a shutdown date still to come, 6 more ids
+#     that page names as replacements for them, and one Google audio id. The 31 OpenAI ones
+#     ship in releases after 0.5.9; 0.5.9 reports them as unknown, which fails the job. For
+#     these 32 `modelpin watch` suggests no check, because Modelpin compares chat behaviour,
+#     and `--scan` does not find 19 of them in source (`tts-1`, `whisper-1` and
+#     `gpt-realtime`, for example), so put them on the list. Some other current ids are
+#     missing too.
+#     An id served by another host (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids
 #     are matched exactly, so a misspelt id, one in another case or one with a prefix such as
 #     `openai/` is unknown too. An unknown id fails the job: check the spelling first. If the
 #     registry does not hold it, take it off the list and follow its vendor's page yourself,

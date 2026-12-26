@@ -1840,6 +1840,11 @@ def _retirement_note(model_id: str) -> Optional[str]:
     else, so the one fact that makes a baseline urgent -- it can only be recorded while the
     model still answers -- reached only users who already knew to run `modelpin watch`. Reads
     the same registry `watch` does, so the two never disagree; None for a model it doesn't know.
+
+    MP-456. `[M] 2026-12-26` the two did disagree: for an audio or image model the note said
+    "Record its baseline before then" while `watch` said no check is suggested. For those the
+    note keeps the date and the replacement, drops the baseline advice and gives `watch`'s
+    reason in `watch`'s words ("suggested": `baseline` itself does not look at `modality`).
     """
     from modelpin.models import ModelStatus
     from modelpin.watcher import days_remaining, effective_status, get_model
@@ -1853,16 +1858,17 @@ def _retirement_note(model_id: str) -> Optional[str]:
     status = effective_status(entry)
     if status is ModelStatus.active:
         return None
+    is_chat = entry.modality == "chat"
     if status is ModelStatus.retired:
         when = f" on {entry.retired_at}" if entry.retired_at else ""
-        head = f"{model_id} was shut down{when}, so a baseline can no longer be recorded on it."
+        head = f"{model_id} was shut down{when}"
+        head += ", so a baseline can no longer be recorded on it." if is_chat else "."
     elif entry.retired_at is not None:
         days = days_remaining(entry)
         in_days = "today" if days == 0 else f"in {days} day{'' if days == 1 else 's'}"
-        head = (
-            f"{model_id} is due to retire on {entry.retired_at}, {in_days}. Record its "
-            "baseline before then: after that date nobody can."
-        )
+        head = f"{model_id} is due to retire on {entry.retired_at}, {in_days}."
+        if is_chat:
+            head += " Record its baseline before then: after that date nobody can."
     else:
         head = f"{model_id} is deprecated; no shutdown date is announced yet."
     successor = (
@@ -1870,7 +1876,35 @@ def _retirement_note(model_id: str) -> Optional[str]:
         if entry.replacement_id
         else ""
     )
-    return f"{head}{successor} `modelpin watch` shows the date and the vendor's page."
+    not_chat = (
+        ""
+        if is_chat
+        else (
+            f" Modelpin compares chat behaviour; {model_id} is an {entry.modality} model, "
+            "so no baseline or check is suggested for it."
+        )
+    )
+    return f"{head}{successor}{not_chat} `modelpin watch` shows the date and the vendor's page."
+
+
+def _modality_if_not_chat(model_id: str) -> Optional[str]:
+    """The registry's `modality` for a model that is not chat ("audio" or "image"), else None.
+
+    MP-483. `[M] 2026-12-26` first-run audit: `init` on an app that calls `gpt-4o-mini-tts`
+    printed a note saying no baseline or check applies, and three lines below it listed
+    `modelpin baseline` and `modelpin check` as the next steps. None for a chat model, for one
+    the registry does not know, and when the registry cannot be read: in each of those the
+    usual steps stay.
+    """
+    from modelpin.watcher import get_model
+
+    try:
+        entry = get_model(model_id)
+    except RegistryError:
+        return None
+    if entry is None or entry.modality == "chat":
+        return None
+    return entry.modality
 
 
 def _retired_successor(model_id: str) -> Optional[str]:
@@ -2153,14 +2187,34 @@ def init(
         # not know, such as a Vertex `@` id) by design, and nothing said that is an answer.
         # Said only when it applies to the models just written.
         remark = _rich_escape(_watch_remark(setup.model, setup.judge_model)) if setup else ""
-        steps.append(
+        watch_step = (
             "[bold]modelpin watch[/]               # which of your models are retiring, and when"
             + remark
         )
-        steps.append(
-            "[bold]modelpin baseline[/]            # record how your current model behaves"
-        )
-        steps.append("[bold]modelpin check --to <model>[/]  # replay on a candidate and compare")
+        steps.append(watch_step)
+        # MP-483: for an audio or image model, `watch` is the one step that applies. The
+        # others (scenarios, the SDK, a key, `baseline`, `check`) are work for a chat model,
+        # and listing them contradicted the note above. A chat id added SECOND would not help
+        # either: `baseline` and `check` take the first id under `models:`.
+        modality = _modality_if_not_chat(setup.model) if setup is not None else None
+        if setup is not None and modality is not None:
+            steps = [
+                watch_step,
+                (
+                    f"Nothing else for {_rich_escape(setup.model)}: Modelpin compares chat "
+                    f"behaviour, and this is an {modality} model. If your app also calls a chat "
+                    "model, put that id first under `models:` in modelpin.yaml (and its vendor "
+                    "first under `providers:`, if that differs), put a few real cases in "
+                    "scenarios/, then run `modelpin baseline` and `modelpin check --to <model>`."
+                ),
+            ]
+        else:
+            steps.append(
+                "[bold]modelpin baseline[/]            # record how your current model behaves"
+            )
+            steps.append(
+                "[bold]modelpin check --to <model>[/]  # replay on a candidate and compare"
+            )
         console.print("\nNext:")
         for number, step in enumerate(steps, start=1):
             console.print(f"  {number}. {step}")
