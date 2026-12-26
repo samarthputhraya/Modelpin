@@ -1,0 +1,66 @@
+# Example: a weekly job that fails when a model your app calls is deprecated, within 90 days of
+# its shutdown date, or retired. It needs no API key and no scenarios. It replays nothing and
+# makes no model calls. In a private repository it uses GitHub Actions minutes.
+#
+# Two files:
+#   .github/workflows/model-watch.yml   this file
+#   modelpin.yaml                       at the repository root; see the one beside this file
+#
+# `modelpin watch` looks up each id listed under `models:` in a registry of vendor retirement
+# dates that ships inside the package. It makes no network call. Its exit codes:
+#
+#   0  every listed id is active
+#   1  an id is deprecated, within 90 days of its shutdown date, or already retired
+#   3  an id is unknown to the registry (unknown is not a clearance)
+#   4  nothing is declared, or the config or the registry could not be read
+#
+# A `judge_model` set in modelpin.yaml is watched as well. When both 1 and 3 apply it exits 1.
+# Any exit but 0 fails the job. GitHub sends the
+# notification for a scheduled run to the person who created the workflow, or who last changed
+# its cron line, or, if it was disabled, who re-enabled it, provided they have notifications
+# for GitHub Actions switched on.
+#
+# WHAT IT DOES NOT DO
+#   - It learns a new date only from a newer Modelpin release. Nothing polls the vendors.
+#     `pip install modelpin` installs the latest release on each run.
+#   - The registry is transcribed from OpenAI's, Anthropic's and Google's own pages, and it does
+#     not hold every id they serve. It has no embedding, transcription, text-to-speech or
+#     fine-tuned ids and no OpenAI realtime or audio ids, and some other current ids are missing
+#     too. An id served by another host (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids
+#     are matched exactly, so a misspelt id, one in another case or one with a prefix such as
+#     `openai/` is unknown too. An unknown id fails the job: check the spelling first. If the
+#     registry does not hold it, take it off the list and follow its vendor's page yourself,
+#     because this job no longer watches it. If it is your `judge_model`, keep it and give this
+#     job its own list with `modelpin watch --config <file>`. Azure OpenAI sets its own dates:
+#     an OpenAI id you call there is checked against OpenAI's date, not Azure's.
+#   - The list in modelpin.yaml is a second place to change when your code moves to another
+#     model. `modelpin watch --scan` also reads the ids in your source, with or without a
+#     list, but it treats an id in a test the same as one your app sends, so check where a
+#     flagged id sits before you act on it.
+#
+# TWO GITHUB BEHAVIOURS, neither of them ours:
+#   - `schedule` runs only on the default branch. Once this file is there, `workflow_dispatch`
+#     lets you start a run by hand from the Actions tab.
+#   - In a public repository GitHub disables scheduled workflows after 60 days without
+#     repository activity. Re-enable it from the Actions tab.
+
+name: Model retirement watch
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install modelpin
+      - run: modelpin watch

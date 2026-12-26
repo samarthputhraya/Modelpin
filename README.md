@@ -86,6 +86,7 @@ CLI: `modelpin` (alias `mp`). License: Apache-2.0.
 - [Use it on your app](#use-it-on-your-app)
 - [How it works](#how-it-works)
 - [Reading the results](#reading-the-results)
+- [Watch retirement dates every week (no API key)](#watch-retirement-dates-every-week-no-api-key)
 - [Run it in CI (GitHub Action)](#run-it-in-ci-github-action)
 - [Providers and credentials](#providers-and-credentials)
 - [Cost](#cost)
@@ -106,7 +107,7 @@ modelpin version                        # -> modelpin 0.5.9
 ```
 
 The `providers` extra installs the OpenAI, Anthropic and Google SDKs. Plain `pip install modelpin`
-is enough for the offline demo.
+is enough for the offline demo and for `modelpin watch`.
 
 > **Windows PowerShell:** type `modelpin`, not `mp`. PowerShell has a built-in `mp` alias
 > (`Move-ItemProperty`) that wins over the program. `mp` works in cmd, bash and zsh.
@@ -272,6 +273,92 @@ worth reviewing, even if you like it.
 When a run's scenarios could not have detected certain kinds of change (for example, no judge
 configured and no tool calls), the output says so under `coverage:` instead of implying a clean
 bill of health.
+
+## Watch retirement dates every week (no API key)
+
+The smallest way to run Modelpin in CI is two files. It replays nothing and makes no model
+calls. In a private repository it uses GitHub Actions minutes.
+
+`modelpin.yaml` at the repository root, listing the model ids your app calls:
+
+```yaml
+models:
+  - gpt-6-luna
+  - claude-sonnet-5-6
+```
+
+`.github/workflows/model-watch.yml`:
+
+```yaml
+name: Model retirement watch
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install modelpin
+      - run: modelpin watch
+```
+
+To try it before you commit, run `pip install modelpin` and then `modelpin watch` in the folder
+that holds `modelpin.yaml`. This needs no `modelpin init`, no scenarios and no `[providers]`
+extra. Once the workflow file is on the default branch you can start a run by hand from the
+Actions tab.
+
+The job passes while every listed id is active. A `judge_model` set in the same file is watched
+as well. The job fails once an id is deprecated, within 90 days of its shutdown date, or retired
+(exit `1`), and when an id is unknown to the registry (exit `3`). For each id it flags as
+deprecated or retired, `modelpin watch` prints the shutdown date if one is announced, the page
+it was read from and the day it was read. Where the registry carries a replacement the vendor
+names, it prints that too. For a chat model in `models:` it also prints the `check` command to
+run next; for a `judge_model` it prints the new `judge_model:` line instead. `check` replays your
+scenarios with your own API key. Before you run it, install `modelpin[providers]`, set
+`providers:` in `modelpin.yaml` to the model's vendor (if it is not set, Modelpin uses `openai`),
+and do the setup in [Use it on your app](#use-it-on-your-app). Record the baseline before the
+shutdown date: after it, the old model can no longer give you one.
+
+GitHub sends the notification for a scheduled run to the person who created the workflow, or who
+last changed its cron line, or, if it was disabled, who re-enabled it, provided they have
+notifications for GitHub Actions switched on.
+
+What it does not do:
+
+- It learns a new date only from a newer Modelpin release. Nothing polls the vendors;
+  `pip install modelpin` installs the latest release on each run.
+- The registry does not hold every id OpenAI, Anthropic and Google serve. It has no embedding,
+  transcription, text-to-speech or fine-tuned ids and no OpenAI realtime or audio ids, and some
+  other current ids are missing too (`gpt-5.3-codex`, for example). An id served by another host
+  (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids are matched exactly, so a misspelt id,
+  one in another case (`GPT-6-Luna`) or one with a prefix (`openai/gpt-4o`,
+  `models/gemini-2.5-flash`) is unknown too. An unknown id fails the job, so check the spelling
+  first. If the registry does not hold the id, take it off the list and follow its vendor's page
+  yourself: this job no longer watches it. If it is your `judge_model`, keep it in
+  `modelpin.yaml` and give this job its own list with `modelpin watch --config <file>`. Azure
+  OpenAI sets its own dates: an OpenAI id you call there is checked against OpenAI's date, not
+  Azure's.
+- The list is a second place to change when your code moves to another model.
+  `modelpin watch --scan` also reads the ids in your source, with or without a list, but it
+  treats an id in a test the same as one your app sends, so check where a flagged id sits
+  before you act on it.
+- GitHub runs scheduled workflows only on the default branch, and in a public repository it
+  disables them after 60 days without activity.
+
+Both files, with comments:
+[`examples/weekly-watch/`](https://github.com/samarthputhraya/modelpin/tree/main/examples/weekly-watch).
+This repository runs the same job on that example list
+([`model-watch.yml`](https://github.com/samarthputhraya/modelpin/blob/main/.github/workflows/model-watch.yml)).
 
 ## Run it in CI (GitHub Action)
 
