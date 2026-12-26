@@ -291,6 +291,44 @@ def test_init_says_when_the_configured_model_is_already_gone(tmp_path, monkeypat
     assert "was shut down" not in out, out
 
 
+@pytest.mark.parametrize(
+    ("today", "still_recordable"),
+    [((2027, 1, 13), True), ((2027, 1, 14), True), ((2027, 1, 15), False)],
+)
+def test_init_gives_up_on_a_baseline_only_once_the_shutdown_date_has_passed(
+    tmp_path, monkeypatch, today, still_recordable
+):
+    """MP-488. `[M] 2026-12-26`, with the day pinned to 2027-01-14: `init` said twice that a
+    baseline of `gpt-4o` "can no longer be recorded", while `modelpin watch` in the same folder
+    said "if it still answers, run modelpin baseline --model gpt-4o now". The day before and
+    the day after, the two agreed. Both commands run here, on one folder and one day."""
+    _replayed_as_deprecated(monkeypatch, "gpt-4o")
+    out = _init_output(tmp_path, monkeypatch, "gpt-4o", today=today)
+    monkeypatch.chdir(tmp_path)
+    watched = " ".join(runner.invoke(app, ["watch"]).output.split())
+    assert "gpt-4o" in watched, watched
+    for printed in (out, watched):
+        assert ("can no longer be recorded" not in printed) is still_recordable, printed
+
+
+def test_init_on_the_shutdown_day_says_to_record_now_if_the_model_answers(tmp_path, monkeypatch):
+    """MP-488, the whole sentence in each place, and `baseline` still listed after it."""
+    _replayed_as_deprecated(monkeypatch, "gpt-4o")
+    successor = get_model("gpt-4o").replacement_id
+    out = _init_output(tmp_path, monkeypatch, "gpt-4o", today=(2027, 1, 14))
+    note, steps = out.split("Next:")
+    assert (
+        "gpt-4o is listed as retired, its shutdown date today (2027-01-14): if it still "
+        "answers, record its baseline now." in note
+    ), out
+    assert (
+        " 2. gpt-4o is listed as retired, its shutdown date today: if it still answers, go on "
+        "now; if not, first point `models:` in modelpin.yaml at the model your app runs now (its "
+        f"vendor names {successor})." in steps
+    ), out
+    assert "modelpin baseline" in steps.split(" 3. ")[1], out
+
+
 def test_init_says_nothing_about_retirement_for_a_current_model(tmp_path, monkeypatch):
     """Control: no note on a model with no announced retirement; `watch` is still a next step."""
     out = _init_output(tmp_path, monkeypatch, "claude-sonnet-5-5")
@@ -487,11 +525,51 @@ def test_a_current_model_gets_no_retirement_note(monkeypatch, retired_at):
             "m is listed as retired (shutdown date 2026-10-23), so a baseline of that model "
             "can no longer be recorded. The replacement its vendor names is n.",
         ),
+        (
+            ModelStatus.retired,
+            "chat",
+            (2026, 12, 25),
+            None,
+            "m is listed as retired (shutdown date 2026-12-25), so a baseline of that model "
+            "can no longer be recorded.",
+        ),
+        (
+            ModelStatus.retired,
+            "chat",
+            None,
+            None,
+            "m is listed as retired, so a baseline of that model can no longer be recorded.",
+        ),
+        (
+            ModelStatus.deprecated,
+            "chat",
+            (2026, 12, 26),
+            "n",
+            "m is listed as retired, its shutdown date today (2026-12-26): if it still answers, "
+            "record its baseline now. The replacement its vendor names is n.",
+        ),
+        (
+            ModelStatus.retired,
+            "chat",
+            (2026, 12, 27),
+            None,
+            "m is listed as retired, its shutdown date still ahead (2026-12-27): if it still "
+            "answers, record its baseline now.",
+        ),
+        (
+            ModelStatus.deprecated,
+            "audio",
+            (2026, 12, 26),
+            None,
+            "m is listed as retired (shutdown date 2026-12-26). Modelpin compares chat "
+            "behaviour; m is an audio model, so no baseline or check is suggested for it.",
+        ),
     ],
 )
 def test_the_whole_retirement_note(monkeypatch, status, modality, retired_at, successor, expected):
     """Each branch of the note, word for word, on a made-up row: one day left (singular), no
-    date announced, no replacement named, and a model that is already gone."""
+    date announced, no replacement named, a model that is already gone, and (MP-488) one whose
+    shutdown date was yesterday, is today, or is still ahead."""
     note = _note_for(
         monkeypatch,
         status=status,
@@ -500,6 +578,26 @@ def test_the_whole_retirement_note(monkeypatch, status, modality, retired_at, su
         replacement_id=successor,
     )
     assert note == f"{expected} `modelpin watch` shows the date and the vendor's page."
+
+
+@pytest.mark.parametrize("successor", ["n", None])
+def test_the_whole_step_for_an_id_retired_with_its_date_still_ahead(monkeypatch, successor):
+    """MP-488: no registry row has this status and a later date today, so the row is made up.
+    The step in the "Next" list, word for word; the note for the same row is in the test above."""
+    from modelpin.cli import _retired_step
+
+    _note_for(
+        monkeypatch,
+        status=ModelStatus.retired,
+        modality="chat",
+        retired_at=(2026, 12, 27),
+        replacement_id=successor,
+    )
+    named = " (its vendor names n)" if successor else ""
+    assert _retired_step("m") == (
+        "m is listed as retired, its shutdown date still ahead: if it still answers, go on now; "
+        f"if not, first point `models:` in modelpin.yaml at the model your app runs now{named}."
+    )
 
 
 def test_the_credential_hint_names_every_variable_the_adapter_reads():

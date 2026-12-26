@@ -74,8 +74,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer be recorded. For those three ids, the baseline statement rests on Google's Gemini API
   page, not on a live call. `init`'s note also gives the listed shutdown date. The "can't be
   pinned" line in `check` and `report` still says such an id "was shut down on" its listed
-  date. What `watch` and `init` tell you to do next is unchanged, and so are the exit codes
-  (MP-485).
+  date. For an id past its date, what `watch` and `init` tell you to do next is unchanged,
+  and so are the exit codes (MP-485). The next entry covers the date itself.
+- **On a chat model's listed shutdown date, `modelpin init` now gives the same advice as
+  `modelpin watch`.** With the clock set to 14 Jan 2027, `init` on a project that calls `gpt-4o`
+  said a baseline "can no longer be recorded", while `watch` said "if it still answers, run
+  modelpin baseline --model gpt-4o now". The registry holds a date, not an hour, so on that day
+  neither command can know whether the model still answers. `init` now says so: its note says to
+  record the baseline now if the model still answers, and its "Next" list adds that if not, you
+  point `models:` at the model your app runs now. It says the same for an id listed as retired
+  whose shutdown date is still ahead. From the day after the date, both commands say what the
+  entry above describes. This change does not touch `watch`'s output or the exit codes
+  (MP-488).
 
 ## [0.5.9] - 2026-12-24
 

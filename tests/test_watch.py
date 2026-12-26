@@ -836,6 +836,48 @@ def test_a_retired_row_dated_ahead_without_a_baseline_is_told_to_record_now_if_i
     assert "no longer answers" not in out
 
 
+@pytest.mark.parametrize(
+    ("retired_at", "said", "not_said"),
+    [
+        (
+            "2026-09-18",
+            "no baseline yet: run modelpin baseline --model day-of first",
+            "listed as retired",
+        ),
+        (
+            "2026-09-17",
+            "day-of is listed as retired, its shutdown date today: if it still answers",
+            "can no longer be recorded",
+        ),
+        (
+            "2026-09-16",
+            "a baseline of the old model can no longer be recorded",
+            "if it still answers",
+        ),
+    ],
+)
+def test_the_baseline_hint_changes_the_day_after_the_shutdown_date(
+    repo: Path, retired_at: str, said: str, not_said: str
+) -> None:
+    """MP-488: nothing here failed when the test for "the date has not passed" lost the day
+    itself. The row is marked deprecated, as a vendor's row is until its date arrives."""
+    reg = json.loads((repo / "models.json").read_text(encoding="utf-8"))
+    reg["models"].append(
+        {
+            "id": "day-of",
+            "provider": "acme",
+            "status": "deprecated",
+            "retired_at": retired_at,
+            "replacement_id": "new-model",
+            **SRC,
+        }
+    )
+    (repo / "models.json").write_text(json.dumps(reg), encoding="utf-8")
+    _config(repo, ["day-of"])
+    out = " ".join(_watch(repo).output.split())
+    assert said in out and not_said not in out, out
+
+
 def test_a_retired_id_found_only_by_scan_is_told_its_source_names_it(
     repo: Path, monkeypatch
 ) -> None:
