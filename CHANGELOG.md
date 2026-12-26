@@ -32,24 +32,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `watch --scan` and `modelpin init`) finds 13 of the 26 and not the other 13, which do not start
   with `gpt-` and a digit: `tts-1`, `tts-1-hd`, `whisper-1`, `gpt-live-1`, and the ids that start
   `gpt-realtime` or `gpt-audio`. List those by hand. In an app that calls only ids from those 13,
-  `modelpin init` writes a placeholder model, and `modelpin watch` then exits 0. `modelpin init`
-  puts only one id under `models:` in `modelpin.yaml`, so list the others you use too. `modelpin
-  watch --scan` finds those the scan matches, not the 13 above.
-- All of them but `gpt-5.3-codex` are marked as audio models, so `modelpin watch` prints the
-  date and the replacement OpenAI names and suggests no check. For `gpt-5.3-codex` it does
-  suggest one; that check calls Chat Completions, the only OpenAI endpoint Modelpin uses, and
-  we have not tested that OpenAI serves this id there. For the text-to-speech ids,
-  OpenAI says the replacement cannot run on `/v1/audio/speech`; `modelpin watch` prints that
-  note. The registry also gains, as active, the six replacements the page names for these 26
-  ids that had no entry (`gpt-realtime-2.1-mini`, `gpt-realtime-2.1`, `gpt-audio-1.5`,
-  `gpt-live-transcribe`, `gpt-transcribe`, `gpt-live-1.1`). The other two it names for them are
-  `gpt-4o-mini-transcribe-2025-12-15`, one of the 26 ids above, and `gpt-6.2-sol`, already in
-  the registry. Where the page names two for one id, `replacement_id` carries the first. The
-  registry has 138 entries: the 112 it had, 20 for these 26 ids (six are aliases), and the six
-  replacements. No existing entry's status, dates or replacement changed; the note on
-  `gpt-6.2-sol`, which said `gpt-5.3-codex` was not in the registry, now says it has its own
-  entry. The registry's scope note now says which of these ids are carried, and that the same
-  has not yet been done for Google's tables.
+  `modelpin init` writes a placeholder model, and `modelpin watch` then answers for the
+  placeholder and its judge model, not for your ids: with the OpenAI placeholder it exits 0.
+  `modelpin init` puts only one id under `models:` in `modelpin.yaml`, so list the others you use
+  too. `modelpin watch --scan` finds those the scan matches, not the 13 above.
+- All of them but `gpt-5.3-codex` are marked as audio models, so `modelpin watch` prints the date
+  and the replacement OpenAI names and suggests no check. For `gpt-5.3-codex` it does suggest
+  one. That check needs a baseline of the id, which `modelpin baseline` records over Chat
+  Completions, the only OpenAI endpoint Modelpin uses, and we have not tested that OpenAI serves
+  this id there. For the text-to-speech ids, OpenAI says the replacement cannot run on
+  `/v1/audio/speech`; `modelpin watch` prints that note. The registry also gains, as active, the
+  six replacements the page names for these 26 ids that had no entry (`gpt-realtime-2.1-mini`,
+  `gpt-realtime-2.1`, `gpt-audio-1.5`, `gpt-live-transcribe`, `gpt-transcribe`, `gpt-live-1.1`).
+  The other two it names for them are `gpt-4o-mini-transcribe-2025-12-15`, one of the 26 ids
+  above, and `gpt-6.2-sol`, already in the registry. Where the page names two for one id,
+  `replacement_id` carries the first. The registry has 138 entries: the 112 it had, 20 for these
+  26 ids (six are aliases), and the six replacements. No existing entry's status, dates or
+  replacement changed; the note on `gpt-6.2-sol`, which said `gpt-5.3-codex` was not in the
+  registry, now says it has its own entry. The registry's scope note now says which of these ids
+  are carried, and that the same has not yet been done for Google's tables.
 
 ### Fixed
 
@@ -80,11 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   be recorded. For those three ids, the baseline statement rests on Google's Gemini API page, not
   on a live call, and it does not cover Vertex AI, whose lifecycle table, last updated on 5 Nov
   2026 when we read it, still listed `gemini-2.5-pro` and `gemini-2.5-flash` among its available
-  models. `init`'s note also gives the listed shutdown date. The "can't be pinned" line in
-  `check` and `report` still says such an id "was shut down on" its listed date. For a chat model
-  past its date, what `watch` and `init` tell you to do next is unchanged; for an audio or image
-  model, `init`'s steps change as the first entry under Fixed says. This change does not touch
-  the exit codes (MP-485). The next entry covers the date itself.
+  models, with a retirement date of 20 Oct 2026 that had already passed. `init`'s note also gives
+  the listed shutdown date. The "can't be pinned" line in `check` and `report` still says such an
+  id "was shut down on" its listed date. For a chat model past its date, what `watch` and `init`
+  tell you to do next is unchanged; for an audio or image model, `init`'s steps change as the
+  first entry under Fixed says. This change does not touch the exit codes (MP-485). The next
+  entry covers the date itself.
 - **On a chat model's listed shutdown date, `modelpin init` now gives the same advice as
   `modelpin watch`.** With the clock set to 14 Jan 2027, `init` on a project that calls `gpt-4o`
   said a baseline "can no longer be recorded", while `watch` said "if it still answers, run
