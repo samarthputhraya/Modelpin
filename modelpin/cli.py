@@ -1758,10 +1758,15 @@ def _watch(
                     hint = f"baseline recorded: {r.baseline_path}"
                 elif retired:
                     # MP-389, as `init` says it (MP-316): `[M] 2026-11-30` seed
-                    # `gpt-4.1-nano`, shut down 2026-10-23, was told to record a baseline on
-                    # itself, which no request can do any more. A shutdown date of today or
-                    # still ahead is not known to have taken effect, so that row is told to
-                    # record now if it can; an id found only by `--scan` is not in `models:`.
+                    # `gpt-4.1-nano`, listed as retired since 2026-10-23, was told to record a
+                    # baseline on itself. A shutdown date of today or still ahead is not known
+                    # to have taken effect, so that row is told to record now if it can; an id
+                    # found only by `--scan` is not in `models:`.
+                    # MP-485: the hint says "listed as retired", not that the id "no longer
+                    # answers". A vendor may re-route a retired id to a newer model: `[M]
+                    # 2026-12-26` the note printed above said so for `gemini-2.5-flash` while
+                    # this hint denied it. The id then still answers, and what can no longer
+                    # be recorded is a baseline of the old model.
                     fix = (
                         "point `models:` in modelpin.yaml at the model your app runs now"
                         if "config" in r.sources
@@ -1777,9 +1782,9 @@ def _watch(
                         )
                     else:
                         hint = (
-                            f"no baseline in {store_dir}, and {r.id} no longer answers, so none "
-                            "can come from it and the check above has nothing to compare (it "
-                            f"exits 3): {fix}"
+                            f"no baseline in {store_dir}, and {r.id} is listed as retired, so a "
+                            "baseline of the old model can no longer be recorded and the check "
+                            f"above has nothing to compare (it exits 3): {fix}"
                         )
                 else:
                     hint = f"no baseline yet: run modelpin baseline --model {r.id} first"
@@ -1860,9 +1865,13 @@ def _retirement_note(model_id: str) -> Optional[str]:
         return None
     is_chat = entry.modality == "chat"
     if status is ModelStatus.retired:
-        when = f" on {entry.retired_at}" if entry.retired_at else ""
-        head = f"{model_id} was shut down{when}"
-        head += ", so a baseline can no longer be recorded on it." if is_chat else "."
+        # MP-485: "listed as retired", as step 2 of the same run and `watch` say it, not "was
+        # shut down". `[M] 2026-12-26` for `gemini-2.5-flash` this note said "was shut down
+        # on 2026-12-01" and sent the reader to `watch`, whose registry note says the id still
+        # answers, from a different model.
+        when = f" (shutdown date {entry.retired_at})" if entry.retired_at else ""
+        head = f"{model_id} is listed as retired{when}"
+        head += ", so a baseline of that model can no longer be recorded." if is_chat else "."
     elif entry.retired_at is not None:
         days = days_remaining(entry)
         in_days = "today" if days == 0 else f"in {days} day{'' if days == 1 else 's'}"
@@ -1908,8 +1917,10 @@ def _modality_if_not_chat(model_id: str) -> Optional[str]:
 
 
 def _retired_successor(model_id: str) -> Optional[str]:
-    """For a model the registry says no longer answers: its named replacement, or "" when the
-    vendor names none. None when the model still answers or is unknown (MP-316)."""
+    """For a model listed as retired (by its status, or by a shutdown date that has arrived):
+    its named replacement, or "" when the vendor names none. None when the model is not listed
+    as retired or is unknown (MP-316). Listed as retired does not mean the id is silent: a
+    vendor may re-route it to a newer model, and then it still answers, from that one (MP-485)."""
     from modelpin.models import ModelStatus
     from modelpin.watcher import effective_status, get_model
 
@@ -2164,7 +2175,8 @@ def init(
             named = f" (its vendor names {_rich_escape(successor)})" if successor else ""
             steps.append(
                 f"Point `models:` in modelpin.yaml at the model your app runs now{named}: "
-                f"{_rich_escape(setup.model)} no longer answers, so no baseline can come from it."
+                f"{_rich_escape(setup.model)} is listed as retired, so a baseline of the old "
+                "model can no longer be recorded."
             )
         # Two separate ways the next command can fail before it spends anything, and the SDK
         # one comes first: a key is no use without the library that sends it. `[M]`
