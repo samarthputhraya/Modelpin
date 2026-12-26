@@ -737,13 +737,17 @@ def test_with_the_store_at_the_root_only_archived_check_reports_are_skipped_unde
 
 
 def test_a_shut_down_model_without_a_baseline_is_not_told_to_record_one(repo: Path) -> None:
-    """MP-389: `gone-model` shut down 2026-08-05; no request can record a baseline on it."""
+    """MP-389: `gone-model` is listed as retired since 2026-08-05; no baseline of it can be
+    recorded any more."""
     _config(repo, ["gone-model"])
     r = _watch(repo)
     out = " ".join(r.output.split())
     assert r.exit_code == 1, r.output
     assert "run modelpin baseline --model gone-model" not in out
-    assert "gone-model no longer answers, so none can come from it" in out
+    assert (
+        "gone-model is listed as retired, so a baseline of the old model can no longer be "
+        "recorded and the check above has nothing to compare (it exits 3)" in out
+    )
     assert "point `models:` in modelpin.yaml at the model your app runs now" in out
 
 
@@ -752,7 +756,40 @@ def test_a_shut_down_model_with_a_baseline_still_points_at_it(repo: Path) -> Non
     _baseline(repo, "gone-model")
     r = _watch(repo)
     out = " ".join(r.output.split())
-    assert "baseline recorded:" in out and "no longer answers" not in out
+    assert "baseline recorded:" in out and "can no longer be recorded" not in out
+    assert "no longer answers" not in out
+
+
+def test_a_re_routed_id_past_its_date_is_not_said_to_have_stopped_answering(repo: Path) -> None:
+    """MP-485. `[M] 2026-12-26` `gemini-2.5-flash`: the note said "the id still answers, from a
+    different model", and the hint two lines below it said the id "no longer answers". The
+    registry has no field for a re-route, so the hint says what holds either way: the id is
+    listed as retired, and a baseline of the old model can no longer be recorded."""
+    reg = json.loads((repo / "models.json").read_text(encoding="utf-8"))
+    reg["models"].append(
+        {
+            "id": "routed-model",
+            "provider": "acme",
+            "status": "deprecated",
+            "retired_at": "2026-09-01",
+            "replacement_id": "new-model",
+            **SRC,
+            "notes": "After that date the id still answers, from a different model.",
+        }
+    )
+    (repo / "models.json").write_text(json.dumps(reg), encoding="utf-8")
+    _config(repo, ["routed-model"])
+    r = _watch(repo)
+    out = " ".join(r.output.split())
+    assert r.exit_code == 1, r.output
+    assert "note: After that date the id still answers, from a different model." in out
+    assert (
+        "routed-model is listed as retired, so a baseline of the old model can no longer be "
+        "recorded and the check above has nothing to compare (it exits 3): point `models:` in "
+        "modelpin.yaml at the model your app runs now" in out
+    )
+    assert "no longer answers" not in out
+    assert "run modelpin baseline --model routed-model" not in out
 
 
 def test_a_retired_row_with_a_date_still_ahead_never_reads_as_days_ago(repo: Path) -> None:
@@ -795,6 +832,7 @@ def test_a_retired_row_dated_ahead_without_a_baseline_is_told_to_record_now_if_i
     _config(repo, ["early-retired"])
     out = " ".join(_watch(repo).output.split())
     assert "if it still answers, run modelpin baseline --model early-retired now" in out
+    assert "can no longer be recorded" not in out
     assert "no longer answers" not in out
 
 

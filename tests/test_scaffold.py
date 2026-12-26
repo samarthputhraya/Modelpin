@@ -9,6 +9,7 @@ now makes from what it can see: the model the code calls, its provider, and an i
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -285,8 +286,9 @@ def test_init_says_when_the_configured_model_is_retiring(tmp_path, monkeypatch):
 
 def test_init_says_when_the_configured_model_is_already_gone(tmp_path, monkeypatch):
     out = _init_output(tmp_path, monkeypatch, "gpt-4-turbo")
-    assert "gpt-4-turbo was shut down on 2026-10-23" in out, out
+    assert "gpt-4-turbo is listed as retired (shutdown date 2026-10-23)" in out, out
     assert "can no longer be recorded" in out
+    assert "was shut down" not in out, out
 
 
 def test_init_says_nothing_about_retirement_for_a_current_model(tmp_path, monkeypatch):
@@ -345,8 +347,8 @@ def test_the_note_for_a_shut_down_image_model_does_not_talk_about_baselines():
 
     note = _retirement_note("gpt-image-1")
     assert note is not None
-    assert "gpt-image-1 was shut down on 2026-10-23." in note, note
-    assert "baseline can no longer be recorded" not in note
+    assert "gpt-image-1 is listed as retired (shutdown date 2026-10-23)." in note, note
+    assert "can no longer be recorded" not in note
     assert "gpt-image-1 is an image model, so no baseline or check is suggested for it" in note
 
 
@@ -482,8 +484,8 @@ def test_a_current_model_gets_no_retirement_note(monkeypatch, retired_at):
             "chat",
             (2026, 10, 23),
             "n",
-            "m was shut down on 2026-10-23, so a baseline can no longer be recorded on it. "
-            "The replacement its vendor names is n.",
+            "m is listed as retired (shutdown date 2026-10-23), so a baseline of that model "
+            "can no longer be recorded. The replacement its vendor names is n.",
         ),
     ],
 )
@@ -582,8 +584,38 @@ def test_a_model_already_shut_down_is_replaced_before_the_baseline_step(tmp_path
     and Next still listed `modelpin baseline` as if it could."""
     steps = _next_steps(_init_output(tmp_path, monkeypatch, "gpt-4-turbo"))
     assert "Point `models:` in modelpin.yaml at the model your app runs now" in steps, steps
-    assert "gpt-4-turbo no longer answers" in steps
+    assert (
+        "gpt-4-turbo is listed as retired, so a baseline of the old model can no longer be "
+        "recorded." in steps
+    ), steps
     assert steps.index("Point `models:`") < steps.index("modelpin baseline"), steps
+
+
+def test_a_re_routed_model_past_its_date_is_not_said_to_have_stopped_answering(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """MP-485. `[M] 2026-12-26` `init` on an app that calls `gemini-2.5-flash` said the id "no
+    longer answers". The registry's note on it, which `modelpin watch` prints, says "the id
+    still answers, from a different model" (it quotes Google's page: requests to the id route
+    to the replacement). The registry has no field for a re-route, so the note and the step
+    say what holds either way."""
+    entry = get_model("gemini-2.5-flash")
+    notes = (entry.notes if entry else None) or ""
+    assert (
+        "the id still answers, from a different model" in notes
+    ), "the registry no longer says gemini-2.5-flash is re-routed; update this test"
+    out = _init_output(tmp_path, monkeypatch, "gemini-2.5-flash", today=(2026, 12, 26))
+    note = out.split("Next:")[0]
+    assert (
+        "gemini-2.5-flash is listed as retired (shutdown date 2026-12-01), so a baseline of "
+        "that model can no longer be recorded." in note
+    ), out
+    assert "was shut down" not in out, out
+    assert (
+        "gemini-2.5-flash is listed as retired, so a baseline of the old model can no longer "
+        "be recorded." in _next_steps(out)
+    ), out
+    assert "no longer answers" not in out
 
 
 def test_a_current_model_found_in_the_code_gets_no_models_step(tmp_path, monkeypatch):
