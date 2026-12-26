@@ -65,6 +65,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The comment in `examples/github-workflow.yml` said Modelpin does not watch provider
   deprecation pages. It now says what `modelpin watch` does: it reads retirement dates from the
   registry shipped in each release, and nothing polls the vendors.
+- **`modelpin watch` and `modelpin init` no longer say that an id past its listed shutdown date
+  "no longer answers", and the note `init` prints no longer says it "was shut down".** A vendor
+  can re-route such an id to a newer model. For `gemini-2.5-pro`, `gemini-2.5-flash` and
+  `gemini-omni-1.1-flash`, the registry note `modelpin watch` prints quotes Google's page:
+  requests go to the replacement it names. In place of the old words, both commands now say
+  the id is listed as retired and, for a chat model, that a baseline of the old model can no
+  longer be recorded. For those three ids, the baseline statement rests on Google's Gemini API
+  page, not on a live call. `init`'s note also gives the listed shutdown date. The "can't be
+  pinned" line in `check` and `report` still says such an id "was shut down on" its listed
+  date. What `watch` and `init` tell you to do next is unchanged, and so are the exit codes
+  (MP-485).
 
 ## [0.5.9] - 2026-12-24
 
