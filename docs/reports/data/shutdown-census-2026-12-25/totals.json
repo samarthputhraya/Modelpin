@@ -1,0 +1,161 @@
+{
+ "what": "Totals of the census of 25 December 2026, of the 40 lines and the 60 repositories that were read, and of the requests of 29 November 2026.",
+ "run_date": "2026-12-25",
+ "modelpin_version": "0.5.9",
+ "ids": [
+  "gpt-4.1",
+  "gpt-4.1-2025-04-14",
+  "gpt-4.1-mini",
+  "gpt-4.1-mini-2025-04-14",
+  "gpt-4o",
+  "gpt-4o-2024-08-06",
+  "gpt-4o-2024-11-20",
+  "gpt-4o-mini",
+  "gpt-4o-mini-2024-07-18"
+ ],
+ "shutdown_date": "2027-01-14",
+ "replacement": "gpt-6-luna",
+ "size_limit_kb": 60000,
+ "seed_of_the_40_lines": 20261225,
+ "seed_of_the_60_repositories": 20261226,
+ "recounted_from_the_public_tables": {
+  "union_rows": 3514,
+  "union_by_outcome": {
+   "below_top_1200": 1136,
+   "kept": 800,
+   "size_over_60000_kb": 1178,
+   "time_cut_to_800": 400
+  },
+  "eligible_by_stars": 1577,
+  "eligible_by_stars_dropped_for_size": 777,
+  "repositories_read": 800,
+  "repositories_not_read": 0,
+  "name_a_14_january_id_in_a_source_file": 222,
+  "the_same_under_the_strict_rules": 210,
+  "openai_owned_among_them": 3,
+  "matching_lines": 3213,
+  "matching_lines_strict": 2912,
+  "most_lines_in_one_repository": 645,
+  "line_sample_first_reading": {
+   "A": 5,
+   "B": 11,
+   "C": 1,
+   "D": 23
+  },
+  "line_sample_after_audit": {
+   "A": 4,
+   "B": 11,
+   "C": 2,
+   "D": 23
+  },
+  "line_sample_repositories": 27,
+  "repo_check_rows": 60,
+  "repo_check_labels": {
+   "A": 28,
+   "B": 17,
+   "C": 1,
+   "D": 13,
+   "U": 1
+  },
+  "repo_check_a_by_batch": [
+   7,
+   10,
+   11
+  ],
+  "repo_check_a_with_tools_on_chat_completions": 10,
+  "repo_check_a_tools_by_cell": {
+   "no": 18,
+   "yes": 3,
+   "yes_line_that_fills_tools_not_located_in_one_caller": 1,
+   "yes_opt_in_only": 1,
+   "yes_request_built_in_a_dependency_not_read": 3,
+   "yes_when_the_caller_or_prompt_file_supplies_them": 2
+  },
+  "repo_check_a_that_set_reasoning_effort": 0,
+  "repo_check_a_that_pass_one_through": 5,
+  "repo_check_a_with_an_existing_notice": 11,
+  "repo_check_a_by_kind": {
+   "application": 15,
+   "gateway_or_proxy": 1,
+   "library_or_sdk": 9,
+   "other": 2,
+   "tutorial_or_course": 1
+  },
+  "repo_check_a_of_batch_3_by_where_the_default_sits": {
+   "demo_example_project_generator_or_helper": 4,
+   "shipped_code": 6,
+   "shipped_code_once_the_user_picks_openai": 1
+  }
+ },
+ "carried_from_unpublished_files": {
+  "stars_lowest_in_the_800": 1110,
+  "of_the_800_most_starred_with_no_size_limit_over_the_limit": 464,
+  "scan_first_result_utc": "2026-12-25T07:55:03Z",
+  "scan_last_result_utc": "2026-12-25T10:36:07Z",
+  "read_on_the_first_attempt": 790,
+  "read_on_the_second_attempt": 10,
+  "files_in_the_archives": 644598,
+  "files_the_detector_opened": 529732,
+  "files_over_5_mb_not_read": 23,
+  "repositories_with_a_file_over_5_mb": 18,
+  "files_windows_could_not_write": 5,
+  "model_ids_the_detector_returned_in_all": 311606,
+  "repo_check_a_with_a_notice_of_our_own": 2,
+  "repo_check_a_resting_on_an_openai_slash_spelling": 1,
+  "repo_check_a_where_the_user_brings_openai_first_batches_1_and_2": [
+   3,
+   5
+  ],
+  "repo_check_a_of_those_where_the_default_provider_was_not_read": 1,
+  "second_draw_rows": 60,
+  "second_draw_labelled_a": 27,
+  "chat_runs_prompts": 8,
+  "chat_runs_token_limit": 16384,
+  "chat_runs_temperature": 0.7,
+  "prompts_with_a_wrong_answer": 1,
+  "that_prompt_effort_none_runs": 25,
+  "that_prompt_effort_none_wrong": 5,
+  "that_prompt_effort_none_wrong_within_the_120": 2,
+  "wrong_answers_that_left_one_item_out_of_a_list_of_five": 5,
+  "that_prompt_no_effort_set_runs": 25,
+  "that_prompt_no_effort_set_wrong": 0,
+  "that_prompt_further_runs_per_setting": 20,
+  "other_prompts_effort_none_runs": 35,
+  "other_prompts_effort_none_wrong": 0
+ },
+ "requests_the_report_does_not_count": {
+  "what": "Requests to gpt-6-luna on 29 November 2026 that the Report does not count.",
+  "recording_in_this_repository": ".modelpin/baseline-modelpin-dogfood.json",
+  "answers_in_that_recording": 40,
+  "of_them_tool_calls": 15,
+  "of_them_tool_calls_with_reasoning_effort_none": 15,
+  "actions_run_id": 46219983485,
+  "actions_run_first_line_utc": "2026-11-29T03:21",
+  "actions_run_scenarios": 8,
+  "actions_run_runs_each": 5,
+  "actions_run_replays": 40,
+  "actions_run_scenarios_with_tools_and_reasoning_effort_none": 3,
+  "actions_run_scenarios_unchanged": 8,
+  "comparison_answers_collected_by_modelpin_check": 40,
+  "comparison_further_runs_of_one_prompt": 40,
+  "comparison_requests_through_a_java_client": 2,
+  "reported_in_two_earlier_comments_and_not_held": 34,
+  "read_on": "2026-12-26"
+ },
+ "notice_search": {
+  "words_that_are_whole_ids": [
+   "gpt-4o",
+   "gpt-4.1"
+  ],
+  "word_that_is_a_stem": "deprecat",
+  "checked_on": "2026-12-26",
+  "results_for_the_stem_in_two_repositories": [
+   0,
+   2
+  ],
+  "results_for_deprecated_in_the_same_two": [
+   96,
+   1506
+  ]
+ }
+}

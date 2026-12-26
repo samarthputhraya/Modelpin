@@ -1,0 +1,75 @@
+[
+ {
+  "probe": "max_tokens/gpt-6-luna",
+  "sent_keys": [
+   "max_tokens",
+   "messages",
+   "model"
+  ],
+  "status": 400,
+  "seconds": 0.86,
+  "error": {
+   "message": "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.",
+   "type": "invalid_request_error",
+   "param": "max_tokens",
+   "code": "unsupported_parameter"
+  }
+ },
+ {
+  "probe": "max_completion_tokens/gpt-6-luna",
+  "sent_keys": [
+   "max_completion_tokens",
+   "messages",
+   "model"
+  ],
+  "status": 200,
+  "seconds": 1.16,
+  "model": "gpt-6-luna",
+  "finish_reason": "stop",
+  "content": "Hello! How can I help you today?",
+  "usage": {
+   "prompt_tokens": 7,
+   "completion_tokens": 12,
+   "total_tokens": 19,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  }
+ },
+ {
+  "probe": "max_tokens/gpt-4o (control)",
+  "sent_keys": [
+   "max_tokens",
+   "messages",
+   "model"
+  ],
+  "status": 200,
+  "seconds": 0.58,
+  "model": "gpt-4o-2024-08-06",
+  "finish_reason": "stop",
+  "content": "Hello! How can I assist you today?",
+  "usage": {
+   "prompt_tokens": 8,
+   "completion_tokens": 9,
+   "total_tokens": 17,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  }
+ }
+]
