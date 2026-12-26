@@ -76,11 +76,11 @@ MINIMAL_MESSAGE = (
     "Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'."
 )
 HEADLINE = (
-    "On 25 December 2026 we read 800 public GitHub repositories: the most-starred of at most "
+    "On 25 December 2026 our script scanned 800 public GitHub repositories: the most-starred of at most "
     "60 MB that carry one of five LLM-related topics and were pushed to in the last 30 days. "
     "In 222 of them (28%), at least one source file names a model id that OpenAI lists for "
     "shutdown on 14 January 2027. Naming an id is not calling it. In a random sample of 40 of "
-    "those lines, 4 set an id the code sends (95% interval 3% to 24%) and 23 were not a call "
+    "those lines, labelled by an AI model, 4 set an id the code sends (95% interval 3% to 24%) and 23 were not a call "
     "at all."
 )
 
@@ -780,7 +780,7 @@ says("1 request that set it, with no tools, returned HTTP 400", checklist)
 says(f"the API reported reasoning tokens on {reasoned['gpt-6-luna:dft']} of 40 answers", checklist)
 says(f"it reported them on {reasoned['gpt-6-luna:none']} of 40", checklist)
 says(MINIMAL_MESSAGE, checklist)
-says("In our sample of 40 matching lines, 4 were.", checklist)
+says("In our sample of 40 matching lines, labelled by an AI model, 4 were.", checklist)
 check(
     "a search for gpt-4o and gpt-4.1 finds all nine",
     all("gpt-4o" in i or "gpt-4.1" in i for i in IDS),
@@ -933,7 +933,7 @@ says(
     "carried max_tokens",
     limits,
 )
-says("temperature at the default reasoning effort is not recorded.", limits)
+says("temperature at the default reasoning effort is not among the requests counted here.", limits)
 says(f"They are {age} days old, and few.", limits)
 says("On this page each 400 rests on 1 or 2 requests sent on 29 November 2026.", limits)
 says(
@@ -966,7 +966,7 @@ check(
         "The check of 60 was read by an AI model",
         "What the detector does not read can only push the count down:",
         "Azure is not covered.",
-        "temperature at the default reasoning effort is not recorded.",
+        "temperature at the default reasoning effort is not among the requests counted here.",
         f"They are {age} days old, and few.",
         "The tools finding has no same-day control.",
         "Accepted is not the same as unchanged.",
@@ -1148,11 +1148,11 @@ says("exact (Clopper-Pearson) binomial interval, two-sided, 95%", sixty_part)
 says("they were drawn without replacement from 210", sixty_part)
 says(f"For the {len(a_rows)} labelled A, three more things were recorded", sixty_part)
 says(
-    f"{len(tools)} of the {len(a_rows)} can send function tools with it "
+    f"The labels record {len(tools)} of the {len(a_rows)} as able to send function tools with it "
     f"({pct(len(tools), len(a_rows))}, interval {interval(len(tools), len(a_rows))}). In "
     f"{opt_in} of the {len(tools)} that needs a mode the user switches on; in "
     f"{caller_supplies} the caller or the prompt file has to supply the tools; in "
-    f"{in_dependency} the request is built inside a dependency that was not read, so Chat "
+    f"{in_dependency} the request is built inside a dependency that this check did not read, so in the labels Chat "
     f"Completions is inferred [A]; in {not_located} the line that fills tools was not located in "
     "one of the callers, and the yes rests on two agents in the same repository and on a code "
     "comment [A].",
@@ -1184,6 +1184,7 @@ says(
     sixty_part,
 )
 says("We ran none of these repositories.", sixty_part)
+says("An AI model read them, not a person, and no person has re-read a label.", sixty_part)
 says("on code that was not traced", sixty_part)
 says(
     f"Of the {len(a_rows)}, {kinds['application']} are applications, {kinds['library_or_sdk']} "
@@ -1420,7 +1421,7 @@ says(
     ran,
 )
 says(
-    "Suite hash, run count, judge model and thresholds, which our other Reports carry, do not apply here",
+    "This page does not name that model, so the labelling cannot be repeated exactly. Suite hash, run count and thresholds, which our other Reports carry, do not apply here",
     ran,
 )
 says(
@@ -1821,7 +1822,7 @@ for fragment in (
     f"row {row_of_kind['application_default']} is an application's own default.",
     f"A local tokenizer lookup (row {row_of_kind['local_tokenizer_lookup']}) is D",
     "The order is not the order of the draw.",
-    "neither hand-read table is in the order of its draw",
+    "neither table of labels is in the order of its draw",
     "It reads no file that a release changes",
     f"4 of 40 set an id the code sends and 23 of 40 were not a call. The strict rules catch little of it: {strict_d} of the 23 were strict.",
     f"The count of A differs by batch: {by_batch[0]}, {by_batch[1]} and {by_batch[2]} of 20",

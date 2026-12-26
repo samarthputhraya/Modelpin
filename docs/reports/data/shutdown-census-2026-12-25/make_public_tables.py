@@ -9,7 +9,7 @@ who runs `census.py` gets tables of the same shape and can.
         <second draw dir> <chat runs dir> <actions run.log> <page.html> <release dir> <out>
 
   <census dir>       population_union.tsv, population.tsv, repos.tsv, scan_log.tsv, handcheck.tsv
-  <repo check dir>   merged.tsv: the 60 repositories that were read, one row each
+  <repo check dir>   merged.tsv: the 60 repositories an AI model read, one row each
   <cells.json>       what the reading notes say about single lines and repositories and the two
                      tables above do not: keyed by a row's place in its draw, so never published
   <second draw dir>  merged.tsv of the second draw of 60, which the Report does not use
@@ -117,7 +117,7 @@ OPENAI_FIRST_CELLS = {
 }
 
 # The notice search used three words. GitHub's issue search matches whole words, so the third is
-# close to useless. Checked by hand on 26 December 2026 in two large public repositories with
+# close to useless. Checked on 26 December 2026 in two large public repositories with
 #   gh api -X GET search/issues -f q="<word> repo:<owner>/<name>" --jq .total_count
 NOTICE_SEARCH = {
     "words_that_are_whole_ids": ["gpt-4o", "gpt-4.1"],
