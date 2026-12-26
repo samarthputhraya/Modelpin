@@ -520,7 +520,8 @@ is the same CLI and needs no `PATH` entry.
 **`The Google GenAI SDK is not installed` (or the OpenAI/Anthropic one), exit 4.** You most
 likely installed plain `modelpin`. Run `pip install "modelpin[providers]"`. `modelpin init` also
 warns about a missing SDK before it suggests `modelpin baseline`, whether it is writing
-`modelpin.yaml` or adopting one that already exists.
+`modelpin.yaml` or adopting one that already exists; it leaves the warning out when it writes
+`modelpin.yaml` for an audio or image model.
 
 **`rate limit or quota exceeded`.** Modelpin already retried with backoff. Wait for the quota
 window, lower `--runs`, or check billing. On Gemini's AI Studio, *"prepayment credits are
