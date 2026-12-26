@@ -1,5 +1,5 @@
 {
- "what": "Totals of the census of 25 December 2026, of the 40 lines and the 60 repositories that were read, and of the requests of 29 November 2026.",
+ "what": "Totals of the census of 25 December 2026, of the 40 lines and the 60 repositories that were read, and of the requests of 29 November and 26 December 2026.",
  "run_date": "2026-12-25",
  "modelpin_version": "0.5.9",
  "ids": [
@@ -85,6 +85,11 @@
    "demo_example_project_generator_or_helper": 4,
    "shipped_code": 6,
    "shipped_code_once_the_user_picks_openai": 1
+  },
+  "requests_of_26_december": 6,
+  "requests_of_26_december_by_status": {
+   "200": 1,
+   "400": 5
   }
  },
  "carried_from_unpublished_files": {
@@ -140,6 +145,13 @@
   "comparison_further_runs_of_one_prompt": 40,
   "comparison_requests_through_a_java_client": 2,
   "reported_in_two_earlier_comments_and_not_held": 34,
+  "read_on": "2026-12-26"
+ },
+ "requests_of_26_december_the_report_does_not_count": {
+  "what": "Requests to gpt-6-luna on 26 December 2026 that the Report does not count.",
+  "others_in_the_run_of_the_six": 4,
+  "replays_in_a_run_of_modelpin_check": 48,
+  "answered_with_http_429": 3,
   "read_on": "2026-12-26"
  },
  "notice_search": {

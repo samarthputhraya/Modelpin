@@ -6,7 +6,8 @@ column can be traced. It needs those tables, so a reader of this folder cannot r
 who runs `census.py` gets tables of the same shape and can.
 
     python -I make_public_tables.py <census dir> <repo check dir> <cells.json>
-        <second draw dir> <chat runs dir> <actions run.log> <page.html> <release dir> <out>
+        <second draw dir> <chat runs dir> <actions run.log> <december dir> <page.html>
+        <release dir> <out>
 
   <census dir>       population_union.tsv, population.tsv, repos.tsv, scan_log.tsv, handcheck.tsv
   <repo check dir>   merged.tsv: the 60 repositories an AI model read, one row each
@@ -19,6 +20,10 @@ who runs `census.py` gets tables of the same shape and can.
                      live-verify.txt
   <actions run.log>  the log of this repository's own check on GitHub Actions on that day:
                      gh run view 46219983485 --log
+  <december dir>     of 26 December 2026: sampling.json, the ten requests of one run, six of which
+                     are published; and, only to count what the Report leaves out, check.json,
+                     the record of a run of `modelpin check`, and refused.json, three requests
+                     that got HTTP 429
   <page.html>        OpenAI's deprecations page as saved on 25 December 2026
   <release dir>      data/models.json, modelpin/cli.py and pyproject.toml as they are at tag
                      v0.5.9: git show v0.5.9:<path>
@@ -37,7 +42,8 @@ row can be traced: someone who reads the same repositories could match a row by 
 Nothing is counted here that the Report
 quotes without a table to recount it from: the few figures that cannot be recounted from the
 public tables are listed in totals.json under "carried_from_unpublished_files",
-"requests_the_report_does_not_count" and "notice_search".
+"requests_the_report_does_not_count", "requests_of_26_december_the_report_does_not_count" and
+"notice_search".
 """
 
 import ast
@@ -550,6 +556,47 @@ def count_requests_left_out(chat_runs: Path, actions_log: Path) -> dict:
     }
 
 
+# ---------------------------------------------------------------- the requests of 26 December
+
+
+def cut_sampling(december: Path, out: Path) -> dict:
+    """The six requests of 26 December 2026 with one sampling setting each, and a count of the rest.
+
+    sampling.json holds the ten requests of one run. The six are published as they were recorded,
+    without the text of the answer. The other four were sent for another question. check.json and
+    refused.json hold the other requests to gpt-6-luna of that day that we have a record of.
+    """
+
+    def load(name: str):
+        return json.loads((december / name).read_text(encoding="utf-8"))
+
+    kept, others = [], 0
+    for rec in load("sampling.json"):
+        if rec["label"].startswith(("temperature ", "top_p ")):
+            kept.append({k: v for k, v in rec.items() if k != "message"})
+        else:
+            others += 1
+    path = out / "probes" / "probe_sampling.json"
+    path.write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {path.name}: {len(kept)} rows")
+
+    replays = [r for runs in load("check.json")["candidate_runs"].values() for r in runs]
+    refused = load("refused.json")
+    if (
+        {r["model_id"] for r in replays} | {r["sent"]["model"] for r in refused} != {"gpt-6-luna"}
+        or {str(r["ts"])[:10] for r in replays} | {r["at"][:10] for r in refused} != {"2026-12-26"}
+        or {r["status"] for r in refused} != {429}
+    ):
+        sys.exit("check.json or refused.json is not the record of 26 December 2026")
+    return {
+        "what": "Requests to gpt-6-luna on 26 December 2026 that the Report does not count.",
+        "others_in_the_run_of_the_six": others,
+        "replays_in_a_run_of_modelpin_check": len(replays),
+        "answered_with_http_429": len(refused),
+        "read_on": "2026-12-26",
+    }
+
+
 MISSING = object()
 
 
@@ -821,7 +868,8 @@ def cut_registry(release: Path, out: Path) -> None:
 # ---------------------------------------------------------------- totals
 
 
-def totals(out: Path, carried: dict, left_out: dict) -> None:
+def totals(out: Path, carried: dict, left_out: dict, left_out_december: dict) -> None:
+    sampling = json.loads((out / "probes" / "probe_sampling.json").read_text(encoding="utf-8"))
     union = read_tsv(out / "union.tsv")
     repos = read_tsv(out / "repos.tsv")
     sample = read_tsv(out / "line_sample_40.tsv")
@@ -833,7 +881,7 @@ def totals(out: Path, carried: dict, left_out: dict) -> None:
     a_rows = [r for r in check if r["label"] == "A"]
     record = {
         "what": "Totals of the census of 25 December 2026, of the 40 lines and the 60 "
-        "repositories that were read, and of the requests of 29 November 2026.",
+        "repositories that were read, and of the requests of 29 November and 26 December 2026.",
         "run_date": RUN_DATE,
         "modelpin_version": "0.5.9",
         "ids": IDS,
@@ -890,9 +938,14 @@ def totals(out: Path, carried: dict, left_out: dict) -> None:
                     ).items()
                 )
             ),
+            "requests_of_26_december": len(sampling),
+            "requests_of_26_december_by_status": dict(
+                sorted(Counter(str(r["status"]) for r in sampling).items())
+            ),
         },
         "carried_from_unpublished_files": carried,
         "requests_the_report_does_not_count": left_out,
+        "requests_of_26_december_the_report_does_not_count": left_out_december,
         "notice_search": NOTICE_SEARCH,
     }
     path = out / "totals.json"
@@ -901,11 +954,12 @@ def totals(out: Path, carried: dict, left_out: dict) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) != 10:
+    if len(sys.argv) != 11:
         sys.exit(__doc__)
-    census, repo_check, cells_json, second_draw, chat_runs, actions_log, page, release, out = (
+    census, repo_check, cells_json, second_draw, chat_runs, actions_log, *rest = (
         Path(a) for a in sys.argv[1:]
     )
+    december, page, release, out = rest
     cells = json.loads(cells_json.read_text(encoding="utf-8"))
     (out / "probes").mkdir(parents=True, exist_ok=True)
     carried = cut_union(census, out)
@@ -916,7 +970,9 @@ def main() -> None:
     cut_page(page, out)
     cut_registry(release, out)
     cut_help(release, out)
-    totals(out, carried, count_requests_left_out(chat_runs, actions_log))
+    left_out_december = cut_sampling(december, out)
+    left_out = count_requests_left_out(chat_runs, actions_log)
+    totals(out, carried, left_out, left_out_december)
 
 
 if __name__ == "__main__":

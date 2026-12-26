@@ -1,9 +1,10 @@
 # The Modelpin Shutdown Census #1: Nine OpenAI Model Ids Before 14 January 2027
 
 **Dates.** `[M]` The census read its repositories on **25 December 2026**. The requests to
-`gpt-6-luna` were sent on **29 November 2026**. `[S]` OpenAI's deprecations page was read on
-25 December 2026. This page was written on 26 December 2026. Those dates are load-bearing: read
-every number here as *"on these repositories, under these rules, on that day."*
+`gpt-6-luna` were sent on **29 November 2026**, and six more on **26 December 2026**. `[S]`
+OpenAI's deprecations page was read on 25 December 2026. This page was written on
+26 December 2026. Those dates are load-bearing: read every number here as *"on these
+repositories, under these rules, on that day."*
 
 > **Framing.** This is measurement and opinion, not a leaderboard. Every statement here has the
 > form *"on these repositories, under these rules, we observed…"* or *"this request, sent on
@@ -38,7 +39,7 @@ here covers Azure.
 29 November 2026 we sent small requests to `gpt-6-luna` on Chat Completions
 (`https://api.openai.com/v1/chat/completions`). Two request shapes came back as HTTP 400 (a
 third is item 5 of the checklist). Every count in this section is of the requests this page
-counts; the paragraph after the list says which those are.
+counts; the last paragraph of the section says which those are.
 
 1. **`max_tokens`.** 2 of 2 requests that carried `max_tokens` returned HTTP 400:
    *"Unsupported parameter: 'max_tokens' is not supported with this model. Use
@@ -60,14 +61,19 @@ counts; the paragraph after the list says which those are.
 A chat request with no tools, with `max_completion_tokens` and with no `reasoning_effort`
 returned 200 in 41 of 41 requests on the same day.
 
-This page counts 88 requests to `gpt-6-luna` (8 single requests and two sets of 40) and 41 to
-`gpt-4o`, on one day, 27 days before this page was written. They are not all we sent that day:
-at least 162 more went to `gpt-6-luna`: 40 replays in a recording for this repository's own
+`[M]` On 26 December 2026 we sent six more requests of that kind, each with one sampling setting
+added: `temperature` 0, 0.1, 0.3 and 0.7 and `top_p` 0.1 returned HTTP 400, and `temperature` 1
+returned 200 (1 request each; item 6 of the checklist).
+
+From 29 November this page counts 88 requests to `gpt-6-luna` (8 single requests and two sets of
+40) and 41 to `gpt-4o`, all sent 27 days before this page was written. They are not all we sent
+that day: at least 162 more went to `gpt-6-luna`: 40 replays in a recording for this repository's own
 check, 40 replays in a run of that check on GitHub the same day, and 82 requests in a
 comparison we posted on one project's public issue tracker. A replay that calls tools sends
 more than one request, so the true number is higher. `[A]` Two earlier comments of ours on that tracker report 34
 beyond those; no record of them is in this repository, so that count rests on the comments'
-own words. None of them contradicts an answer on this page.
+own words. None of them contradicts an answer on this page. The six of 26 December are counted
+apart from the 88; at least 55 more went to `gpt-6-luna` that day.
 [What we ran](#what-we-ran-so-you-can-check-it) lists the ones counted here, and
 [the checklist](#what-to-check-in-your-own-code) turns them into things to look for.
 
@@ -202,7 +208,7 @@ the words in that paragraph mean here:
 
 ## What to check in your own code
 
-Items 2 to 5 are built from the requests this page counts; item 1 comes from the census. Item 4
+Items 2 to 6 are built from the requests this page counts; item 1 comes from the census. Item 4
 also quotes runs it does not count, and says so. Each item says what we saw and how many times.
 
 1. **Find where you name one of the nine ids.** Search your code and your configuration for
@@ -239,9 +245,18 @@ also quotes runs it does not count, and says so. Each item says what we saw and 
 5. **`reasoning_effort: "minimal"`.** 1 request that set it, with no tools, returned HTTP 400:
    *"Unsupported value: 'reasoning_effort' does not support 'minimal' with this model.
    Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'."*
-
-`temperature` is left off this list on purpose: see the first limit under "About the
-requests" below.
+6. **`temperature` and `top_p`.** If a request to `gpt-6-luna` on Chat Completions sends one of
+   them and no `reasoning_effort`, look for a 400. On 26 December 2026 we sent 6 such requests,
+   with one setting in each. `temperature` 0, 0.1, 0.3 and 0.7 returned HTTP 400 (1 request
+   each). The message for 0 was *"Unsupported value: 'temperature' does not support 0 with this
+   model. Only the default (1) value is supported."*; for the other three it is the same with
+   their own value. `temperature` 1 returned 200 (1 request). `top_p` 0.1 returned HTTP 400
+   (1 request): *"With this reasoning effort, omit the listed fields to keep the model's defaults
+   or use {"top_p": 1}. An explicit 'top_p' of 1 can differ from the model default."* So each of
+   the 5 refusals rests on one request. Two other ways returned 200 on 29 November 2026: a
+   request with neither setting and no `reasoning_effort` (41 of 41), and one with `temperature`
+   0.7 and `reasoning_effort: "none"` (40 of 40). The second is a change of its own: see item 4.
+   This page counts no request with `top_p` 1, and none with `top_p` and `"none"`.
 
 **To see which ids your own repository names:** `pip install modelpin`, then
 `modelpin watch --scan`. It uses the same detector without this page's path and line rules, so
@@ -301,7 +316,8 @@ the long version.
 - **Date:** 29 November 2026. The result files carry no timestamp; the date is the one in the
   run notes that were saved with them.
 
-`[M]` The 88 requests to `gpt-6-luna` that this page counts, with their file under `probes/`:
+`[M]` The 88 requests of that day to `gpt-6-luna` that this page counts, with their file under
+`probes/`:
 
 | Request body, besides model and messages | Requests | Answer | File |
 |---|---|---|---|
@@ -345,6 +361,30 @@ them. `METHODS.md` section 8 lists the small edits made to the probe files befor
 
 This list is what we found on 26 December 2026, not a log of that day: there may be others.
 
+### The requests of 26 December 2026
+
+- **Model and endpoint:** `gpt-6-luna` on `https://api.openai.com/v1/chat/completions`, plain
+  HTTPS requests with our own key.
+- **Date:** 26 December 2026, all six at 07:45 UTC. Each row of the file has its time.
+- **Body:** the message "Reply with the word ok.", `max_completion_tokens` 64, no
+  `reasoning_effort`, and one sampling setting.
+
+`[M]` The six requests, with their answers in `probes/probe_sampling.json`:
+
+| Sampling setting | Requests | Answer |
+|---|---|---|
+| `temperature` 0 | 1 | 400, unsupported value |
+| `temperature` 0.1 | 1 | 400, unsupported value |
+| `temperature` 0.3 | 1 | 400, unsupported value |
+| `temperature` 0.7 | 1 | 400, unsupported value |
+| `temperature` 1 | 1 | 200 |
+| `top_p` 0.1 | 1 | 400, unsupported parameter |
+
+`[M]` Not counted on this page, to `gpt-6-luna` on the same day: at least 55. Of these, 4 were
+sent in the same run for another question, 48 are replays in a run of `modelpin check`, and 3
+got HTTP 429 and measured nothing. A replay that calls tools sends more than one request, so the
+true number is higher. None of them contradicts an answer on this page. There may be others.
+
 ---
 
 ## What this does not show
@@ -387,15 +427,18 @@ This list is what we found on 26 December 2026, not a log of that day: there may
 
 ### About the requests
 
-- **`temperature` at the default reasoning effort is not among the requests counted here.** This page counts 40
-  requests to `gpt-6-luna` with `temperature` 0.7 that returned 200, and every one of them
-  also set `reasoning_effort: "none"`. The only request counted here that sent `temperature`
-  with no `reasoning_effort` also carried `max_tokens` and was refused for that, which says
-  nothing about `temperature`. We sent requests that test it on 26 December 2026; they are not
-  counted on this page.
-- **They are 27 days old, and few.** On this page each 400 rests on 1 or 2 requests sent on
-  29 November 2026. OpenAI can change what its API accepts on any day. We did not send them
-  again for this page.
+- **Each answer about `temperature` and `top_p` alone rests on one request.** The six of
+  26 December 2026 were sent in one minute, with one short prompt. They cover five values of
+  `temperature` and one of `top_p`; this page does not say what another value gets. None of the
+  six went to one of the nine old ids. On 29 November 2026 `gpt-4o` took `temperature` 0.7 in 40
+  of 40 requests, on other prompts. This page counts 40 requests to `gpt-6-luna` with
+  `temperature` 0.7 that returned 200, and every one of them also set
+  `reasoning_effort: "none"`. The only request of 29 November counted here that sent
+  `temperature` with no `reasoning_effort` also carried `max_tokens` and was refused for that,
+  which says nothing about `temperature`.
+- **The requests of 29 November are 27 days old, and few.** On this page each 400 of that day
+  rests on 1 or 2 requests. OpenAI can change what its API accepts on any day. We did not send
+  them again for this page.
 - **The tools finding has no same-day control.** We hold no record of a tools request to any of
   the nine old ids that day. This page counts none to `/v1/responses` on `gpt-6-luna`, and none
   with `"high"` or `"xhigh"`.
@@ -431,7 +474,8 @@ need would identify repositories, hold other people's text or are not in this re
 - the 5 of 25, 0 of 25 and 35 runs in item 4 of the checklist, the 20 further runs, and what
   the 5 wrong answers left out;
 - the 40 replays of the run on GitHub Actions, and the 82 and the 34, that this page does not
-  count.
+  count;
+- the 4, the 48 and the 3 requests of 26 December that this page does not count.
 
 They are in `totals.json`, next to the file counts that `METHODS.md` quotes. For these the
 script checks only that the page quotes them as that file gives them; from the counts in item 4
@@ -463,15 +507,19 @@ scripts write their result file into the current folder). `<repo>` is the path o
 checkout:
 
 ```bash
-pip install httpx truststore
+pip install httpx truststore certifi
 python <repo>/docs/reports/data/shutdown-census-2026-12-25/probes/probe_max_tokens.py out.json
 python <repo>/docs/reports/data/shutdown-census-2026-12-25/probes/probe_gpt6.py
 python <repo>/docs/reports/data/shutdown-census-2026-12-25/probes/probe2.py
 python <repo>/docs/reports/data/shutdown-census-2026-12-25/probes/probe5.py
+python <repo>/docs/reports/data/shutdown-census-2026-12-25/probes/probe_sampling.py sampling.json
 ```
 
-They read `OPENAI_API_KEY` from your environment and send 3, 17, 12 and 1 small requests.
+They read `OPENAI_API_KEY` from your environment and send 3, 17, 12, 1 and 6 small requests.
 `probe_gpt6.py` and `probe2.py` also send requests to models this page does not discuss.
+`probe_sampling.py` sends the six bodies of 26 December. We wrote it for this folder and have not
+run it with a key. It checks the server's certificate against certifi's public list, so it stops
+behind a proxy that signs traffic itself.
 
 ---
 

@@ -12,7 +12,7 @@ The census read public data only. Nothing was posted, commented, forked or pushe
 account was made. **No model was called to find the matches:** the census finds strings in
 files. An AI model labelled the 40 lines and the 60 repositories (sections 6 and 7); no other
 judge was used. The requests to `gpt-6-luna` in section 8 are a separate measurement, made on
-29 November 2026 with our own API key.
+29 November and 26 December 2026 with our own API key.
 
 **No repository or person is named in this folder.** One owner is: OpenAI, for three
 repositories (section 5). The tables the run wrote name every repository, file and line; they
@@ -337,12 +337,13 @@ column that said whether a notice was one we filed was taken out. Our own public
 these ids are few, so a row marked that way could have been traced to its repository. Only
 its total is kept: 2 of the 11 `[M: totals.json, carried]`.
 
-## 8. The requests to `gpt-6-luna`, 29 November 2026
+## 8. The requests to `gpt-6-luna`, 29 November and 26 December 2026
 
 A separate measurement, in `probes/`. Every request in these files to `gpt-6-luna` and to
-`gpt-4o` went to `https://api.openai.com/v1/chat/completions` with our own key. The result
-files carry no timestamp; the date is the one written in the run notes that were saved with
-them.
+`gpt-4o` went to `https://api.openai.com/v1/chat/completions` with our own key. The files in this
+first table are of 29 November 2026. They carry no timestamp; the date is the one written in the
+run notes that were saved with them. The six requests of 26 December 2026 are at the end of this
+section.
 
 | file | made by | what it holds |
 |---|---|---|
@@ -377,13 +378,13 @@ What was changed before publishing, and nothing else:
   reported. The script stops at the first answer that is not HTTP 200 and writes its file only
   at the end, so 120 rows are 120 answers with status 200.
 
-Every probe script imports `truststore` before `httpx`. That is a workaround for the machine
-the requests were sent from and has no effect on the request.
+Every probe script in that table imports `truststore` before `httpx`. That is a workaround for
+the machine the requests were sent from and has no effect on the request.
 
 **Requests the Report does not count**
-`[M: totals.json, requests_the_report_does_not_count]`. The 88 requests to `gpt-6-luna` that
-the Report counts are the ones in the files above. They are not every request we sent to that
-model on 29 November 2026. What we found on 26 December 2026:
+`[M: totals.json, requests_the_report_does_not_count]`. The 88 requests of 29 November to
+`gpt-6-luna` that the Report counts are the ones in the files above. They are not every request
+we sent to that model on 29 November 2026. What we found on 26 December 2026:
 
 - 40 replays in `.modelpin/baseline-modelpin-dogfood.json` at the repository root as it is at
   tag `v0.5.9`, the recording this repository's own check is compared with, made between 03:13
@@ -430,6 +431,29 @@ p-values from the counts.
 `make_public_tables.py` recounts the answers from the parsed files. They are not in this folder,
 so for the counts themselves the verifier can only check that the Report quotes these totals.
 
+**The six requests of 26 December 2026** `[M: probes/probe_sampling.json]`. A second set, kept
+apart from the 88. Each has the same message, `max_completion_tokens` 64, no `reasoning_effort`
+and one sampling setting. `temperature` 0, 0.1, 0.3 and 0.7 and `top_p` 0.1 returned HTTP 400;
+`temperature` 1 returned 200. That is one request for each value, all six at 07:45 UTC.
+
+- `probe_sampling.json` holds, for each, the time in UTC, what was sent, the status, the error's
+  type, code, parameter and message, the finish reason, the model that served it and the usage.
+  It is cut from the record of a run of ten requests: the other four, sent for another question,
+  are left out, and so is the text of the one answer. Nothing else was changed.
+- `probe_sampling.py` is not the script that sent them. That one also sent the other four and is
+  not published. This one was written for this folder and sends the same six bodies. It has not
+  been run with a key. `python probe_sampling.py selftest` tests, with no key and no network,
+  what it takes out of error text. The verifier compares the bodies the script holds with the
+  ones in the file.
+
+Not counted by the Report
+`[M: totals.json, requests_of_26_december_the_report_does_not_count]`: at least 55 more requests
+to `gpt-6-luna` on that day. 4 are the others of that run. 48 are replays in a run of
+`modelpin check` (8 scenarios, 6 runs each), which sends this model no `temperature` and no
+`top_p`; a replay that calls tools sends more than one request. 3 got HTTP 429, so they say
+nothing about what was sent. None of them contradicts an answer the Report gives. This is not a
+log of that day; there may be others.
+
 ## 9. How the public tables were cut
 
 `make_public_tables.py` is the only step between the run's tables and the ones here. It
@@ -455,7 +479,7 @@ match a row by the values that are left. One column was taken out for that reaso
 | `repos.tsv` | the 800 | read or not; loose and strict flags; loose and strict line counts; owned by OpenAI or not; size quartile within the 800 |
 | `line_sample_40.tsv` | the 40 lines | section 6 |
 | `repo_check_60.tsv` | the 60 repositories | section 7 |
-| `totals.json` | | the totals, and the figures that cannot be recounted from the public tables. Under `carried_from_unpublished_files`: the star floor, attempts, file counts, times, the token limit and temperature of the 120 requests, the notices we filed, the `openai/<id>` row, the A rows of batches 1 and 2 where the user has to bring OpenAI first, the second draw and the count of answers. Under `requests_the_report_does_not_count`: section 8. Under `notice_search`: section 7 |
+| `totals.json` | | the totals, and the figures that cannot be recounted from the public tables. Under `carried_from_unpublished_files`: the star floor, attempts, file counts, times, the token limit and temperature of the 120 requests, the notices we filed, the `openai/<id>` row, the A rows of batches 1 and 2 where the user has to bring OpenAI first, the second draw and the count of answers. Under `requests_the_report_does_not_count` and `requests_of_26_december_the_report_does_not_count`: section 8. Under `notice_search`: section 7 |
 | `openai_deprecations_2026-12-25.json` | 4 | the rows of OpenAI's page that name the nine ids, with the address, the day and the SHA-256 of the saved page |
 | `registry_rows_v0.5.9.json` | 5 | the registry entries the nine names resolve to, copied unchanged from `data/models.json` at tag `v0.5.9`, with that file's git blob id and its count of entries |
 | `watch_help_v0.5.9.json` | | what `modelpin watch` says about itself (its docstring, with the exit codes, and the help of its options) and the Python version the package asks for, copied unchanged from `modelpin/cli.py` and `pyproject.toml` at tag `v0.5.9`, with the git blob ids of both |

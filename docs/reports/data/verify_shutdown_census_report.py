@@ -17,6 +17,7 @@ watch_help_v0.5.9.json, so a later release does not change the answer. Every day
 computed from the writing date the page itself states.
 """
 
+import ast
 import datetime
 import json
 import pathlib
@@ -46,6 +47,7 @@ IDS = {
 SHUTDOWN = datetime.date(2027, 1, 14)
 CENSUS_DAY = datetime.date(2026, 12, 25)
 REQUESTS_DAY = datetime.date(2026, 11, 29)
+SAMPLING_DAY = datetime.date(2026, 12, 26)
 PUSHED_AFTER = datetime.date(2026, 11, 25)
 MONTHS = [
     "January",
@@ -61,7 +63,7 @@ MONTHS = [
     "November",
     "December",
 ]
-WORDS = {1: "one", 2: "two", 3: "three"}
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 TOOLS_MESSAGE = (
     "Function tools with reasoning_effort are not supported for gpt-6-luna in "
     "/v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort "
@@ -74,6 +76,14 @@ MAX_TOKENS_MESSAGE = (
 MINIMAL_MESSAGE = (
     "Unsupported value: 'reasoning_effort' does not support 'minimal' with this model. "
     "Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'."
+)
+TEMPERATURE_MESSAGE = (
+    "Unsupported value: 'temperature' does not support {} with this model. Only the default (1) "
+    "value is supported."
+)
+TOP_P_MESSAGE = (
+    "With this reasoning effort, omit the listed fields to keep the model's defaults or use "
+    "{\"top_p\": 1}. An explicit 'top_p' of 1 can differ from the model default."
 )
 HEADLINE = (
     "On 25 December 2026 our script scanned 800 public GitHub repositories: the most-starred of at most "
@@ -698,8 +708,14 @@ check(
 )
 
 says("The census read its repositories on 25 December 2026.")
-says("The requests to gpt-6-luna were sent on 29 November 2026.")
-says(f"This page was written on {long_date(WRITTEN)}.")
+says(
+    f"The requests to gpt-6-luna were sent on {long_date(REQUESTS_DAY)}, and six more on "
+    f"{long_date(SAMPLING_DAY)}."
+)
+says(
+    f"OpenAI's deprecations page was read on {long_date(CENSUS_DAY)}. This page was written on "
+    f"{long_date(WRITTEN)}."
+)
 opening = part("If you use OpenAI's API")
 says(
     f"{WORDS[len(refusals) - 1].capitalize()} request shapes came back as HTTP 400 "
@@ -733,9 +749,9 @@ says(
 )
 says(f"returned 200 in {no_tools_no_effort_200} of {no_tools_no_effort_200} requests", opening)
 says(
-    f"This page counts {luna_all} requests to gpt-6-luna ({singles} single requests and two "
-    f"sets of 40) and {gpt4o_all} to gpt-4o, on one day, {age} days before this page was "
-    "written.",
+    f"From 29 November this page counts {luna_all} requests to gpt-6-luna ({singles} single "
+    f"requests and two sets of 40) and {gpt4o_all} to gpt-4o, all sent {age} days before this page "
+    "was written.",
     opening,
 )
 says(
@@ -761,10 +777,10 @@ checklist = part("What to check in your own code")
 check(
     "numbered items in the checklist",
     len(re.findall(r"(?m)^\d+\. \*\*", raw_part("What to check in your own code"))),
-    5,
+    6,
 )
 says(
-    "Items 2 to 5 are built from the requests this page counts; item 1 comes from the census. "
+    "Items 2 to 6 are built from the requests this page counts; item 1 comes from the census. "
     "Item 4 also quotes runs it does not count, and says so.",
     checklist,
 )
@@ -833,8 +849,8 @@ of(further, none_runs)
 ran = part("What we ran, so you can check it")
 says("gpt-4o as the control, served as gpt-4o-2024-08-06", ran)
 says(
-    f"[M] The {luna_all} requests to gpt-6-luna that this page counts, with their file under "
-    "probes/:",
+    f"[M] The {luna_all} requests of that day to gpt-6-luna that this page counts, with their "
+    "file under probes/:",
     ran,
 )
 says(
@@ -925,17 +941,17 @@ of(len(with_format), 8)
 limits = part("What this does not show")
 says(
     f"This page counts {len(with_temperature)} requests to gpt-6-luna with temperature "
-    f"{carried['chat_runs_temperature']} that returned 200",
+    f"{carried['chat_runs_temperature']} that returned 200, and every one of them also set "
+    'reasoning_effort: "none".',
     limits,
 )
 says(
-    "The only request counted here that sent temperature with no reasoning_effort also "
-    "carried max_tokens",
+    "The only request of 29 November counted here that sent temperature with no reasoning_effort "
+    "also carried max_tokens and was refused for that",
     limits,
 )
-says("temperature at the default reasoning effort is not among the requests counted here.", limits)
-says(f"They are {age} days old, and few.", limits)
-says("On this page each 400 rests on 1 or 2 requests sent on 29 November 2026.", limits)
+says(f"The requests of 29 November are {age} days old, and few.", limits)
+says("On this page each 400 of that day rests on 1 or 2 requests.", limits)
 says(
     "The tools finding has no same-day control. We hold no record of a tools request to any of "
     "the nine old ids that day. This page counts none to /v1/responses on gpt-6-luna, and none "
@@ -966,13 +982,257 @@ check(
         "The check of 60 was read by an AI model",
         "What the detector does not read can only push the count down:",
         "Azure is not covered.",
-        "temperature at the default reasoning effort is not among the requests counted here.",
-        f"They are {age} days old, and few.",
+        "Each answer about temperature and top_p alone rests on one request.",
+        f"The requests of 29 November are {age} days old, and few.",
         "The tools finding has no same-day control.",
         "Accepted is not the same as unchanged.",
         "One endpoint, one key.",
     ],
 )
+
+# --------------------------------------------------------------------------
+section("2b. The six requests of 26 December 2026")
+sampling_raw = (probes / "probe_sampling.json").read_text(encoding="utf-8")
+sampling = json.loads(sampling_raw)
+same_in_all = {
+    "model": "gpt-6-luna",
+    "messages": [{"role": "user", "content": "Reply with the word ok."}],
+    "max_completion_tokens": 64,
+}
+settings = [
+    (name, value) for r in sampling for name, value in r["sent"].items() if name not in same_in_all
+]
+check("probe_sampling.json: requests in all", len(sampling), 6)
+check(
+    "the one setting of each request",
+    settings,
+    [
+        ("temperature", 0),
+        ("temperature", 0.1),
+        ("temperature", 0.3),
+        ("temperature", 0.7),
+        ("temperature", 1),
+        ("top_p", 0.1),
+    ],
+)
+check(
+    "the rest of every body: model, message, a limit of 64, and so no reasoning_effort or tools",
+    [r["sent"] for r in sampling] == [{**same_in_all, n: v} for n, v in settings],
+    True,
+)
+check(
+    "labels name the setting",
+    [r["label"] for r in sampling] == [f"{n} {v}" for n, v in settings],
+    True,
+)
+check(
+    "time of each (UTC): one day, one minute",
+    [r["at"] for r in sampling],
+    [f"{SAMPLING_DAY.isoformat()}T07:45:{s}+00:00" for s in ("05", "06", "06", "07", "08", "09")],
+)
+check("statuses", [r["status"] for r in sampling], [400, 400, 400, 400, 200, 400])
+check(
+    "columns of every row, with no text of an answer",
+    {tuple(r) for r in sampling},
+    {("at", "label", "sent", "status", "error", "finish_reason", "served", "usage")},
+)
+check(
+    "nothing in the file is shaped like a key or a project or organisation id",
+    re.findall(r"\bsk-|\b(?:proj|org)[_-]", sampling_raw),
+    [],
+)
+for (name, value), r in zip(settings, sampling, strict=True):
+    if r["status"] == 200:
+        check(
+            f"{name} {value}: error, finish reason and served model",
+            (r["error"], r["finish_reason"], r["served"]),
+            (None, "stop", "gpt-6-luna"),
+        )
+        no_reasoning = {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0,
+        }
+        check(
+            f"{name} {value}: usage",
+            r["usage"],
+            {
+                "prompt_tokens": 12,
+                "completion_tokens": 4,
+                "total_tokens": 16,
+                "prompt_tokens_details": {
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "audio_tokens": 0,
+                },
+                "completion_tokens_details": no_reasoning,
+            },
+        )
+        continue
+    want = {
+        "type": "invalid_request_error",
+        "code": "unsupported_value" if name == "temperature" else "unsupported_parameter",
+        "param": name,
+        "message": (TEMPERATURE_MESSAGE.format(value) if name == "temperature" else TOP_P_MESSAGE),
+    }
+    check(f"{name} {value}: the error", r["error"], want)
+    check(
+        f"{name} {value}: no finish reason, served model or usage",
+        (r["finish_reason"], r["served"], r["usage"]),
+        (None, None, None),
+    )
+# the public script is read as text and never run: its constants must give the six bodies above
+sampling_py = (probes / "probe_sampling.py").read_text(encoding="utf-8")
+fixed = {
+    node.targets[0].id: ast.literal_eval(node.value)
+    for node in ast.parse(sampling_py).body
+    if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+}
+check(
+    "probe_sampling.py: address, and the six bodies equal the ones in the file",
+    (
+        fixed["URL"],
+        [
+            {
+                "model": fixed["MODEL"],
+                "messages": fixed["MESSAGES"],
+                "max_completion_tokens": fixed["MAX_COMPLETION_TOKENS"],
+                name: value,
+            }
+            for name, value in fixed["SETTINGS"]
+        ]
+        == [r["sent"] for r in sampling],
+        '"reasoning_effort"' in sampling_py,
+    ),
+    ("https://api.openai.com/v1/chat/completions", True, False),
+)
+
+answers_by_setting = {s: r["status"] for s, r in zip(settings, sampling, strict=True)}
+refused_t = [
+    str(v) for (n, v), code in answers_by_setting.items() if (n, code) == ("temperature", 400)
+]
+accepted_t = [
+    str(v) for (n, v), code in answers_by_setting.items() if (n, code) == ("temperature", 200)
+]
+refused_p = [str(v) for (n, v), code in answers_by_setting.items() if (n, code) == ("top_p", 400)]
+refused_list = f"{', '.join(refused_t[:-1])} and {''.join(refused_t[-1:])}"
+accepted_list, refused_p_list = " and ".join(accepted_t), " and ".join(refused_p)
+values_t, values_p = (sum(n == name for n, _ in settings) for name in ("temperature", "top_p"))
+refusals_26 = len(refused_t) + len(refused_p)
+check("every setting was sent once", len(answers_by_setting), len(sampling))
+check("refused and accepted", (refusals_26, len(accepted_t)), (5, 1))
+
+december = totals["requests_of_26_december_the_report_does_not_count"]
+others_26 = december["others_in_the_run_of_the_six"]
+replays_26 = december["replays_in_a_run_of_modelpin_check"]
+limited_26 = december["answered_with_http_429"]
+left_out_26 = others_26 + replays_26 + limited_26
+check(
+    "not counted: others of that run, replays of modelpin check, HTTP 429",
+    (others_26, replays_26, limited_26),
+    (4, 48, 3),
+    "carried",
+)
+check("not counted on 26 December: in all", left_out_26, 55)
+
+gpt4o_with_temperature = [
+    r for r in by_setting["gpt-4o"] if "temperature" in r["sent_keys"].split(",")
+]
+check("29 November: chat runs to gpt-4o that sent temperature", len(gpt4o_with_temperature), 40)
+check(
+    "29 November: the 41 with no tools and no reasoning_effort sent neither setting",
+    {"temperature", "top_p"} & (keys["gpt-6-luna:dft"] | set(m_new["sent_keys"])),
+    set(),
+)
+check(
+    "29 November: a request other than the one of probe5.py that sent top_p",
+    any("top_p" in k for k in keys.values())
+    or any('"top_p"' in s for s in (gpt6_py, probe2_py, maxtok_py)),
+    False,
+)
+
+six = WORDS.get(len(sampling))
+says(
+    f"On {long_date(SAMPLING_DAY)} we sent {six} more requests of that kind, each with one sampling "
+    f"setting added: temperature {refused_list} and top_p {refused_p_list} returned HTTP 400, and "
+    f"temperature {accepted_list} returned 200 (1 request each; item 6 of the checklist).",
+    opening,
+)
+says(
+    f"The {six} of 26 December are counted apart from the {luna_all}; at least {left_out_26} more "
+    "went to gpt-6-luna that day.",
+    opening,
+)
+says(
+    "6. temperature and top_p. If a request to gpt-6-luna on Chat Completions sends one of them "
+    f"and no reasoning_effort, look for a 400. On {long_date(SAMPLING_DAY)} we sent "
+    f"{len(sampling)} such requests, with one setting in each. temperature {refused_list} returned "
+    "HTTP 400 (1 request each). The message for 0 was "
+    f'"{TEMPERATURE_MESSAGE.format(settings[0][1])}"; for the other '
+    f"{WORDS.get(len(refused_t) - 1)} it is the same with their own value. temperature "
+    f"{accepted_list} returned 200 (1 request). top_p {refused_p_list} "
+    f'returned HTTP 400 (1 request): "{TOP_P_MESSAGE}" So each of the {refusals_26} refusals '
+    "rests on one request.",
+    checklist,
+)
+says(
+    "Two other ways returned 200 on 29 November 2026: a request with neither setting and no "
+    f"reasoning_effort ({no_tools_no_effort_200} of {no_tools_no_effort_200}), and one with "
+    f"temperature {carried['chat_runs_temperature']} and reasoning_effort: \"none\" "
+    f"({len(with_temperature)} of {len(by_setting['gpt-6-luna:none'])}). The second is a change of "
+    "its own: see item 4. This page counts no request with top_p 1, and none with top_p and "
+    '"none".',
+    checklist,
+)
+check(
+    "the section on them is headed by their day",
+    f"\n### The requests of {long_date(SAMPLING_DAY)}\n" in PAGE_RAW,
+    True,
+)
+says(
+    f"- Model and endpoint: {same_in_all['model']} on {fixed['URL']}, plain HTTPS requests with our "
+    "own key.",
+    ran,
+)
+says(
+    f"- Date: {long_date(SAMPLING_DAY)}, all {six} at {sampling[0]['at'][11:16]} UTC. Each row of "
+    "the file has its time.",
+    ran,
+)
+says(
+    f'- Body: the message "{same_in_all["messages"][0]["content"]}", max_completion_tokens '
+    f"{same_in_all['max_completion_tokens']}, no reasoning_effort, and one sampling setting.",
+    ran,
+)
+says(f"The {six} requests, with their answers in probes/probe_sampling.json:", ran)
+table_26 = " ".join(
+    f"| {name} {value} | 1 | {r['status']}"
+    + (f", {r['error']['code'].replace('_', ' ')}" if isinstance(r["error"], dict) else "")
+    + " |"
+    for (name, value), r in zip(settings, sampling, strict=True)
+)
+says(f"| Sampling setting | Requests | Answer | |---|---|---| {table_26} [M] Not counted", ran)
+says(
+    f"Not counted on this page, to gpt-6-luna on the same day: at least {left_out_26}. Of these, "
+    f"{others_26} were sent in the same run for another question, {replays_26} are replays in a run "
+    f"of modelpin check, and {limited_26} got HTTP 429 and measured nothing. A replay that calls "
+    "tools sends more than one request, so the true number is higher. None of them contradicts an "
+    "answer on this page. There may be others.",
+    ran,
+)
+says(
+    f"Each answer about temperature and top_p alone rests on one request. The {six} of "
+    f"{long_date(SAMPLING_DAY)} were sent in one minute, with one short prompt. They cover "
+    f"{WORDS.get(values_t)} values of temperature and {WORDS.get(values_p)} of top_p; this page does "
+    f"not say what another value gets. None of the {six} went to one of the nine old ids. On "
+    f"29 November 2026 gpt-4o took temperature {carried['chat_runs_temperature']} in "
+    f"{len(gpt4o_with_temperature)} of {len(by_setting['gpt-4o'])} requests, on other prompts.",
+    limits,
+)
+of(no_tools_no_effort_200, no_tools_no_effort_200)
+of(len(with_temperature), len(by_setting["gpt-6-luna:none"]))
+of(len(gpt4o_with_temperature), len(by_setting["gpt-4o"]))
 
 # --------------------------------------------------------------------------
 section("3. The 60 repositories")
@@ -1620,6 +1880,10 @@ mine = {
     "repo_check_a_with_an_existing_notice": len(notice),
     "repo_check_a_by_kind": dict(sorted(kinds.items())),
     "repo_check_a_of_batch_3_by_where_the_default_sits": dict(sorted(where.items())),
+    "requests_of_26_december": len(sampling),
+    "requests_of_26_december_by_status": dict(
+        sorted(Counter(str(r["status"]) for r in sampling).items())
+    ),
 }
 check("totals.json: every recounted figure equals this recount", recounted == mine, True)
 check(
@@ -1709,7 +1973,12 @@ says(
 )
 says(
     f"- the {in_actions} replays of the run on GitHub Actions, and the {in_comparison} and the "
-    f"{reported}, that this page does not count.",
+    f"{reported}, that this page does not count;",
+    reproduce,
+)
+says(
+    f"- the {others_26}, the {replays_26} and the {limited_26} requests of 26 December that this "
+    "page does not count.",
     reproduce,
 )
 says(
@@ -1725,13 +1994,25 @@ says(
 check(
     "figures listed as carried: lines of the list",
     len(re.findall(r"(?m)^- the ", raw_part("Reproduce it"))),
-    7,
+    8,
 )
 says(
-    f"send {len(maxtok)}, {len(gpt6)}, {len(probe2)} and {len(probe5)} small requests",
+    f"send {len(maxtok)}, {len(gpt6)}, {len(probe2)}, {len(probe5)} and {len(sampling)} small "
+    "requests",
     reproduce,
 )
-for script in ("probe_max_tokens.py", "probe_gpt6.py", "probe2.py", "probe5.py"):
+says(
+    f"probe_sampling.py sends the {six} bodies of 26 December. We wrote it for this folder and have "
+    "not run it with a key.",
+    reproduce,
+)
+for script in (
+    "probe_max_tokens.py",
+    "probe_gpt6.py",
+    "probe2.py",
+    "probe5.py",
+    "probe_sampling.py",
+):
     check(f"probes/{script} is in the folder", (probes / script).exists(), True)
     says(f"python <repo>/docs/reports/data/shutdown-census-2026-12-25/probes/{script}", reproduce)
 of(wrong, none_runs)
@@ -1744,7 +2025,7 @@ check(
             "\n## 4. Classifying a match\n",
             "\n### 4.3 The four kinds of line kept out of the strict count\n",
             "\n## 7. The 60 repositories\n",
-            "\n## 8. The requests to `gpt-6-luna`, 29 November 2026\n",
+            "\n## 8. The requests to `gpt-6-luna`, 29 November and 26 December 2026\n",
         )
     ),
     True,
@@ -1888,6 +2169,12 @@ for fragment in (
     f"gives p = {p_value(wrong, none_runs, plain_wrong, plain_runs, 4)}.",
     f"On those {further} alone the count is {wrong - early} against {plain_wrong}, and the same "
     f"test gives p = {p_value(wrong - early, further, plain_wrong, further, 4)}.",
+    f"no reasoning_effort and one sampling setting. temperature {refused_list} and top_p "
+    f"{refused_p_list} returned HTTP 400; temperature {accepted_list} returned 200. That is one "
+    f"request for each value, all {six} at {sampling[0]['at'][11:16]} UTC.",
+    f"at least {left_out_26} more requests to gpt-6-luna on that day. {others_26} are the others of "
+    f"that run. {replays_26} are replays in a run of modelpin check (8 scenarios, 6 runs each)",
+    f"{limited_26} got HTTP 429, so they say nothing about what was sent.",
     "No model was called to find the matches:",
     "An AI model labelled the 40 lines and the 60 repositories (sections 6 and 7); no other judge "
     "was used.",
