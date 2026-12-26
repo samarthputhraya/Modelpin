@@ -1,0 +1,122 @@
+[
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat tools effort low",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6.1-terra in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat tools effort medium",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6.1-terra in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-sol",
+  "shape": "chat tools effort low",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6.1-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-sol",
+  "shape": "chat tools effort medium",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6.1-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "served": null
+ },
+ {
+  "model": "gpt-6-luna",
+  "shape": "chat tools effort low",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6-luna in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "served": null
+ },
+ {
+  "model": "gpt-6-luna",
+  "shape": "chat tools effort medium",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6-luna in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "served": null
+ },
+ {
+  "model": "gpt-5-mini",
+  "shape": "chat tools effort low",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "served": "gpt-5-mini-2025-08-07"
+ },
+ {
+  "model": "gpt-5-mini",
+  "shape": "chat tools effort medium",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "served": "gpt-5-mini-2025-08-07"
+ },
+ {
+  "model": "gpt-5",
+  "shape": "chat tools effort low",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "served": "gpt-5-2025-08-07"
+ },
+ {
+  "model": "gpt-5",
+  "shape": "chat tools effort medium",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "served": "gpt-5-2025-08-07"
+ },
+ {
+  "model": "gpt-5",
+  "shape": "chat tools effort minimal",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "served": "gpt-5-2025-08-07"
+ },
+ {
+  "model": "o3",
+  "shape": "chat tools",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "served": "o3-2025-04-16"
+ }
+]
