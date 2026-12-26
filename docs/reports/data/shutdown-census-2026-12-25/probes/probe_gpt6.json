@@ -1,0 +1,189 @@
+[
+ {
+  "model": "gpt-5-mini",
+  "shape": "chat plain",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "stop",
+  "tool_calls": false,
+  "served": "gpt-5-mini-2025-08-07"
+ },
+ {
+  "model": "gpt-5-mini",
+  "shape": "chat tools",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "tool_calls": true,
+  "served": "gpt-5-mini-2025-08-07"
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat plain",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "stop",
+  "tool_calls": false,
+  "served": "gpt-6.1-terra"
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat tools",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6.1-terra in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat tools effort none",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "tool_calls": true,
+  "served": "gpt-6.1-terra"
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat effort minimal",
+  "status": 400,
+  "code": "unsupported_value",
+  "param": "reasoning_effort",
+  "message": "Unsupported value: 'reasoning_effort' does not support 'minimal' with this model. Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat max_tokens",
+  "status": 400,
+  "code": "unsupported_parameter",
+  "param": "max_tokens",
+  "message": "Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat temperature 1",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "stop",
+  "tool_calls": false,
+  "served": "gpt-6.1-terra"
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "chat temperature 0.2",
+  "status": 400,
+  "code": "unsupported_value",
+  "param": "temperature",
+  "message": "Unsupported value: 'temperature' does not support 0.2 with this model. Only the default (1) value is supported.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-sol",
+  "shape": "chat plain",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "stop",
+  "tool_calls": false,
+  "served": "gpt-6.1-sol"
+ },
+ {
+  "model": "gpt-6.1-sol",
+  "shape": "chat tools",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6.1-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-sol",
+  "shape": "chat effort none",
+  "status": 400,
+  "code": "unsupported_value",
+  "param": "reasoning_effort",
+  "message": "Unsupported value: 'reasoning_effort' does not support 'none' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-sol",
+  "shape": "chat effort minimal",
+  "status": 400,
+  "code": "unsupported_value",
+  "param": "reasoning_effort",
+  "message": "Unsupported value: 'reasoning_effort' does not support 'minimal' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6-luna",
+  "shape": "chat tools",
+  "status": 400,
+  "code": null,
+  "param": "reasoning_effort",
+  "message": "Function tools with reasoning_effort are not supported for gpt-6-luna in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6-luna",
+  "shape": "chat tools effort none",
+  "status": 200,
+  "code": null,
+  "param": null,
+  "message": null,
+  "finish": "tool_calls",
+  "tool_calls": true,
+  "served": "gpt-6-luna"
+ },
+ {
+  "model": "gpt-6-luna",
+  "shape": "chat effort minimal",
+  "status": 400,
+  "code": "unsupported_value",
+  "param": "reasoning_effort",
+  "message": "Unsupported value: 'reasoning_effort' does not support 'minimal' with this model. Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'.",
+  "finish": null,
+  "tool_calls": false,
+  "served": null
+ },
+ {
+  "model": "gpt-6.1-terra",
+  "shape": "responses tools",
+  "status": 200,
+  "code": null,
+  "message": null,
+  "output_types": [
+   "function_call"
+  ],
+  "served": "gpt-6.1-terra"
+ }
+]

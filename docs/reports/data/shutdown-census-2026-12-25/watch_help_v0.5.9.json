@@ -1,0 +1,25 @@
+{
+ "what": "What `modelpin watch` says about itself and the Python version the package asks for, copied unchanged from two files as they are at tag v0.5.9.",
+ "source_tag": "v0.5.9",
+ "source_git_blobs": {
+  "modelpin/cli.py": "311f87cb2bc5c906abde1c826436b41d9b6d510d",
+  "pyproject.toml": "8234f11d7adaa3a5e26f83db884cdcd81cd4b6d4"
+ },
+ "version": "0.5.9",
+ "requires_python": ">=3.11",
+ "watch_docstring": [
+  "Which of the models this repo depends on are retiring, when, and what to check next.",
+  "",
+  "Reads the sourced registry shipped with this version (or --registry); never the network.",
+  "Every date printed carries the vendor page it was read from and the day it was read.",
+  "",
+  "Exit codes: 0 every declared model is known and active; 1 a declared model is inside its",
+  "notice window or already retired; 3 a declared model is unknown to the registry (unknown",
+  "is not a clearance); 4 nothing is declared, or the registry could not be read."
+ ],
+ "watch_option_help": {
+  "--registry": "A models.json newer than the one shipped with this version. A path; the CLI never fetches.",
+  "--scan": "Also read model ids from this repository's source (walks the tree; off by default).",
+  "--json": "Machine-readable JSON on stdout; notes go to stderr."
+ }
+}
