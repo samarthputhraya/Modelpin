@@ -441,18 +441,40 @@ and one sampling setting. `temperature` 0, 0.1, 0.3 and 0.7 and `top_p` 0.1 retu
   It is cut from the record of a run of ten requests: the other four, sent for another question,
   are left out, and so is the text of the one answer. Nothing else was changed.
 - `probe_sampling.py` is not the script that sent them. That one also sent the other four and is
-  not published. This one was written for this folder and sends the same six bodies. It has not
+  not published. It imported `truststore`, like the scripts in the table above, and looked at the
+  server's certificate on a separate connection just before it sent, not on the one that carried
+  the requests. The script here checks the connection it sends on. It was written for this folder and sends the same six bodies. It has not
   been run with a key. `python probe_sampling.py selftest` tests, with no key and no network,
   what it takes out of error text. The verifier compares the bodies the script holds with the
   ones in the file.
 
 Not counted by the Report
-`[M: totals.json, requests_of_26_december_the_report_does_not_count]`: at least 55 more requests
-to `gpt-6-luna` on that day. 4 are the others of that run. 48 are replays in a run of
-`modelpin check` (8 scenarios, 6 runs each), which sends this model no `temperature` and no
-`top_p`; a replay that calls tools sends more than one request. 3 got HTTP 429, so they say
-nothing about what was sent. None of them contradicts an answer the Report gives. This is not a
-log of that day; there may be others.
+`[M: totals.json, requests_of_26_december_the_report_does_not_count]`: at least 59 more requests
+to `gpt-6-luna` on that day.
+
+- 4 are the others of that run. One sent `temperature` 0.1 and `max_completion_tokens` 64 with no
+  `reasoning_effort`, on another prompt, and got the same error as the row for 0.1. One sent
+  `max_tokens` and got the same message as on 29 November. One was refused for a field this
+  Report does not discuss. One sent neither sampling setting and returned 200.
+- 48 are replays in a run of `modelpin check` from `gpt-4o` on `examples/suite` (8 scenarios, 6
+  runs each), with Modelpin 0.5.10 before its release and `gpt-6.1-terra` as the judge. It printed
+  `OK 8 scenario(s) unchanged`. 6 runs a side can miss a change that shows only in some answers.
+- 4 are replays in a trial of that run just before it (2 of the scenarios, 2 runs each). Its
+  report says that it could not have reported a regression at that run count.
+- 3 got HTTP 429 because our own project had reached its spending limit, so they say nothing
+  about what was sent.
+
+All 52 replays have an answer on record. The scenarios set `temperature` 0. The adapter
+(`_build_request` in `modelpin/providers/openai.py`) sends this model no `temperature` and no
+`top_p`, and `reasoning_effort: "none"` only with tools. The run records hold the effort of each
+replay (`"none"` on 20, none sent on 32) and not the request body, so the missing `temperature`
+is read from the code. A replay that calls tools sends more than one request. None of the answers
+on record contradicts one the Report gives. This is not a log of that day; there may be others.
+
+`[A]` On 20 December 2026 we posted, on another project's pull request, that 12 calls to
+`gpt-6-luna` with `temperature` 0 succeeded. They went through that project's SDK, on a branch that
+sets `reasoning_effort` to `"none"` for such a call. No output was kept, so this rests on the
+comment and on that branch's code. The Report does not count them.
 
 ## 9. How the public tables were cut
 

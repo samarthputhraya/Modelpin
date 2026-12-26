@@ -151,6 +151,8 @@
   "what": "Requests to gpt-6-luna on 26 December 2026 that the Report does not count.",
   "others_in_the_run_of_the_six": 4,
   "replays_in_a_run_of_modelpin_check": 48,
+  "scenarios_that_run_reported_unchanged": 8,
+  "replays_in_a_trial_before_it": 4,
   "answered_with_http_429": 3,
   "read_on": "2026-12-26"
  },

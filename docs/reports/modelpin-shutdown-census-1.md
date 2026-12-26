@@ -1,7 +1,8 @@
 # The Modelpin Shutdown Census #1: Nine OpenAI Model Ids Before 14 January 2027
 
 **Dates.** `[M]` The census read its repositories on **25 December 2026**. The requests to
-`gpt-6-luna` were sent on **29 November 2026**, and six more on **26 December 2026**. `[S]`
+`gpt-6-luna` that this page counts were sent on **29 November 2026**, and six more on
+**26 December 2026**. `[S]`
 OpenAI's deprecations page was read on 25 December 2026. This page was written on
 26 December 2026. Those dates are load-bearing: read every number here as *"on these
 repositories, under these rules, on that day."*
@@ -65,7 +66,7 @@ returned 200 in 41 of 41 requests on the same day.
 added: `temperature` 0, 0.1, 0.3 and 0.7 and `top_p` 0.1 returned HTTP 400, and `temperature` 1
 returned 200 (1 request each; item 6 of the checklist).
 
-From 29 November this page counts 88 requests to `gpt-6-luna` (8 single requests and two sets of
+Of the requests of 29 November this page counts 88 to `gpt-6-luna` (8 single requests and two sets of
 40) and 41 to `gpt-4o`, all sent 27 days before this page was written. They are not all we sent
 that day: at least 162 more went to `gpt-6-luna`: 40 replays in a recording for this repository's own
 check, 40 replays in a run of that check on GitHub the same day, and 82 requests in a
@@ -73,7 +74,7 @@ comparison we posted on one project's public issue tracker. A replay that calls 
 more than one request, so the true number is higher. `[A]` Two earlier comments of ours on that tracker report 34
 beyond those; no record of them is in this repository, so that count rests on the comments'
 own words. None of them contradicts an answer on this page. The six of 26 December are counted
-apart from the 88; at least 55 more went to `gpt-6-luna` that day.
+apart from the 88; at least 59 more went to `gpt-6-luna` that day.
 [What we ran](#what-we-ran-so-you-can-check-it) lists the ones counted here, and
 [the checklist](#what-to-check-in-your-own-code) turns them into things to look for.
 
@@ -253,8 +254,8 @@ also quotes runs it does not count, and says so. Each item says what we saw and 
    their own value. `temperature` 1 returned 200 (1 request). `top_p` 0.1 returned HTTP 400
    (1 request): *"With this reasoning effort, omit the listed fields to keep the model's defaults
    or use {"top_p": 1}. An explicit 'top_p' of 1 can differ from the model default."* So each of
-   the 5 refusals rests on one request. Two other ways returned 200 on 29 November 2026: a
-   request with neither setting and no `reasoning_effort` (41 of 41), and one with `temperature`
+   the 5 refusals rests on one request. Two other ways returned 200 on 29 November 2026,
+   on other prompts: a request with neither setting and no `reasoning_effort` (41 of 41), and one with `temperature`
    0.7 and `reasoning_effort: "none"` (40 of 40). The second is a change of its own: see item 4.
    This page counts no request with `top_p` 1, and none with `top_p` and `"none"`.
 
@@ -380,10 +381,18 @@ This list is what we found on 26 December 2026, not a log of that day: there may
 | `temperature` 1 | 1 | 200 |
 | `top_p` 0.1 | 1 | 400, unsupported parameter |
 
-`[M]` Not counted on this page, to `gpt-6-luna` on the same day: at least 55. Of these, 4 were
-sent in the same run for another question, 48 are replays in a run of `modelpin check`, and 3
-got HTTP 429 and measured nothing. A replay that calls tools sends more than one request, so the
-true number is higher. None of them contradicts an answer on this page. There may be others.
+`[M]` Not counted on this page, to `gpt-6-luna` on the same day: at least 59. Of these, 4 were
+sent in the same run for another question; one of the 4 sent `temperature` 0.1 with no
+`reasoning_effort`, on another prompt, and got the same 400 as in the table. 52 are replays in two
+runs of `modelpin check` from `gpt-4o` on this repository's example scenarios: 48 in one run (8
+scenarios, 6 runs each) and 4 in a trial just before it (2 scenarios, 2 runs each). The run of 48
+reported no change on the 8 scenarios. A run of that size can miss a change that shows only in
+some answers, and this page draws nothing from it. The trial was too small to report a change.
+Those scenarios set `temperature` 0; Modelpin's code leaves that out for this model, and the run
+records do not hold the request bodies, so that is read from the code. 3 got HTTP 429 because our
+own project had reached its spending limit, and measured nothing. A replay that calls tools sends
+more than one request, so the true number is higher. None of the answers on record contradicts one
+on this page. There may be others.
 
 ---
 
@@ -475,7 +484,8 @@ need would identify repositories, hold other people's text or are not in this re
   the 5 wrong answers left out;
 - the 40 replays of the run on GitHub Actions, and the 82 and the 34, that this page does not
   count;
-- the 4, the 48 and the 3 requests of 26 December that this page does not count.
+- the 4, the 52 and the 3 requests of 26 December that this page does not count, and what the run
+  of 48 reported.
 
 They are in `totals.json`, next to the file counts that `METHODS.md` quotes. For these the
 script checks only that the page quotes them as that file gives them; from the counts in item 4

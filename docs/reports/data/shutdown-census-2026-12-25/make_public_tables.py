@@ -22,8 +22,8 @@ who runs `census.py` gets tables of the same shape and can.
                      gh run view 46219983485 --log
   <december dir>     of 26 December 2026: sampling.json, the ten requests of one run, six of which
                      are published; and, only to count what the Report leaves out, check.json,
-                     the record of a run of `modelpin check`, and refused.json, three requests
-                     that got HTTP 429
+                     the record of a run of `modelpin check`, pilot.json, the record of a trial of
+                     that run just before it, and refused.json, three requests that got HTTP 429
   <page.html>        OpenAI's deprecations page as saved on 25 December 2026
   <release dir>      data/models.json, modelpin/cli.py and pyproject.toml as they are at tag
                      v0.5.9: git show v0.5.9:<path>
@@ -563,8 +563,9 @@ def cut_sampling(december: Path, out: Path) -> dict:
     """The six requests of 26 December 2026 with one sampling setting each, and a count of the rest.
 
     sampling.json holds the ten requests of one run. The six are published as they were recorded,
-    without the text of the answer. The other four were sent for another question. check.json and
-    refused.json hold the other requests to gpt-6-luna of that day that we have a record of.
+    without the text of the answer. The other four were sent for another question. check.json,
+    pilot.json and refused.json hold the other requests to gpt-6-luna of that day that we have a
+    record of.
     """
 
     def load(name: str):
@@ -580,18 +581,25 @@ def cut_sampling(december: Path, out: Path) -> dict:
     path.write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {path.name}: {len(kept)} rows")
 
-    replays = [r for runs in load("check.json")["candidate_runs"].values() for r in runs]
+    check = load("check.json")
+    replays = [r for runs in check["candidate_runs"].values() for r in runs]
+    trial = [r for runs in load("pilot.json")["candidate_runs"].values() for r in runs]
     refused = load("refused.json")
+    both = replays + trial
     if (
-        {r["model_id"] for r in replays} | {r["sent"]["model"] for r in refused} != {"gpt-6-luna"}
-        or {str(r["ts"])[:10] for r in replays} | {r["at"][:10] for r in refused} != {"2026-12-26"}
+        {r["model_id"] for r in both} | {r["sent"]["model"] for r in refused} != {"gpt-6-luna"}
+        or {str(r["ts"])[:10] for r in both} | {r["at"][:10] for r in refused} != {"2026-12-26"}
         or {r["status"] for r in refused} != {429}
     ):
-        sys.exit("check.json or refused.json is not the record of 26 December 2026")
+        sys.exit("check.json, pilot.json or refused.json is not the record of 26 December 2026")
     return {
         "what": "Requests to gpt-6-luna on 26 December 2026 that the Report does not count.",
         "others_in_the_run_of_the_six": others,
         "replays_in_a_run_of_modelpin_check": len(replays),
+        "scenarios_that_run_reported_unchanged": sum(
+            r["verdict"] == "unchanged" for r in check["results"]
+        ),
+        "replays_in_a_trial_before_it": len(trial),
         "answered_with_http_429": len(refused),
         "read_on": "2026-12-26",
     }

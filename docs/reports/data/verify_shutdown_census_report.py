@@ -709,8 +709,8 @@ check(
 
 says("The census read its repositories on 25 December 2026.")
 says(
-    f"The requests to gpt-6-luna were sent on {long_date(REQUESTS_DAY)}, and six more on "
-    f"{long_date(SAMPLING_DAY)}."
+    f"The requests to gpt-6-luna that this page counts were sent on {long_date(REQUESTS_DAY)}, and "
+    f"six more on {long_date(SAMPLING_DAY)}."
 )
 says(
     f"OpenAI's deprecations page was read on {long_date(CENSUS_DAY)}. This page was written on "
@@ -749,7 +749,7 @@ says(
 )
 says(f"returned 200 in {no_tools_no_effort_200} of {no_tools_no_effort_200} requests", opening)
 says(
-    f"From 29 November this page counts {luna_all} requests to gpt-6-luna ({singles} single "
+    f"Of the requests of 29 November this page counts {luna_all} to gpt-6-luna ({singles} single "
     f"requests and two sets of 40) and {gpt4o_all} to gpt-4o, all sent {age} days before this page "
     "was written.",
     opening,
@@ -1126,15 +1126,18 @@ check("refused and accepted", (refusals_26, len(accepted_t)), (5, 1))
 december = totals["requests_of_26_december_the_report_does_not_count"]
 others_26 = december["others_in_the_run_of_the_six"]
 replays_26 = december["replays_in_a_run_of_modelpin_check"]
+trial_26 = december["replays_in_a_trial_before_it"]
+unchanged_26 = december["scenarios_that_run_reported_unchanged"]
 limited_26 = december["answered_with_http_429"]
-left_out_26 = others_26 + replays_26 + limited_26
+left_out_26 = others_26 + replays_26 + trial_26 + limited_26
 check(
-    "not counted: others of that run, replays of modelpin check, HTTP 429",
-    (others_26, replays_26, limited_26),
-    (4, 48, 3),
+    "not counted: others of that run, replays of modelpin check, of its trial, HTTP 429",
+    (others_26, replays_26, trial_26, limited_26),
+    (4, 48, 4, 3),
     "carried",
 )
-check("not counted on 26 December: in all", left_out_26, 55)
+check("scenarios the run of modelpin check reported unchanged", unchanged_26, 8, "carried")
+check("not counted on 26 December: in all", left_out_26, 59)
 
 gpt4o_with_temperature = [
     r for r in by_setting["gpt-4o"] if "temperature" in r["sent_keys"].split(",")
@@ -1177,8 +1180,8 @@ says(
     checklist,
 )
 says(
-    "Two other ways returned 200 on 29 November 2026: a request with neither setting and no "
-    f"reasoning_effort ({no_tools_no_effort_200} of {no_tools_no_effort_200}), and one with "
+    "Two other ways returned 200 on 29 November 2026, on other prompts: a request with neither "
+    f"setting and no reasoning_effort ({no_tools_no_effort_200} of {no_tools_no_effort_200}), and one with "
     f"temperature {carried['chat_runs_temperature']} and reasoning_effort: \"none\" "
     f"({len(with_temperature)} of {len(by_setting['gpt-6-luna:none'])}). The second is a change of "
     "its own: see item 4. This page counts no request with top_p 1, and none with top_p and "
@@ -1215,10 +1218,22 @@ table_26 = " ".join(
 says(f"| Sampling setting | Requests | Answer | |---|---|---| {table_26} [M] Not counted", ran)
 says(
     f"Not counted on this page, to gpt-6-luna on the same day: at least {left_out_26}. Of these, "
-    f"{others_26} were sent in the same run for another question, {replays_26} are replays in a run "
-    f"of modelpin check, and {limited_26} got HTTP 429 and measured nothing. A replay that calls "
-    "tools sends more than one request, so the true number is higher. None of them contradicts an "
-    "answer on this page. There may be others.",
+    f"{others_26} were sent in the same run for another question; one of the {others_26} sent "
+    "temperature 0.1 with no reasoning_effort, on another prompt, and got the same 400 as in the "
+    f"table. {replays_26 + trial_26} are replays in two runs of modelpin check from gpt-4o on this "
+    f"repository's example scenarios: {replays_26} in one run (8 scenarios, 6 runs each) and "
+    f"{trial_26} in a trial just before it (2 scenarios, 2 runs each). The run of {replays_26} "
+    f"reported no change on the {unchanged_26} scenarios.",
+    ran,
+)
+says(
+    "A run of that size can miss a change that shows only in some answers, and this page draws "
+    "nothing from it. The trial was too small to report a change. Those scenarios set temperature "
+    "0; Modelpin's code leaves that out for this model, and the run records do not hold the "
+    f"request bodies, so that is read from the code. {limited_26} got HTTP 429 because our own "
+    "project had reached its spending limit, and measured nothing. A replay that calls tools sends "
+    "more than one request, so the true number is higher. None of the answers on record "
+    "contradicts one on this page. There may be others.",
     ran,
 )
 says(
@@ -1977,8 +1992,8 @@ says(
     reproduce,
 )
 says(
-    f"- the {others_26}, the {replays_26} and the {limited_26} requests of 26 December that this "
-    "page does not count.",
+    f"- the {others_26}, the {replays_26 + trial_26} and the {limited_26} requests of 26 December "
+    f"that this page does not count, and what the run of {replays_26} reported.",
     reproduce,
 )
 says(
@@ -2172,9 +2187,15 @@ for fragment in (
     f"no reasoning_effort and one sampling setting. temperature {refused_list} and top_p "
     f"{refused_p_list} returned HTTP 400; temperature {accepted_list} returned 200. That is one "
     f"request for each value, all {six} at {sampling[0]['at'][11:16]} UTC.",
-    f"at least {left_out_26} more requests to gpt-6-luna on that day. {others_26} are the others of "
-    f"that run. {replays_26} are replays in a run of modelpin check (8 scenarios, 6 runs each)",
-    f"{limited_26} got HTTP 429, so they say nothing about what was sent.",
+    f"at least {left_out_26} more requests to gpt-6-luna on that day. - {others_26} are the others "
+    "of that run.",
+    f"- {replays_26} are replays in a run of modelpin check from gpt-4o on examples/suite (8 "
+    "scenarios, 6 runs each)",
+    f"It printed OK {unchanged_26} scenario(s) unchanged.",
+    f"- {trial_26} are replays in a trial of that run just before it (2 of the scenarios, 2 runs "
+    "each).",
+    f"- {limited_26} got HTTP 429 because our own project had reached its spending limit, so they "
+    "say nothing about what was sent.",
     "No model was called to find the matches:",
     "An AI model labelled the 40 lines and the 60 repositories (sections 6 and 7); no other judge "
     "was used.",
