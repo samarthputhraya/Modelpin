@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.10] - 2026-12-28
+
 ### Added
 
 - **A weekly `modelpin watch` job in two files, with no API key.** The README has a new section,
@@ -2468,7 +2470,8 @@ not the exit code.
   opinion-framed Markdown + JSON report.
 - BYO-key throughout, with key-shaped-secret scrubbing on all output.
 
-[Unreleased]: https://github.com/samarthputhraya/modelpin/compare/v0.5.9...HEAD
+[Unreleased]: https://github.com/samarthputhraya/modelpin/compare/v0.5.10...HEAD
+[0.5.10]: https://github.com/samarthputhraya/modelpin/compare/v0.5.9...v0.5.10
 [0.5.9]: https://github.com/samarthputhraya/modelpin/compare/v0.5.8...v0.5.9
 [0.5.8]: https://github.com/samarthputhraya/modelpin/compare/v0.5.7...v0.5.8
 [0.5.7]: https://github.com/samarthputhraya/modelpin/compare/v0.5.6...v0.5.7

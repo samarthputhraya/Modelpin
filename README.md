@@ -107,7 +107,7 @@ Python 3.11 or newer.
 
 ```bash
 pip install "modelpin[providers]"      # or: pipx install "modelpin[providers]"
-modelpin version                        # -> modelpin 0.5.9
+modelpin version                        # -> modelpin 0.5.10
 ```
 
 The `providers` extra installs the OpenAI, Anthropic and Google SDKs. Plain `pip install modelpin`
@@ -345,7 +345,7 @@ What it does not do:
   or fine-tuned ids. Of text-to-speech, transcription, realtime and audio ids, as of
   25 Dec 2026 it holds only 32: the 25 that OpenAI's deprecations page listed that day with a
   shutdown date still to come, 6 more ids that page names as replacements for them, and one
-  Google audio id. The 31 OpenAI ones ship in releases after 0.5.9; 0.5.9 reports them as
+  Google audio id. The 31 OpenAI ones ship from 0.5.10 on; earlier releases report them as
   unknown, which fails the job. For these 32 `modelpin watch` suggests no check, because
   Modelpin compares chat behaviour, and `--scan` does not find 19 of them in source (`tts-1`,
   `whisper-1` and `gpt-realtime`, for example), so put them on the list. Some other current ids
