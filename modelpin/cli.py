@@ -1773,8 +1773,8 @@ def _watch(
                         else f"the source still names {r.id}; change it to the model your app "
                         "runs now"
                     )
-                    if r.days_remaining is not None and r.days_remaining >= 0:
-                        due = "today" if r.days_remaining == 0 else "still ahead"
+                    due = _shutdown_not_past(r.days_remaining)
+                    if due is not None:
                         hint = (
                             f"no baseline in {store_dir}; {r.id} is listed as retired, its "
                             f"shutdown date {due}: if it still answers, run modelpin baseline "
@@ -1837,6 +1837,20 @@ def _watch(
         raise typer.Exit(code)
 
 
+def _shutdown_not_past(days: Optional[int]) -> Optional[str]:
+    """For an id listed as retired: "today" or "still ahead" while its shutdown date has not
+    passed, else None. `watch` and `init` both ask this, so they give the same advice.
+
+    MP-488. `effective_status` calls an id retired from its shutdown date on, that day
+    included, and the registry does not say at what hour an id stops answering. `[M]
+    2026-12-26`, with the day pinned to 2027-01-14, `init` said a baseline of `gpt-4o` "can no
+    longer be recorded" while `watch` said "if it still answers, run modelpin baseline".
+    """
+    if days is None or days < 0:
+        return None
+    return "today" if days == 0 else "still ahead"
+
+
 def _retirement_note(model_id: str) -> Optional[str]:
     """MP-313. One line when the model `init` just configured is retiring, or already gone.
 
@@ -1869,12 +1883,20 @@ def _retirement_note(model_id: str) -> Optional[str]:
         # shut down". `[M] 2026-12-26` for `gemini-2.5-flash` this note said "was shut down
         # on 2026-12-01" and sent the reader to `watch`, whose registry note says the id still
         # answers, from a different model.
-        when = f" (shutdown date {entry.retired_at})" if entry.retired_at else ""
-        head = f"{model_id} is listed as retired{when}"
-        head += ", so a baseline of that model can no longer be recorded." if is_chat else "."
+        due = _shutdown_not_past(days_remaining(entry))
+        if is_chat and due is not None:
+            head = (
+                f"{model_id} is listed as retired, its shutdown date {due} "
+                f"({entry.retired_at}): if it still answers, record its baseline now."
+            )
+        else:
+            when = f" (shutdown date {entry.retired_at})" if entry.retired_at else ""
+            head = f"{model_id} is listed as retired{when}"
+            head += ", so a baseline of that model can no longer be recorded." if is_chat else "."
     elif entry.retired_at is not None:
+        # Never "today": from its shutdown date on, `effective_status` calls the row retired.
         days = days_remaining(entry)
-        in_days = "today" if days == 0 else f"in {days} day{'' if days == 1 else 's'}"
+        in_days = f"in {days} day{'' if days == 1 else 's'}"
         head = f"{model_id} is due to retire on {entry.retired_at}, {in_days}."
         if is_chat:
             head += " Record its baseline before then: after that date nobody can."
@@ -1916,13 +1938,17 @@ def _modality_if_not_chat(model_id: str) -> Optional[str]:
     return entry.modality
 
 
-def _retired_successor(model_id: str) -> Optional[str]:
-    """For a model listed as retired (by its status, or by a shutdown date that has arrived):
-    its named replacement, or "" when the vendor names none. None when the model is not listed
-    as retired or is unknown (MP-316). Listed as retired does not mean the id is silent: a
-    vendor may re-route it to a newer model, and then it still answers, from that one (MP-485)."""
+def _retired_step(model_id: str) -> Optional[str]:
+    """The step `init` lists before `baseline` for a model listed as retired (by its status,
+    or by a shutdown date that has arrived), else None; None too for a model it doesn't know
+    (MP-316).
+
+    Listed as retired does not mean the id is silent: a vendor may re-route it to a newer
+    model, and then it still answers, from that one (MP-485). While the shutdown date is today
+    or still ahead the id may still answer as itself, so the step says to go on now if it
+    does (MP-488)."""
     from modelpin.models import ModelStatus
-    from modelpin.watcher import effective_status, get_model
+    from modelpin.watcher import days_remaining, effective_status, get_model
 
     try:
         entry = get_model(model_id)
@@ -1930,7 +1956,18 @@ def _retired_successor(model_id: str) -> Optional[str]:
         return None
     if entry is None or effective_status(entry) is not ModelStatus.retired:
         return None
-    return entry.replacement_id or ""
+    named = f" (its vendor names {entry.replacement_id})" if entry.replacement_id else ""
+    where = f"`models:` in modelpin.yaml at the model your app runs now{named}"
+    due = _shutdown_not_past(days_remaining(entry))
+    if due is not None:
+        return (
+            f"{model_id} is listed as retired, its shutdown date {due}: if it still answers, "
+            f"go on now; if not, first point {where}."
+        )
+    return (
+        f"Point {where}: {model_id} is listed as retired, so a baseline of the old model can no "
+        "longer be recorded."
+    )
 
 
 def _from_shutdown(model_id: str) -> Optional[Shutdown]:
@@ -2171,13 +2208,8 @@ def init(
                 "Set `models:` in modelpin.yaml to the model your app calls; "
                 f"{_rich_escape(setup.model)} is only a placeholder."
             )
-        elif setup is not None and (successor := _retired_successor(setup.model)) is not None:
-            named = f" (its vendor names {_rich_escape(successor)})" if successor else ""
-            steps.append(
-                f"Point `models:` in modelpin.yaml at the model your app runs now{named}: "
-                f"{_rich_escape(setup.model)} is listed as retired, so a baseline of the old "
-                "model can no longer be recorded."
-            )
+        elif setup is not None and (retired_step := _retired_step(setup.model)) is not None:
+            steps.append(_rich_escape(retired_step))
         # Two separate ways the next command can fail before it spends anything, and the SDK
         # one comes first: a key is no use without the library that sends it. `[M]`
         # `pip install modelpin` + `modelpin init` used to promise "credentials are already
