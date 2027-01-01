@@ -11,6 +11,34 @@ from typing import Iterable, Protocol
 
 from modelpin.config import DEFAULT_CONFIG_FILE
 from modelpin.storage import STORE_DIRNAME
+from modelpin.watcher.registry import SEED_MODELS
+
+#: MP-484. Every speech, transcription, realtime and audio id the registry holds, aliases
+#: included. `[M] 2026-12-26` the scan found 13 of OpenAI's 26 dated ones: the OpenAI pattern
+#: below needs a digit after `gpt-`, and `tts-1` and `whisper-1` belong to no family here. An
+#: app that calls only `tts-1` was told all was well days before that id shuts down. Exact ids
+#: from the registry, not a wider pattern: `gpt-realtime-client` and `gpt-audio-player` are
+#: ordinary package names. An id `watch` has no row for is one it could not date anyway.
+_AUDIO_IDS = frozenset(
+    name
+    for row in SEED_MODELS
+    if row.get("modality") == "audio"
+    for name in (row["id"], *row.get("aliases", ()))
+)
+#: The ones that carry no vendor family (`tts-1`, `tts-1-hd`, `whisper-1`). They are ordinary
+#: words with a number after them, so they count only where a bare `o3` does.
+_SHORT_AUDIO_IDS = frozenset(i for i in _AUDIO_IDS if not i.startswith(("gpt-", "gemini-")))
+
+
+def _exactly(ids: Iterable[str]) -> re.Pattern[str]:
+    """A pattern for these ids and no longer name around them: not `my-tts-1`, `tts-1.5` or
+    `gpt-realtime-client`. A dot that ends a sentence is allowed after an id."""
+    names = "|".join(re.escape(i) for i in sorted(ids, key=lambda i: (-len(i), i)))
+    return re.compile(rf"(?<![\w.\-])(?:{names})(?![\w\-]|\.\w)")
+
+
+_AUDIO = _exactly(_AUDIO_IDS - _SHORT_AUDIO_IDS)
+_SHORT_AUDIO = _exactly(_SHORT_AUDIO_IDS)
 
 #: The o-series numbers that actually exist. `[M] 2026-08-29` the pattern was `o[0-9]`,
 #: which matched **`o2`** at `rich/_emoji_codes.py:3381`, whose content is `"o2": "\U0001f17e"`
@@ -127,6 +155,8 @@ MODEL_PATTERNS: list[_Pattern] = [
     re.compile(r"(?i)\b(?:codestral|ministral|magistral|devstral|pixtral)-[\w.\-]+\b"),
     re.compile(r"(?i)\bgrok-[0-9][\w.\-]*\b"),
     re.compile(r"(?i)\bkimi-k[0-9][\w.\-]*\b"),
+    _AUDIO,
+    _SHORT_AUDIO,
 ]
 
 #: A lowercase substring every `MODEL_PATTERNS` match contains -- a line holding none of them
@@ -149,6 +179,7 @@ _FAMILY_KEYS = (
     "gemma",
     "grok-",
     "kimi-",
+    *sorted(_SHORT_AUDIO_IDS),
 )
 
 #: OpenRouter / HuggingFace organisations whose `org/` prefix is part of the id a router
@@ -716,6 +747,8 @@ def _models_in(line: str) -> list[tuple[str, int]]:
             vendor = _VENDOR_PREFIX.search(line[max(0, start - _CONTEXT_WINDOW) : start])
             if vendor:
                 start -= len(vendor.group(0))
+            if pat is _SHORT_AUDIO and not _o_series_in_context(line, start):
+                continue
             spans.append((start, end, line[start:end]))
     # MP-242. `[M] 2026-09-09` This compared every span with every other span on the line --
     # O(S^2) -- and a minified bundle is ONE enormous line. Minifiers emit `o1`/`o3`/`o4` as
