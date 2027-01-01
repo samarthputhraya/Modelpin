@@ -1,0 +1,92 @@
+{
+ "what": "The entries of Modelpin's registry that the nine ids resolve to, copied unchanged from data/models.json as it is at tag v0.5.9.",
+ "source_file": "data/models.json",
+ "source_tag": "v0.5.9",
+ "source_git_blob": "aa1029b9ce35f8fe23c37e66ec5bb0618b507ddf",
+ "entries_in_the_registry_at_that_tag": 112,
+ "resolves_to": {
+  "gpt-4.1": "gpt-4.1-2025-04-14",
+  "gpt-4.1-2025-04-14": "gpt-4.1-2025-04-14",
+  "gpt-4.1-mini": "gpt-4.1-mini-2025-04-14",
+  "gpt-4.1-mini-2025-04-14": "gpt-4.1-mini-2025-04-14",
+  "gpt-4o": "gpt-4o-2024-08-06",
+  "gpt-4o-2024-08-06": "gpt-4o-2024-08-06",
+  "gpt-4o-2024-11-20": "gpt-4o-2024-11-20",
+  "gpt-4o-mini": "gpt-4o-mini-2024-07-18",
+  "gpt-4o-mini-2024-07-18": "gpt-4o-mini-2024-07-18"
+ },
+ "models": [
+  {
+   "id": "gpt-4.1-2025-04-14",
+   "provider": "openai",
+   "family": "gpt-4.1",
+   "status": "deprecated",
+   "deprecated_at": "2026-10-14",
+   "retired_at": "2027-01-14",
+   "replacement_id": "gpt-6-luna",
+   "aliases": [
+    "gpt-4.1"
+   ],
+   "source_url": "https://developers.openai.com/api/docs/deprecations",
+   "fetched_at": "2026-12-03",
+   "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we notified developers using certain GPT-4 series models of their deprecation and removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4.1 (gpt-4.1-2025-04-14)', recommended replacement gpt-6-luna. 'Fine-tuned versions of these models follow the same shutdown schedule as their underlying base models.' Until 2026-11-05 this entry was active, read from the gpt-4.1 model page, which names it the default snapshot for the gpt-4.1 alias on 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. Read 2026-11-29: the deprecations page's row lists only the dated snapshot id, not gpt-4.1, and the page names the Models API's shutdown_date field for monitoring shutdowns programmatically; GET /v1/models/gpt-4.1 returned shutdown_date 2027-01-14 for gpt-4.1 itself, and GET /v1/models listed the same."
+  },
+  {
+   "id": "gpt-4.1-mini-2025-04-14",
+   "provider": "openai",
+   "family": "gpt-4.1",
+   "status": "deprecated",
+   "deprecated_at": "2026-10-14",
+   "retired_at": "2027-01-14",
+   "replacement_id": "gpt-6-luna",
+   "aliases": [
+    "gpt-4.1-mini"
+   ],
+   "source_url": "https://developers.openai.com/api/docs/deprecations",
+   "fetched_at": "2026-12-03",
+   "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we notified developers using certain GPT-4 series models of their deprecation and removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4.1 mini (gpt-4.1-mini-2025-04-14)', recommended replacement gpt-6-luna. 'Fine-tuned versions of these models follow the same shutdown schedule as their underlying base models.' Until 2026-11-05 this entry was active, read from the gpt-4.1-mini model page, which names it the default snapshot for the gpt-4.1-mini alias on 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. Read 2026-11-29: the deprecations page's row lists only the dated snapshot id, not gpt-4.1-mini, and the page names the Models API's shutdown_date field for monitoring shutdowns programmatically; GET /v1/models/gpt-4.1-mini returned shutdown_date 2027-01-14 for gpt-4.1-mini itself, and GET /v1/models listed the same."
+  },
+  {
+   "id": "gpt-4o-2024-08-06",
+   "provider": "openai",
+   "family": "gpt-4o",
+   "status": "deprecated",
+   "deprecated_at": "2026-10-14",
+   "retired_at": "2027-01-14",
+   "replacement_id": "gpt-6-luna",
+   "aliases": [
+    "gpt-4o"
+   ],
+   "source_url": "https://developers.openai.com/api/docs/deprecations",
+   "fetched_at": "2026-12-03",
+   "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we notified developers using certain GPT-4 series models of their deprecation and removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20)', recommended replacement gpt-6-luna. 'Fine-tuned versions of these models follow the same shutdown schedule as their underlying base models.' Until 2026-11-05 this entry was active, read from the gpt-4o model page, which names it the default snapshot for the gpt-4o alias on 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. Read 2026-11-29: the deprecations page's row lists only dated snapshot ids, not gpt-4o, and the page names the Models API's shutdown_date field for monitoring shutdowns programmatically; GET /v1/models/gpt-4o returned shutdown_date 2027-01-14 for gpt-4o itself, and GET /v1/models listed the same."
+  },
+  {
+   "id": "gpt-4o-2024-11-20",
+   "provider": "openai",
+   "family": "gpt-4o",
+   "status": "deprecated",
+   "deprecated_at": "2026-10-14",
+   "retired_at": "2027-01-14",
+   "replacement_id": "gpt-6-luna",
+   "source_url": "https://developers.openai.com/api/docs/deprecations",
+   "fetched_at": "2026-12-03",
+   "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we notified developers using certain GPT-4 series models of their deprecation and removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20)', recommended replacement gpt-6-luna. 'Fine-tuned versions of these models follow the same shutdown schedule as their underlying base models.' Until 2026-11-05 this entry was active, read from its model page on 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged."
+  },
+  {
+   "id": "gpt-4o-mini-2024-07-18",
+   "provider": "openai",
+   "family": "gpt-4o-mini",
+   "status": "deprecated",
+   "deprecated_at": "2026-10-14",
+   "retired_at": "2027-01-14",
+   "replacement_id": "gpt-6-luna",
+   "aliases": [
+    "gpt-4o-mini"
+   ],
+   "source_url": "https://developers.openai.com/api/docs/deprecations",
+   "fetched_at": "2026-12-03",
+   "notes": "Section '2026-10-14: GPT-4 series model deprecations': 'On October 14, 2026, we notified developers using certain GPT-4 series models of their deprecation and removal from the API on January 14, 2027.' Row: shutdown January 14, 2027, 'GPT-4o mini (gpt-4o-mini-2024-07-18)', recommended replacement gpt-6-luna. 'Fine-tuned versions of these models follow the same shutdown schedule as their underlying base models.' Until 2026-11-05 this entry was active, read from the gpt-4o-mini model page, which names it the default snapshot for the gpt-4o-mini alias on 2026-09-18. Re-read 2026-11-27 and 2026-12-03 from the raw page: dates and replacement unchanged. Read 2026-11-29: the deprecations page's row lists only the dated snapshot id, not gpt-4o-mini, and the page names the Models API's shutdown_date field for monitoring shutdowns programmatically; GET /v1/models/gpt-4o-mini returned shutdown_date 2027-01-14 for gpt-4o-mini itself, and GET /v1/models listed the same."
+  }
+ ]
+}

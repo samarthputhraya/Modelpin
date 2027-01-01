@@ -1,0 +1,162 @@
+[
+ {
+  "at": "2026-12-26T07:45:05+00:00",
+  "label": "temperature 0",
+  "sent": {
+   "model": "gpt-6-luna",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Reply with the word ok."
+    }
+   ],
+   "max_completion_tokens": 64,
+   "temperature": 0
+  },
+  "status": 400,
+  "error": {
+   "type": "invalid_request_error",
+   "code": "unsupported_value",
+   "param": "temperature",
+   "message": "Unsupported value: 'temperature' does not support 0 with this model. Only the default (1) value is supported."
+  },
+  "finish_reason": null,
+  "served": null,
+  "usage": null
+ },
+ {
+  "at": "2026-12-26T07:45:06+00:00",
+  "label": "temperature 0.1",
+  "sent": {
+   "model": "gpt-6-luna",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Reply with the word ok."
+    }
+   ],
+   "max_completion_tokens": 64,
+   "temperature": 0.1
+  },
+  "status": 400,
+  "error": {
+   "type": "invalid_request_error",
+   "code": "unsupported_value",
+   "param": "temperature",
+   "message": "Unsupported value: 'temperature' does not support 0.1 with this model. Only the default (1) value is supported."
+  },
+  "finish_reason": null,
+  "served": null,
+  "usage": null
+ },
+ {
+  "at": "2026-12-26T07:45:06+00:00",
+  "label": "temperature 0.3",
+  "sent": {
+   "model": "gpt-6-luna",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Reply with the word ok."
+    }
+   ],
+   "max_completion_tokens": 64,
+   "temperature": 0.3
+  },
+  "status": 400,
+  "error": {
+   "type": "invalid_request_error",
+   "code": "unsupported_value",
+   "param": "temperature",
+   "message": "Unsupported value: 'temperature' does not support 0.3 with this model. Only the default (1) value is supported."
+  },
+  "finish_reason": null,
+  "served": null,
+  "usage": null
+ },
+ {
+  "at": "2026-12-26T07:45:07+00:00",
+  "label": "temperature 0.7",
+  "sent": {
+   "model": "gpt-6-luna",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Reply with the word ok."
+    }
+   ],
+   "max_completion_tokens": 64,
+   "temperature": 0.7
+  },
+  "status": 400,
+  "error": {
+   "type": "invalid_request_error",
+   "code": "unsupported_value",
+   "param": "temperature",
+   "message": "Unsupported value: 'temperature' does not support 0.7 with this model. Only the default (1) value is supported."
+  },
+  "finish_reason": null,
+  "served": null,
+  "usage": null
+ },
+ {
+  "at": "2026-12-26T07:45:08+00:00",
+  "label": "temperature 1",
+  "sent": {
+   "model": "gpt-6-luna",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Reply with the word ok."
+    }
+   ],
+   "max_completion_tokens": 64,
+   "temperature": 1
+  },
+  "status": 200,
+  "error": null,
+  "finish_reason": "stop",
+  "served": "gpt-6-luna",
+  "usage": {
+   "prompt_tokens": 12,
+   "completion_tokens": 4,
+   "total_tokens": 16,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  }
+ },
+ {
+  "at": "2026-12-26T07:45:09+00:00",
+  "label": "top_p 0.1",
+  "sent": {
+   "model": "gpt-6-luna",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Reply with the word ok."
+    }
+   ],
+   "max_completion_tokens": 64,
+   "top_p": 0.1
+  },
+  "status": 400,
+  "error": {
+   "type": "invalid_request_error",
+   "code": "unsupported_parameter",
+   "param": "top_p",
+   "message": "With this reasoning effort, omit the listed fields to keep the model's defaults or use {\"top_p\": 1}. An explicit 'top_p' of 1 can differ from the model default."
+  },
+  "finish_reason": null,
+  "served": null,
+  "usage": null
+ }
+]

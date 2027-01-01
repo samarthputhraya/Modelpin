@@ -1,0 +1,165 @@
+kind	name	registry_date_class	detector_returns	returns_the_name_itself	what_the_census_counts
+registry	gpt-5.4-cyber	retired	gpt-5.4-cyber	1	gpt-5.4-cyber=retired
+registry	gpt-3.5-turbo-0125	retired	gpt-3.5-turbo-0125	1	gpt-3.5-turbo-0125=retired
+registry	gpt-3.5-turbo	retired	gpt-3.5-turbo	1	gpt-3.5-turbo=retired
+registry	gpt-3.5-turbo-completions	retired	gpt-3.5-turbo-completions	1	gpt-3.5-turbo-completions=retired
+registry	gpt-4-0613	retired	gpt-4-0613	1	gpt-4-0613=retired
+registry	gpt-4	retired	gpt-4	1	gpt-4=retired
+registry	gpt-4-0613-completions	retired	gpt-4-0613-completions	1	gpt-4-0613-completions=retired
+registry	gpt-4-completions	retired	gpt-4-completions	1	gpt-4-completions=retired
+registry	gpt-4-1106-preview	retired	gpt-4-1106-preview	1	gpt-4-1106-preview=retired
+registry	gpt-4-turbo	retired	gpt-4-turbo	1	gpt-4-turbo=retired
+registry	gpt-4-turbo-2024-04-09	retired	gpt-4-turbo-2024-04-09	1	gpt-4-turbo-2024-04-09=retired
+registry	gpt-4-turbo-completions	retired	gpt-4-turbo-completions	1	gpt-4-turbo-completions=retired
+registry	gpt-4.1-nano	retired	gpt-4.1-nano	1	gpt-4.1-nano=retired
+registry	gpt-4.1-nano-2025-04-14	retired	gpt-4.1-nano-2025-04-14	1	gpt-4.1-nano-2025-04-14=retired
+registry	gpt-4o-2024-05-13	retired	gpt-4o-2024-05-13	1	gpt-4o-2024-05-13=retired
+registry	gpt-image-1	retired		0	
+registry	o1-2024-12-17	retired	o1-2024-12-17	1	o1-2024-12-17=retired
+registry	o1	retired	o1	1	o1=retired
+registry	o1-pro-2025-03-19	retired	o1-pro-2025-03-19	1	o1-pro-2025-03-19=retired
+registry	o1-pro	retired	o1-pro	1	o1-pro=retired
+registry	o3-mini-2025-01-31	retired	o3-mini-2025-01-31	1	o3-mini-2025-01-31=retired
+registry	o3-mini	retired	o3-mini	1	o3-mini=retired
+registry	o4-mini-2025-04-16	retired	o4-mini-2025-04-16	1	o4-mini-2025-04-16=retired
+registry	o4-mini	retired	o4-mini	1	o4-mini=retired
+registry	gpt-image-1-mini	retired		0	
+registry	gpt-image-1.5	retired		0	
+registry	chatgpt-image-latest	retired		0	
+registry	gpt-5-2025-08-07	retired	gpt-5-2025-08-07	1	gpt-5-2025-08-07=retired
+registry	gpt-5	retired	gpt-5	1	gpt-5=retired
+registry	gpt-5-mini-2025-08-07	retired	gpt-5-mini-2025-08-07	1	gpt-5-mini-2025-08-07=retired
+registry	gpt-5-mini	retired	gpt-5-mini	1	gpt-5-mini=retired
+registry	gpt-5-nano-2025-08-07	retired	gpt-5-nano-2025-08-07	1	gpt-5-nano-2025-08-07=retired
+registry	gpt-5-nano	retired	gpt-5-nano	1	gpt-5-nano=retired
+registry	gpt-5-pro-2025-10-06	retired	gpt-5-pro-2025-10-06	1	gpt-5-pro-2025-10-06=retired
+registry	gpt-5-pro	retired	gpt-5-pro	1	gpt-5-pro=retired
+registry	o3-2025-04-16	retired	o3-2025-04-16	1	o3-2025-04-16=retired
+registry	o3	retired	o3	1	o3=retired
+registry	o3-pro-2025-06-10	retired	o3-pro-2025-06-10	1	o3-pro-2025-06-10=retired
+registry	o3-pro	retired	o3-pro	1	o3-pro=retired
+registry	gpt-5.6-sol	active_no_date	gpt-5.6-sol	1	gpt-5.6-sol=active_no_date
+registry	gpt-5.6	active_no_date	gpt-5.6	1	gpt-5.6=active_no_date
+registry	gpt-5.6-terra	active_no_date	gpt-5.6-terra	1	gpt-5.6-terra=active_no_date
+registry	gpt-5.6-luna	active_no_date	gpt-5.6-luna	1	gpt-5.6-luna=active_no_date
+registry	gpt-5.6-cyber	active_no_date	gpt-5.6-cyber	1	gpt-5.6-cyber=active_no_date
+registry	gpt-image-2	future_other		0	
+registry	gpt-image-2-2026-04-21	future_other		0	
+registry	claude-opus-4-1-20250805	retired	claude-opus-4-1-20250805	1	claude-opus-4-1-20250805=retired
+registry	claude-sonnet-4-20250514	retired	claude-sonnet-4-20250514	1	claude-sonnet-4-20250514=retired
+registry	claude-opus-4-20250514	retired	claude-opus-4-20250514	1	claude-opus-4-20250514=retired
+registry	claude-opus-4-8	active_no_date	claude-opus-4-8	1	claude-opus-4-8=active_no_date
+registry	claude-opus-4-7	active_no_date	claude-opus-4-7	1	claude-opus-4-7=active_no_date
+registry	claude-opus-4-6	active_no_date	claude-opus-4-6	1	claude-opus-4-6=active_no_date
+registry	claude-opus-4-5-20251101	future_other	claude-opus-4-5-20251101	1	claude-opus-4-5-20251101=future_other
+registry	claude-opus-4-5	future_other	claude-opus-4-5	1	claude-opus-4-5=future_other
+registry	claude-opus-5-5	active_no_date	claude-opus-5-5	1	claude-opus-5-5=active_no_date
+registry	claude-opus-5-6	active_no_date	claude-opus-5-6	1	claude-opus-5-6=active_no_date
+registry	claude-sonnet-4-6	active_no_date	claude-sonnet-4-6	1	claude-sonnet-4-6=active_no_date
+registry	claude-sonnet-5-5	active_no_date	claude-sonnet-5-5	1	claude-sonnet-5-5=active_no_date
+registry	claude-sonnet-5-6	active_no_date	claude-sonnet-5-6	1	claude-sonnet-5-6=active_no_date
+registry	claude-sonnet-4-5-20250929	retired	claude-sonnet-4-5-20250929	1	claude-sonnet-4-5-20250929=retired
+registry	claude-sonnet-4-5	retired	claude-sonnet-4-5	1	claude-sonnet-4-5=retired
+registry	claude-haiku-4-5	active_no_date	claude-haiku-4-5	1	claude-haiku-4-5=active_no_date
+registry	claude-haiku-4-5-20251001	active_no_date	claude-haiku-4-5-20251001	1	claude-haiku-4-5-20251001=active_no_date
+registry	claude-haiku-5-5	active_no_date	claude-haiku-5-5	1	claude-haiku-5-5=active_no_date
+registry	gemini-omni-flash-preview	retired	gemini-omni-flash-preview	1	gemini-omni-flash-preview=retired
+registry	gemini-2.5-flash-image	future_other	gemini-2.5-flash-image	1	gemini-2.5-flash-image=future_other
+registry	gemini-2.5-pro	retired	gemini-2.5-pro	1	gemini-2.5-pro=retired
+registry	gemini-2.5-flash	retired	gemini-2.5-flash	1	gemini-2.5-flash=retired
+registry	gemini-2.5-flash-lite	deprecated_no_date	gemini-2.5-flash-lite	1	gemini-2.5-flash-lite=deprecated_no_date
+registry	gemini-live-2.5-flash-native-audio	future_other	gemini-live-2.5-flash-native-audio	1	gemini-live-2.5-flash-native-audio=future_other
+registry	gemini-3.8-flash	active_no_date	gemini-3.8-flash	1	gemini-3.8-flash=active_no_date
+registry	gemini-3.7-flash	future_other	gemini-3.7-flash	1	gemini-3.7-flash=future_other
+registry	gemini-3.6-flash	future_other	gemini-3.6-flash	1	gemini-3.6-flash=future_other
+registry	gemini-3.5-flash	deprecated_no_date	gemini-3.5-flash	1	gemini-3.5-flash=deprecated_no_date
+registry	gemini-3.5-flash-lite	active_no_date	gemini-3.5-flash-lite	1	gemini-3.5-flash-lite=active_no_date
+registry	gemini-3.1-flash-lite	future_other	gemini-3.1-flash-lite	1	gemini-3.1-flash-lite=future_other
+registry	gemini-3.1-flash-lite-image	active_no_date	gemini-3.1-flash-lite-image	1	gemini-3.1-flash-lite-image=active_no_date
+registry	gemini-omni-1.1-flash	retired	gemini-omni-1.1-flash	1	gemini-omni-1.1-flash=retired
+registry	gpt-4o-2024-08-06	jan14	gpt-4o-2024-08-06	1	gpt-4o-2024-08-06=jan14
+registry	gpt-4o	jan14	gpt-4o	1	gpt-4o=jan14
+registry	gpt-4o-2024-11-20	jan14	gpt-4o-2024-11-20	1	gpt-4o-2024-11-20=jan14
+registry	gpt-4o-mini-2024-07-18	jan14	gpt-4o-mini-2024-07-18	1	gpt-4o-mini-2024-07-18=jan14
+registry	gpt-4o-mini	jan14	gpt-4o-mini	1	gpt-4o-mini=jan14
+registry	gpt-4.1-2025-04-14	jan14	gpt-4.1-2025-04-14	1	gpt-4.1-2025-04-14=jan14
+registry	gpt-4.1	jan14	gpt-4.1	1	gpt-4.1=jan14
+registry	gpt-4.1-mini-2025-04-14	jan14	gpt-4.1-mini-2025-04-14	1	gpt-4.1-mini-2025-04-14=jan14
+registry	gpt-4.1-mini	jan14	gpt-4.1-mini	1	gpt-4.1-mini=jan14
+registry	gpt-5.1-2025-11-13	future_other	gpt-5.1-2025-11-13	1	gpt-5.1-2025-11-13=future_other
+registry	gpt-5.1	future_other	gpt-5.1	1	gpt-5.1=future_other
+registry	gpt-5.2-2025-12-11	active_no_date	gpt-5.2-2025-12-11	1	gpt-5.2-2025-12-11=active_no_date
+registry	gpt-5.2	active_no_date	gpt-5.2	1	gpt-5.2=active_no_date
+registry	gpt-5.2-pro-2025-12-11	active_no_date	gpt-5.2-pro-2025-12-11	1	gpt-5.2-pro-2025-12-11=active_no_date
+registry	gpt-5.2-pro	active_no_date	gpt-5.2-pro	1	gpt-5.2-pro=active_no_date
+registry	gpt-5.4-2026-03-05	active_no_date	gpt-5.4-2026-03-05	1	gpt-5.4-2026-03-05=active_no_date
+registry	gpt-5.4	active_no_date	gpt-5.4	1	gpt-5.4=active_no_date
+registry	gpt-5.4-mini-2026-03-17	active_no_date	gpt-5.4-mini-2026-03-17	1	gpt-5.4-mini-2026-03-17=active_no_date
+registry	gpt-5.4-mini	active_no_date	gpt-5.4-mini	1	gpt-5.4-mini=active_no_date
+registry	gpt-5.4-nano-2026-03-17	future_other	gpt-5.4-nano-2026-03-17	1	gpt-5.4-nano-2026-03-17=future_other
+registry	gpt-5.4-nano	future_other	gpt-5.4-nano	1	gpt-5.4-nano=future_other
+registry	gpt-5.4-pro-2026-03-05	active_no_date	gpt-5.4-pro-2026-03-05	1	gpt-5.4-pro-2026-03-05=active_no_date
+registry	gpt-5.4-pro	active_no_date	gpt-5.4-pro	1	gpt-5.4-pro=active_no_date
+registry	gpt-5.5-2026-04-23	active_no_date	gpt-5.5-2026-04-23	1	gpt-5.5-2026-04-23=active_no_date
+registry	gpt-5.5	active_no_date	gpt-5.5	1	gpt-5.5=active_no_date
+registry	gpt-5.5-pro-2026-04-23	active_no_date	gpt-5.5-pro-2026-04-23	1	gpt-5.5-pro-2026-04-23=active_no_date
+registry	gpt-5.5-pro	active_no_date	gpt-5.5-pro	1	gpt-5.5-pro=active_no_date
+registry	gpt-6-astra	active_no_date	gpt-6-astra	1	gpt-6-astra=active_no_date
+registry	o1-mini-2024-09-12	retired	o1-mini-2024-09-12	1	o1-mini-2024-09-12=retired
+registry	o1-mini	retired	o1-mini	1	o1-mini=retired
+registry	chatgpt-4o-latest	retired		0	
+registry	gpt-5-chat-latest	retired	gpt-5-chat-latest	1	gpt-5-chat-latest=retired
+registry	gpt-5.1-chat-latest	retired	gpt-5.1-chat-latest	1	gpt-5.1-chat-latest=retired
+registry	gpt-5.2-chat-latest	retired	gpt-5.2-chat-latest	1	gpt-5.2-chat-latest=retired
+registry	gpt-5.3-chat-latest	retired	gpt-5.3-chat-latest	1	gpt-5.3-chat-latest=retired
+registry	claude-fable-5-1	active_no_date	claude-fable-5-1	1	claude-fable-5-1=active_no_date
+registry	claude-fable-5-2	active_no_date	claude-fable-5-2	1	claude-fable-5-2=active_no_date
+registry	claude-opus-5	active_no_date	claude-opus-5	1	claude-opus-5=active_no_date
+registry	claude-sonnet-5	active_no_date	claude-sonnet-5	1	claude-sonnet-5=active_no_date
+registry	claude-fable-5	active_no_date	claude-fable-5	1	claude-fable-5=active_no_date
+registry	gpt-3.5-turbo-instruct	retired	gpt-3.5-turbo-instruct	1	gpt-3.5-turbo-instruct=retired
+registry	gpt-3.5-turbo-1106	retired	gpt-3.5-turbo-1106	1	gpt-3.5-turbo-1106=retired
+registry	babbage-002	retired		0	
+registry	davinci-002	retired		0	
+registry	gemini-2.0-flash	retired	gemini-2.0-flash	1	gemini-2.0-flash=retired
+registry	gemini-2.0-flash-lite	retired	gemini-2.0-flash-lite	1	gemini-2.0-flash-lite=retired
+registry	claude-mythos-preview	deprecated_no_date	claude-mythos-preview	1	claude-mythos-preview=deprecated_no_date
+registry	claude-mythos-5	active_no_date	claude-mythos-5	1	claude-mythos-5=active_no_date
+registry	claude-mythos-5-1	active_no_date	claude-mythos-5-1	1	claude-mythos-5-1=active_no_date
+registry	claude-mythos-5-2	active_no_date	claude-mythos-5-2	1	claude-mythos-5-2=active_no_date
+registry	gpt-6-sol	active_no_date	gpt-6-sol	1	gpt-6-sol=active_no_date
+registry	gpt-6-luna	active_no_date	gpt-6-luna	1	gpt-6-luna=active_no_date
+registry	gpt-image-2.5-sunburst	active_no_date		0	
+registry	gpt-image-2.5-flare	active_no_date		0	
+registry	gpt-6.1-sol	active_no_date	gpt-6.1-sol	1	gpt-6.1-sol=active_no_date
+registry	gpt-6.2-sol	active_no_date	gpt-6.2-sol	1	gpt-6.2-sol=active_no_date
+registry	gpt-6.1-terra	active_no_date	gpt-6.1-terra	1	gpt-6.1-terra=active_no_date
+registry	gpt-image-2.6-sunburst	active_no_date		0	
+registry	gpt-image-2.6-flare	active_no_date		0	
+registry	gpt-5.5-cyber-preview	future_other	gpt-5.5-cyber-preview	1	gpt-5.5-cyber-preview=future_other
+registry	gemini-omni-1.2-flash	active_no_date	gemini-omni-1.2-flash	1	gemini-omni-1.2-flash=active_no_date
+registry	gemini-4-hydrogen	active_no_date	gemini-4-hydrogen	1	gemini-4-hydrogen=active_no_date
+registry	claude-3-7-sonnet-20250219	retired	claude-3-7-sonnet-20250219	1	claude-3-7-sonnet-20250219=retired
+registry	claude-3-5-haiku-20241022	retired	claude-3-5-haiku-20241022	1	claude-3-5-haiku-20241022=retired
+registry	claude-3-haiku-20240307	retired	claude-3-haiku-20240307	1	claude-3-haiku-20240307=retired
+registry	gemini-4-neon	active_no_date	gemini-4-neon	1	gemini-4-neon=active_no_date
+registry	gemini-4-carbon	active_no_date	gemini-4-carbon	1	gemini-4-carbon=active_no_date
+registry	gemini-helium	active_no_date	gemini-helium	1	gemini-helium=active_no_date
+registry	gemini-nano-banana-3	active_no_date	gemini-nano-banana-3	1	gemini-nano-banana-3=active_no_date
+registry	gemini-nano-banana-2.1	active_no_date	gemini-nano-banana-2.1	1	gemini-nano-banana-2.1=active_no_date
+registry	gemini-4-argon	deprecated_no_date	gemini-4-argon	1	gemini-4-argon=deprecated_no_date
+look-alike	gpt-4o-mini-tts		gpt-4o-mini-tts	1	
+look-alike	gpt-4o-transcribe		gpt-4o-transcribe	1	
+look-alike	gpt-4o-realtime-preview		gpt-4o-realtime-preview	1	
+look-alike	gpt-4.1-nano	retired	gpt-4.1-nano	1	gpt-4.1-nano=retired
+look-alike	chatgpt-4o-latest	retired		0	
+look-alike	azure/gpt-4o		gpt-4o	0	gpt-4o=jan14
+look-alike	openai/gpt-4o		openai/gpt-4o	1	
+look-alike	openrouter/openai/gpt-4o		gpt-4o	0	gpt-4o=jan14
+look-alike	bedrock/gpt-4o		gpt-4o	0	gpt-4o=jan14
+look-alike	my-gpt-4o-deployment		gpt-4o-deployment	0	
+look-alike	openai:gpt-4o		gpt-4o	0	gpt-4o=jan14
+look-alike	gpt-4o-audio-preview		gpt-4o-audio-preview	1	
+look-alike	gpt-4o-search-preview		gpt-4o-search-preview	1	
+look-alike	gpt-4o-mini-transcribe		gpt-4o-mini-transcribe	1	
+look-alike	gpt-4.1-mini-custom		gpt-4.1-mini-custom	1	

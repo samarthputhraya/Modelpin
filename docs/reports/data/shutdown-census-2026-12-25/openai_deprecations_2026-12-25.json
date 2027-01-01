@@ -1,0 +1,42 @@
+{
+ "source_url": "https://developers.openai.com/api/docs/deprecations",
+ "read_on": "2026-12-25",
+ "covers": "OpenAI's API. Nothing in this folder gives a date for Azure OpenAI.",
+ "saved_page_sha256": "e724574ba774b38cf4396b85b3a186cc26f9d02a29c49c642f405f7785f4636a",
+ "saved_page_bytes": 461986,
+ "note": "Every table row of the page whose 'Affected model' cell names one of the nine ids, cell text as served. The saved page itself is OpenAI's text and is not copied here.",
+ "rows": [
+  {
+   "heading_above_the_table": "Upcoming deprecations",
+   "Shutdown date": "Jan 14, 2027",
+   "Affected model": "gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20",
+   "Status": "Deprecated",
+   "Recommended replacement": "gpt-6-luna",
+   "Notice date": "Oct 14, 2026"
+  },
+  {
+   "heading_above_the_table": "Upcoming deprecations",
+   "Shutdown date": "Jan 14, 2027",
+   "Affected model": "gpt-4o-mini, gpt-4o-mini-2024-07-18",
+   "Status": "Deprecated",
+   "Recommended replacement": "gpt-6-luna",
+   "Notice date": "Oct 14, 2026"
+  },
+  {
+   "heading_above_the_table": "Upcoming deprecations",
+   "Shutdown date": "Jan 14, 2027",
+   "Affected model": "gpt-4.1, gpt-4.1-2025-04-14",
+   "Status": "Deprecated",
+   "Recommended replacement": "gpt-6-luna",
+   "Notice date": "Oct 14, 2026"
+  },
+  {
+   "heading_above_the_table": "Upcoming deprecations",
+   "Shutdown date": "Jan 14, 2027",
+   "Affected model": "gpt-4.1-mini, gpt-4.1-mini-2025-04-14",
+   "Status": "Deprecated",
+   "Recommended replacement": "gpt-6-luna",
+   "Notice date": "Oct 14, 2026"
+  }
+ ]
+}
