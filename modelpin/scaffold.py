@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from modelpin.config import DEFAULT_RUNS
+from modelpin.detector import _AUDIO_IDS, _SHORT_AUDIO_IDS
 
 #: Credential environment variables per provider, in the order `init` prefers providers when the
 #: repo names no model. Presence is all that is checked.
@@ -109,7 +110,7 @@ class Setup:
 def provider_for_model(model: str) -> Optional[str]:
     """The provider a model id belongs to, when the id alone says so beyond doubt."""
     tail = model.lower()
-    if tail.startswith(("gpt-", "o1", "o3", "o4", "chatgpt")):
+    if tail.startswith(("gpt-", "o1", "o3", "o4", "chatgpt")) or tail in _SHORT_AUDIO_IDS:
         return "openai"
     if tail.startswith("claude-"):
         return "anthropic"
@@ -235,6 +236,10 @@ def infer_setup(hits: list[dict], env: Optional[Mapping[str, str]] = None) -> Se
         for h in hits
         if h.get("context", "code") == "code" and provider_for_model(h["model"])
     )
+    # MP-484: `baseline` and `check` replay chat, and a voice app names `whisper-1` and `tts-1`
+    # more often than its one chat model. An audio id wins only when no id above is a chat model;
+    # a chat id `provider_for_model` cannot place (`llama-3.3-70b-versatile`) is not among them.
+    called = Counter({m: n for m, n in called.items() if m not in _AUDIO_IDS}) or called
     credentialed = _credentialed_providers(env)
 
     if called:

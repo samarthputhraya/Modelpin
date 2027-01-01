@@ -347,9 +347,11 @@ What it does not do:
   shutdown date still to come, 6 more ids that page names as replacements for them, and one
   Google audio id. The 31 OpenAI ones ship from 0.5.10 on; earlier releases report them as
   unknown, which fails the job. For these 32 `modelpin watch` suggests no check, because
-  Modelpin compares chat behaviour, and `--scan` does not find 19 of them in source (`tts-1`,
-  `whisper-1` and `gpt-realtime`, for example), so put them on the list. Some other current ids
-  are missing too. An id served by
+  Modelpin compares chat behaviour. `--scan` knows all 32 from 0.5.11 on; 0.5.10 missed 19 of
+  them (`tts-1`, `whisper-1` and `gpt-realtime`, for example). It reports `tts-1`, `tts-1-hd`
+  and `whisper-1` only right after an opening quote or backtick, after a `model` key, `--model`
+  or `--to`, or at the start of a `- ` list item, so if your code names them another way, put
+  them on the list. Some other current ids are not in the registry. An id served by
   another host (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids are matched exactly, so
   a misspelt id, one in another case (`GPT-6-Luna`) or one with a prefix (`openai/gpt-4o`,
   `models/gemini-2.5-flash`) is unknown too. An unknown id fails the job, so check the spelling

@@ -29,10 +29,11 @@
 #     OpenAI's deprecations page listed that day with a shutdown date still to come, 6 more ids
 #     that page names as replacements for them, and one Google audio id. The 31 OpenAI ones
 #     ship from 0.5.10 on; earlier releases report them as unknown, which fails the job. For
-#     these 32 `modelpin watch` suggests no check, because Modelpin compares chat behaviour,
-#     and `--scan` does not find 19 of them in source (`tts-1`, `whisper-1` and
-#     `gpt-realtime`, for example), so put them on the list. Some other current ids are
-#     missing too.
+#     these 32 `modelpin watch` suggests no check, because Modelpin compares chat behaviour.
+#     `--scan` knows all 32 from 0.5.11 on; 0.5.10 missed 19 of them (`tts-1`, `whisper-1`
+#     and `gpt-realtime`, for example). It can still miss `tts-1`, `tts-1-hd` and `whisper-1`
+#     where they are not in quotes or after a `model` key, so put those on the list. Some
+#     other current ids are not in the registry.
 #     An id served by another host (Groq, OpenRouter, Amazon Bedrock) is unknown to it. Ids
 #     are matched exactly, so a misspelt id, one in another case or one with a prefix such as
 #     `openai/` is unknown too. An unknown id fails the job: check the spelling first. If the

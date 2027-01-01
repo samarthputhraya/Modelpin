@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The source scan now knows every speech, transcription, realtime and audio id the registry
+  holds.** `modelpin scan`, `modelpin watch --scan` and `modelpin init` missed 19 of the 32 in
+  0.5.10, among them `tts-1`, `tts-1-hd`, `whisper-1` and every id that starts `gpt-realtime` or
+  `gpt-audio`. In an app that called only `tts-1`, `modelpin init` wrote a placeholder model and
+  `modelpin watch` then exited 0. Now `init` puts `tts-1` in `modelpin.yaml` and prints its
+  shutdown date, and `watch` exits 1. `init` does not change a `modelpin.yaml` you already have:
+  if an earlier release wrote a placeholder in yours, set `models:` yourself or run
+  `modelpin watch --scan`. `tts-1`, `tts-1-hd` and `whisper-1` count only right after an opening
+  quote or backtick, after a `model` key, `--model` or `--to`, or at the start of a `- ` list
+  item.
+
+### Changed
+
+- **`modelpin init` picks a chat model over an audio id the registry holds**, however often each
+  is named, because `baseline` and `check` replay chat. It weighs only ids whose name shows they
+  are OpenAI's, Anthropic's or Google's. If your chat model is another kind
+  (`llama-3.3-70b-versatile`, `openai/gpt-4o`), it can still pick the audio id, so check
+  `models:`. It writes one id there. List the others below it, or run `modelpin watch --scan`.
+
 ## [0.5.10] - 2027-01-01
 
 ### Added
