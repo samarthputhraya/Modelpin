@@ -17,5 +17,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "models: [gpt-6-luna, claude-sonnet-5-6]" > modelpin.yaml
+          echo "models: [gpt-6-luna, gpt-4o]" > modelpin.yaml
           pipx run modelpin watch
