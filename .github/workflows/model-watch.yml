@@ -16,10 +16,6 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: pip install modelpin
       - run: |
           echo "models: [gpt-6-luna, claude-sonnet-5-6]" > modelpin.yaml
-          modelpin watch
+          pipx run modelpin watch
